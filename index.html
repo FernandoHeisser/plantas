@@ -2935,10 +2935,32 @@
             p(rect(3.20, 13.62, 0.42, 0.12, '#cdbb9c', sC));                                                       // blackout, maço sul
             p(rect(5.18, 13.62, 0.42, 0.12, '#cdbb9c', sC));                                                       // blackout, maço norte
         }
-        // Banheiro dos quartos: box no canto sudeste, vaso e lavatório na parede oeste
-        p(rect(2.20, 18.15, 1.00, 1.05, '#eff6ff', o(sLou, { h3d: 1.90, m3d: 'shower' })));
-        p(rect(2.40, 16.70, 0.40, 0.70, LOU, o(sLou, { h3d: 0.40, m3d: 'toilet', rot3d: 180 })));
-        p(rect(3.40, 16.70, 0.55, 0.45, LOU, o(sLou, { h3d: 0.85, m3d: 'lavatory', rot3d: 180 })));
+        // Banheiro dos quartos (2,55 × 2,90; atende os 2 quartos, o escritório e as visitas do estar): mesmas regras dos outros
+        // banhos (tudo pode molhar; só pedra, louça, vidro e metal), neutro como o da suíte (porcelanato off-white até o teto,
+        // bancada de pedra off-white) mas com metais CROMADOS (menos manutenção que o cobre; banho de filhos e hóspedes).
+        // Box até o teto no canto sudoeste com a janela sul inteira dentro (exaustão do vapor), folha de correr a oeste, do lado do
+        // toalheiro; vaso de linhas retas no canto sudeste, virado p/ o norte; bancada suspensa com 1 cuba na parede oeste, espelho
+        // bisotado e luz neutra em cima. A porta (canto nordeste) abre p/ dentro e encosta na parede leste.
+        {
+            const PED = '#ece7de', RV = o(sArm, { color: '#c8bfb2', weight: 0.4, h3d: CEIL3D - 0.01, m3d: 'revest' });
+            p(rect(2.20, 16.65, 0.90, 1.60, '#eff6ff', o(sLou, { h3d: CEIL3D, m3d: 'boxSuite', acab3d: 'inv' })));                   // box 1,60 × 0,90 (até a ponta leste da janela)
+            p(rect(2.20, 18.54, 0.67, 0.37, LOU, o(sLou, { h3d: 0.40, m3d: 'toilet', acab3d: 'reto', rot3d: 270 })));                 // vaso (centro a 0,475 do box e da parede leste)
+            p(rect(3.75, 16.65, 1.20, 0.45, PED, o(sLou, { h3d: 0.90, m3d: 'lavatory', acab3d: 'pedra offwhite', rot3d: 180 })));     // bancada suspensa, 1 cuba
+            p(rect(3.95, 16.65, 0.80, 0.05, '#cbd5e1', o(sLou, { z3d: 1.25, h3d: 0.70, m3d: 'espelho', acab3d: 'bisote', rot3d: 180 })));   // espelho bisotado
+            p(rect(3.90, 16.65, 0.70, 0.075, '#fff3d6', o(sLou, { z3d: 2.00, h3d: 0.05, m3d: 'luzEspelho', rot3d: 180 })));          // luz neutra sobre o espelho
+            p(rect(3.15, 16.65, 0.55, 0.08, '#cbd5e1', o(sLou, { z3d: 1.20, h3d: 0.04, m3d: 'toalheiro' })));                        // toalheiro na saída do box
+            p(rect(2.62, 19.10, 0.14, 0.10, '#cbd5e1', o(sLou, { z3d: 0.60, h3d: 0.12, m3d: 'acessVaso', rot3d: 180 })));            // porta-papel e ducha higiênica (parede leste)
+            // Porcelanato até o teto nas 4 paredes (recortes da janela sul e da porta)
+            p(rect(2.20, 16.65, 0.008, 0.10, PED, RV));
+            p(rect(2.20, 16.75, 0.008, 1.50, PED, o(RV, { h3d: 1.40 })));
+            p(rect(2.20, 16.75, 0.008, 1.50, PED, o(RV, { z3d: 2.20, h3d: CEIL3D - 0.01 - 2.20 })));
+            p(rect(2.20, 18.25, 0.008, 0.95, PED, RV));
+            p(rect(5.092, 16.65, 0.008, 1.80, PED, RV));
+            p(rect(5.092, 18.45, 0.008, 0.70, PED, o(RV, { z3d: 2.10, h3d: CEIL3D - 0.01 - 2.10 })));
+            p(rect(5.092, 19.15, 0.008, 0.05, PED, RV));
+            p(rect(2.208, 16.65, 2.884, 0.008, PED, RV));
+            p(rect(2.208, 19.192, 2.884, 0.008, PED, RV));
+        }
         // Roupeiro do corredor (a rouparia saiu): até o teto, portas de correr p/ o corredor, costas na parede do banheiro
         p(rect(5.20, 16.65, 0.60, 1.70, ARM, o(sArm, { h3d: CEIL3D, m3d: 'roupeiro', acab3d: 'N correr' })));
         // Quarto 1 (genérico: filho, hóspede ou escritório extra): cama de casal com a cabeceira ao sul, 0,35 a oeste para
@@ -2990,7 +3012,7 @@
         { axis:'NS', line:GE1J - 0.10, s:8.45, e:9.95, sill:0.90, head:2.20, side:'E' },   // quarto 2 — leste (entre E4 e G9)
         { axis:'EW', line:FACE.S + 0.10, s:14.00, e:16.10, sill:0.90, head:2.25, side:'S' },   // escritório — sul
         { axis:'NS', line:13.5, s:3.65,  e:5.15,  sill:0.90, head:2.20, side:'W' },   // escritório — oeste
-        { axis:'EW', line:FACE.S + 0.10, s:17.05, e:18.55, sill:1.40, head:2.20, side:'S', vpanes:true },   // banheiro — sul
+        { axis:'EW', line:FACE.S + 0.10, s:16.75, e:18.25, sill:1.40, head:2.20, side:'S', vpanes:true },   // banheiro — sul (inteira dentro do box)
         { axis:'EW', line:FACE.S + 0.10, s:20.60, e:22.10, sill:0.90, head:2.20, side:'S' },   // estar — sul (entre G10 e G3)
     ];
 

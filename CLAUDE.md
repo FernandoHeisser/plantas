@@ -968,8 +968,7 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Luzes quentes já postas:** arandelas da sala (TV), do hall (parede leste, entre o armário e o espelho), da suíte e do
   quarto 1 e do quarto 2 (sobre os criados), do estar do 2º (parede da junta, sobre as pontas do sofá) e do escritório; abajur
   da mesa lateral da suíte. **Neutra:** barra sobre o espelho do banho do térreo (`luzEspelho`).
-- Áreas de serviço (lavanderia, despensa, rouparia, corredor) só têm a luz de teto. Os banheiros do 2º piso ganham a luz do
-  espelho quando forem revisados.
+- Áreas de serviço (lavanderia, despensa, corredor) só têm a luz de teto. Os banheiros têm luz neutra sobre o espelho.
 
 ### Hall de entrada (V1/V2/V3)
 - **Armário de entrada** (`armEntrada`, 1,14 × 0,40, até o teto) no canto sul, atrás da porta aberta (a folha para em mN 2,97;
@@ -1332,8 +1331,8 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
 - **Suíte** (casa, norte, 15,6 m²): porta na ponta norte da parede oeste (`EIXO.BANHO`), cama na parede
   sul. **Quarto → closet → banho** (o cliente não quer banheiro abrindo direto no quarto): closet a
   leste (mE 28,1→30,6), banho da suíte a oeste, sobre a lavanderia (aproveita o encanamento).
-- **Garagem:** escritório no canto sudoeste (14,7 m²); banheiro (sul) com a **rouparia como
-  antecâmara** (rouparia sem janela); corredor mN 5,75→6,75 com guarda-corpo no vão; **quarto 1**
+- **Garagem:** escritório no canto sudoeste (14,7 m²); banheiro (sul, 2,55 × 2,90; a rouparia saiu a
+  pedido do cliente: a parede subiu p/ mN 5,15 e o **roupeiro abre direto p/ o corredor**); corredor mN 5,80→6,75 com guarda-corpo no vão; **quarto 1**
   (noroeste, 15 m²) e **quarto 2 em L** (nordeste, 16,1 m², porta no extremo oeste p/ liberar parede).
 - **Paredes:** alvenaria de 0,20 sobre as vigas (mN 6,85; linha 20,25 e mN 7,65 em volta do vão);
   drywall de 0,10 no resto; parede entre os quartos = drywall acústico (sem viga embaixo).
@@ -1380,6 +1379,12 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   o quarto 1: a roupa ajuda a isolar o som entre os quartos), 2,15 × 0,60, parando antes da janela norte; cama de casal com a
   **cabeceira na parede sul do braço** (alvenaria sobre a viga), criados dos dois lados e arandelas; escrivaninha 1,20 × 0,55 sob a
   janela norte oeste com cadeira; cômoda baixa no recanto da entrada; blackout nas 3 janelas (o pano oeste do norte num maço só, a oeste).
+- **Banheiro dos quartos** (atende os 2 quartos, o escritório e as visitas do estar): mesmas regras dos outros banhos (tudo pode
+  molhar), **neutro como o da suíte** (porcelanato off-white até o teto, pedra off-white) mas com **metais cromados** (menos
+  manutenção; banho de filhos e hóspedes). Box até o teto 1,60 × 0,90 no canto sudoeste (`boxSuite` `'inv'`) com a janela sul
+  inteira dentro (janela deslocada p/ mE 16,75→18,25 para terminar na lateral do box); vaso reto no canto sudeste virado p/ o norte;
+  bancada suspensa de 1 cuba (1,20) na parede oeste com espelho bisotado e luz neutra; toalheiro na saída do box; porta no canto
+  nordeste abrindo p/ dentro. **Roupeiro do corredor** 1,70 × 0,60 até o teto, portas de correr, costas na parede do banheiro.
 - Rebaixos: banheiro dos quartos (aparece no teto da garagem) e banho da suíte. Vão para o engenheiro
   junto com a estrutura nova da garagem.
 

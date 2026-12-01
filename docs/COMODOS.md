@@ -39,8 +39,8 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 | Escritório | ✅ revisado | Trabalho e jogo: mesa com 2 monitores sob a janela sul, sofá na parede oeste de frente para a TV de 65" na leste, armário fechado até o teto na norte, blackout na janela oeste (2026-11-27) |
 | Quarto 1 | ✅ revisado | Genérico (sem finalidade definida): cama de casal com a cabeceira ao sul, criados e arandelas, guarda-roupa de correr até o teto na parede leste inteira (2,65 m), escrivaninha no canto noroeste, blackout nas 2 janelas (2026-11-27) |
 | Quarto 2 | ✅ revisado | Genérico (em L): guarda-roupa de correr até o teto na parede oeste (isola o som do quarto 1), cama de casal com a cabeceira na parede sul do braço, criados e arandelas, escrivaninha sob a janela norte, cômoda no recanto da entrada, blackout nas 3 janelas (2026-11-27) |
-| Banheiro | 🔶 esboço | Box, vaso e lavatório |
-| Rouparia | 🔶 esboço | Um armário fechado |
+| Banheiro | ✅ revisado | Neutro (porcelanato off-white, pedra off-white) com metais cromados; box até o teto com a janela dentro, vaso reto, bancada suspensa de 1 cuba com espelho e luz neutra; cresceu para 2,55 × 2,90 com a saída da rouparia (2026-12-01) |
+| Roupeiro do corredor | ✅ revisado | A rouparia saiu (paredes tiravam espaço): roupeiro de correr até o teto, 1,70 × 0,60, abre direto para o corredor (2026-12-01) |
 | Corredor | — | Só passagem (guarda-corpo do vão da escada) |
 
 ## Áreas externas
