@@ -401,6 +401,8 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `mesaLateral` | Mesa lateral redonda com abajur de linho (usar com `circ`: `r` = raio do tampo, `h3d` = altura do tampo) |
 | `roupeiro` | Roupeiro de closet até o teto: portas de giro de ~0,50 (rodapé → 2,18) + maleiro (2,20 → teto), puxadores verticais de latão. `acab3d` = lado da frente (`'N'`/`'S'`/`'O'`/`'L'`) + opcional `e<i>` = porta i com espelho de corpo inteiro (ex.: `'O e1'`); `correr` = folhas de correr do rodapé ao teto (~0,95) em 2 trilhos, o espelho ocupa a folha inteira |
 | `moduloSofa` | Módulo de sofá modular (módulos soltos que se reorganizam): base recuada escura, estrado e assento baixos e fundos; `acab3d` = lados com encosto (`'N'`, `'S'`, `'L'`, `'O'`, combinados) ou `''` = pufe. Cor em `s.color` (padrão `COR_INT.sofa`) |
+| `criado` | Criado-mudo de madeira mel sobre 4 pés, costas na parede **sul** (frente p/ norte): gaveta em cima e porta fechada embaixo, puxadores de latão. `h3d` = altura do tampo |
+| `cabeceiraEst` | Cabeceira estofada de parede, costas na parede **sul**: gomos verticais de linho areia (~0,20) sobre base fina. `z3d` = base, `h3d` = altura, `dn` = espessura |
 | `bancoSapateira` | Banco do closet, costas na parede **norte** (frente p/ sul): caixa na cor do armário, assento estofado de linho areia e sapateira aberta ripada embaixo (2 prateleiras). `h3d` = altura do assento |
 | `boxSuite` | Box até o teto encostado na parede sul (com misturador, ducha de mão em barra deslizante e nicho embutido com prateleira de pedra na parede oeste, dentro do box): frente norte (fixo a oeste + folha de correr a leste) + lateral fixa a leste, perfis e ducha no metal do banho (`acab3d: 'cobre'`). `parede` = de parede a parede (sem lateral); `inv` = folha de correr a oeste; `viga` = lateral só até o fundo da viga do teto (2,25) |
 | `revest` | Revestimento de parede: painel de 8 mm em porcelanato off-white fosco 60 × 30 deitado, rejunte aparente (`texPorcelanato`), UV em tamanho real, `polygonOffset` negativo (vence a parede coplanar). **Passar `h3d`** (sem ele o rect vale 0,45); `z3d`/`h3d` para recortes de vãos |
@@ -1341,8 +1343,11 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   só o banho da suíte fica abaixo: 2 janelas no box, 1,20 (entre P8 e P6) e 1,10 (entre P6 e a parede do closet). Os pilares G8/G11/G10 dividem ou deslocam janelas (quarto 2 norte em 2 panos).
   **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo.
 - **Móveis** em `f2Moveis()` (fonte única 2D + 3D, base no piso do 2º; `rot3d` gira o modelo).
-- **Suíte (em revisão):** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
-  banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cortinas blackout** com face de
+- **Suíte:** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
+  banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cabeceira estofada** de linho areia
+  (`cabeceiraEst`, 2,93 × 1,20, de 0,20 a 1,40) de ponta a ponta atrás da cama e dos criados, com as arandelas presas nela (abafa o
+  banho e o closet atrás e aquece a parede sul); **criados-mudos** de madeira mel com gaveta e porta fechada (`criado`); **tapete de lã**
+  2,80 × 1,40 sob os 2/3 de baixo da cama, até o pé. **Sem TV** (o cinema é ao lado; decisão do cliente). **Cortinas blackout** com face de
   linho areia, do forro ao piso, nas 2 janelas (norte e leste), abertas em maços nas pontas (`cortina`; as do leste com `rot3d: 90`).
   **Canto do cuidado** junto da janela leste: **poltrona de braços verde-oliva + puff** na frente para apoiar o pé (cortar as unhas,
   passar creme; pedido do cliente, que preferiu isso à chaise), olhando para o norte com a luz da manhã de lado, ao norte da área de

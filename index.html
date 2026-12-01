@@ -2835,7 +2835,7 @@
         // Luz quente do dia a dia (indireta): arandelas de latão e linho (lado = parede em que ficam presas)
         {
             const AR = (lado, z) => o(sMad, { color: '#8a6a3e', dashArray: '2 2', z3d: z, h3d: 0.17, m3d: 'arandela', acab3d: lado });
-            [25.645, 28.085].forEach(e => p(circ(5.01, e, 0.09, '#ead9b8', AR('S', 1.15))));       // suíte: leitura, sobre os criados
+            [25.645, 28.085].forEach(e => p(circ(5.07, e, 0.09, '#ead9b8', AR('S', 1.15))));       // suíte: leitura, sobre os criados (presas na cabeceira estofada)
             [13.975, 16.105].forEach(e => p(circ(7.16, e, 0.09, '#ead9b8', AR('S', 1.15))));       // quarto 1: sobre os criados
             [20.045, 22.07].forEach(e => p(circ(7.96, e, 0.09, '#ead9b8', AR('S', 1.15))));        // quarto 2: sobre os criados
             [4.95, 6.55].forEach(n => p(circ(n, 22.86, 0.09, '#ead9b8', AR('O', 1.42))));         // estar: sobre as pontas do sofá (parede da junta)
@@ -2844,9 +2844,14 @@
         // Suíte: cama KING (1,93 × 2,03, a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do banho
         // e do closet, longe do barulho do cinema); o pé para em 6,84, fora do giro da porta (ponta norte da parede oeste).
         // Criados-mudos dos dois lados, poltrona junto da janela leste. A porta do closet fica livre a leste.
+        // Cabeceira estofada de linho areia na parede sul, de ponta a ponta atrás da cama e dos criados (2,93 × 1,20, de 0,20 a
+        // 1,40); criados de madeira mel com gaveta e porta fechada; tapete de lã sob os 2/3 de baixo da cama (pisar quente ao
+        // levantar), parando no pé da cama, fora do giro da porta da suíte.
+        p(rect(4.80, 25.40, 0.06, 2.93, '#c9b897', o(sMad, { z3d: 0.20, h3d: 1.20, m3d: 'cabeceiraEst' })));
+        p(rect(5.42, 25.465, 1.40, 2.80, '#d6c9b0', o(sArm, { h3d: 0.02, m3d: 'rug', acab3d: 'la' })));
         p(rect(4.81, 25.90, 2.03, 1.93, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
-        p(rect(4.85, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
-        p(rect(4.85, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
+        p(rect(4.87, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
+        p(rect(4.87, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
         // Canto do cuidado junto da janela leste: poltrona de braços + puff na frente para apoiar o pé (cortar as unhas,
         // passar creme; pedido do cliente). Quem senta olha para o norte com a luz da manhã de lado. Fica ao norte da
         // área de acesso à porta do closet; a mesa lateral com abajur fica a oeste da poltrona.
@@ -3823,6 +3828,32 @@
         },
         // Banco do closet: costas na parede NORTE, frente p/ sul. Caixa na cor do armário, assento estofado de linho areia e
         // sapateira aberta ripada embaixo (2 prateleiras; o sapato respira). h3d = altura do assento.
+        // Criado-mudo de madeira mel sobre 4 pés, costas na parede SUL (frente p/ norte): gaveta em cima e porta fechada
+        // embaixo (sem nicho aberto: não junta poeira), puxadores redondos de latão. h3d = altura do tampo.
+        criado(g, s) {
+            const H = s.h || 0.55, P = 0.12, T = 0.018, G = 0.003, F = s.n + s.dn, mad = fmat(COR_INT.madeira, { roughness: 0.55 });
+            mad.userData.foto = 'madeira';
+            [[0.04, 0.04], [s.dn - 0.04, 0.04], [0.04, s.de - 0.04], [s.dn - 0.04, s.de - 0.04]]
+                .forEach(([dn, de]) => fcyl(g, s.n + dn, s.e + de, 0.015, 0, P, mad));                      // pés
+            fbox(g, s.n, s.e, s.dn - T, s.de, P, H - T, mad);                                               // caixa
+            fbox(g, s.n, s.e - 0.005, s.dn + 0.005, s.de + 0.01, H - T, H, mad);                            // tampo
+            const zg = H - 0.15;
+            [[P + 0.01, zg - G], [zg + G, H - T - G]].forEach(([z0, z1]) => {
+                fbox(g, F - T, s.e + G, T, s.de - 2 * G, z0, z1, mad);                                      // porta / frente da gaveta
+                fcyl(g, F + 0.012, s.e + s.de / 2, 0.012, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, COR_INT.latao, LATAO());
+            });
+        },
+        // Cabeceira estofada de parede, costas na parede SUL (frente p/ norte): painel de linho areia em gomos verticais de
+        // ~0,20 sobre uma base fina. Abafa o barulho do banho e do closet atrás e aquece a parede fria do sul.
+        // z3d = base, h3d = altura, dn = espessura (~0,06).
+        cabeceiraEst(g, s) {
+            const z0 = s.z || 0.20, z1 = z0 + (s.h || 1.20), tec = fmat('#c9b897', { roughness: 0.95, metalness: 0 });
+            tec.userData.foto = 'tecido';
+            fbox(g, s.n, s.e, 0.02, s.de, z0, z1, '#a8977a', { roughness: 0.9 });                           // base
+            const nG = Math.max(1, Math.round(s.de / 0.20)), L = s.de / nG;
+            for (let i = 0; i < nG; i++)
+                fbox(g, s.n + 0.02, s.e + i * L + 0.006, s.dn - 0.02, L - 0.012, z0 + 0.01, z1 - 0.01, tec);  // gomos
+        },
         bancoSapateira(g, s) {
             const H = s.h || 0.46, T = 0.02, cor = fmat(s.color || '#efece6', { roughness: 0.6 }), tec = fmat('#b9a98c', { roughness: 0.95 });
             tec.userData.foto = 'tecido';
