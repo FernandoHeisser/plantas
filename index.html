@@ -2730,6 +2730,12 @@
             [[4.45, 15.10], [4.45, 18.35], [8.55, 15.10], [8.55, 18.35]].forEach(([n, e]) =>
                 lys.push(circ(n, e, 0.20, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR))));
 
+            // ── Depósito sob a escada (V2/V3): estantes de aço abertas de 0,30 na parede entre os lances (corredor de 0,60
+            //    a partir da porta), mais altas onde o 2º lance está alto (sul); o fundo baixo sob o patamar (~1,25) fica livre
+            //    p/ malas e caixas. Luz fria presa sob o degrau mais alto.
+            lys.push(rect(4.35, ESC.eM0 - 0.30, 1.00, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.80, m3d: 'estanteMetal' }, GAR)));
+            lys.push(rect(5.40, ESC.eM0 - 0.30, 1.10, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.15, m3d: 'estanteMetal' }, GAR)));
+            lys.push(circ(4.47, 20.80, 0.10, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, z3d: 2.33, m3d: 'luzTeto' }, GAR)));
             // ── Vestíbulo: luz de limpeza no teto (V2/V3) ──
             lys.push(circ(3.25, 21.35, 0.15, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR)));
             // V3: o vestíbulo é parte da casa — a garagem é o lado sujo. Quem desce do 2º piso não pisa na rua:
@@ -4103,6 +4109,15 @@
                 t.rotation.y = Math.PI / 2; t.position.set(W - 0.06 - d, z0 - 0.02, -H); t.castShadow = true; g.add(t);
             });
             fbox(g, s.n + 0.10, W - 0.025, 0.02, 0.02, 0.05, z0, '#9ca3af');                                   // eletroduto aparente até o piso
+        },
+        // Estante de aço aberta (depósito), costas na parede LESTE (frente p/ oeste): 4 montantes de cantoneira e prateleiras
+        // de chapa a cada ~0,40 a partir de 0,05 até s.h. Cinza claro.
+        estanteMetal(g, s) {
+            const H = s.h || 1.80, aco = fmat('#c4c7ca', { metalness: 0.5, roughness: 0.45 });
+            [[0, 0], [s.dn - 0.03, 0], [0, s.de - 0.03], [s.dn - 0.03, s.de - 0.03]]
+                .forEach(([dn, de]) => fbox(g, s.n + dn, s.e + de, 0.03, 0.03, 0, H, aco));
+            for (let z = 0.05; z <= H - 0.02; z += 0.40) fbox(g, s.n, s.e, s.dn, s.de, z, z + 0.02, aco);
+            fbox(g, s.n, s.e, s.dn, s.de, H - 0.02, H, aco);
         },
         movel(g, s) {
             const f = s.acab3d || 'S', z0 = s.z || 0, H = z0 + (s.h || 0.90), NS = f === 'N' || f === 'S';
