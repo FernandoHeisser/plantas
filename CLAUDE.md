@@ -377,6 +377,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `z3d: n` | Base acima do piso em metros (padrão 0) |
 | `no3d: true` | Não gerar volume 3D |
 | `m3d: 'tipo'` | Usa builder dedicado em `FURN3D` |
+| `fase3d: 'gar'` | Móvel da garagem/núcleo: no 3D só aparece com a garagem pronta (`PH.gPronto`), não nas etapas da obra. `rect` e `circ` repassam |
 | `rot3d: graus` | Gira o modelo 3D do móvel (anti-horário visto de cima; 180 = cabeceira ao sul). Hoje só o 2º piso (`f2Moveis`) aplica. `rect` e `circ` repassam `rot3d` e `acab3d` ao GEO |
 
 ### Tipos de móveis (`FURN3D`)
@@ -408,6 +409,10 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `revest` | Revestimento de parede: painel de 8 mm em porcelanato off-white fosco 60 × 30 deitado, rejunte aparente (`texPorcelanato`), UV em tamanho real, `polygonOffset` negativo (vence a parede coplanar). **Passar `h3d`** (sem ele o rect vale 0,45); `z3d`/`h3d` para recortes de vãos |
 | `acessVaso` | Porta-papel + ducha higiênica de parede, costas na parede **oeste**, no metal do banho (`acab3d: 'cobre'`) |
 | `rack` | Rack baixo + pés + ranhura |
+| `bicicletas` | 2 bicicletas deitadas na parede **sul** (frente p/ norte), em alturas e posições desencontradas, presas pelo quadro em ganchos; ~0,50 de fundo com o guidão. `s.n` = face da parede |
+| `wallbox` | Carregador de carro elétrico de parede, costas na parede **leste** (frente p/ oeste): caixa branca, frente escura com anel de LED verde, cabo enrolado num suporte ao lado e eletroduto até o piso. `z3d` = base (1,10) |
+| `balizador` | Balizador de escada embutido (0,12 × 0,07), luz quente rebatida p/ baixo. `acab3d` = lado p/ onde a luz olha (`'L'`, `'O'`, `'N'`, `'S'`); `z3d` = base |
+| `estanteMetal` | Estante de aço aberta (depósito): 4 montantes de cantoneira e prateleiras a cada ~0,40 até `h3d` |
 | `movel` | Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. `acab3d` = lado da frente (`'N'`, `'S'`, `'O'`, `'L'`). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra; aéreo (`z3d` > 1) = puxador embaixo |
 | `fornoBancada` | Forno elétrico de bancada solto, frente p/ **norte**: corpo grafite, porta de vidro escuro com puxador, botões à direita. Base em `z3d` (tampo) |
 | `microondas` | Micro-ondas solto, frente p/ **norte**: corpo claro, visor escuro, painel à direita. Base em `z3d` |
@@ -437,7 +442,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `shelf` | Estante vazada divisória: montantes + 5 prateleiras + livros coloridos + folhagens |
 | `benchcorner` | Canto alemão: banco em **L** (assento 0→0,45 + encosto 0,45→0,85). Driver = **bbox do L** (rect transparente no 2D); encostos na face **N + L** (mN/mE altos). Bancos visíveis no 2D são `rect{no3d:true}` separados. |
 | `plafon` | Plafon de rattan rente ao teto (usar com `circ`: `r`, `z3d` = base, `h3d` = altura): tambor trançado + difusor quente + canopla de latão. **Hoje sem uso** (saiu pela regra de iluminação) |
-| `luzTeto` | Luz de teto de embutir (usar com `circ`: `r`): aro branco rente ao forro + difusor. `acab3d` = `'fria'` (limpeza, padrão) ou `'neutra'` (banheiros e closet); cores em `LUZ` |
+| `luzTeto` | Luz de teto de embutir (usar com `circ`: `r`; `z3d` = forro mais baixo, ex.: sob a escada): aro branco rente ao forro + difusor. `acab3d` = `'fria'` (limpeza, padrão) ou `'neutra'` (banheiros e closet); cores em `LUZ` |
 | `wallcab` | Armário **aéreo**, frente p/ **SUL** (costas na parede norte). Carcaça + porta + fenda central + puxadores na base. Usa `z3d` (base) + `h3d`. |
 | `wallcabW` | Armário **aéreo**, frente p/ **OESTE** (costas na parede leste, mE=s.e+s.de). `wallcab` espelhado — usado na coluna da geladeira. |
 | `wardrobeE` | Guarda-roupa com portas voltadas p/ **LESTE** (costas na parede oeste). Espelho do `wardrobe` — usado no quarto (parede oeste mE=28,5). |
@@ -981,6 +986,7 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Luz própria:** luz de limpeza fria de embutir no centro do teto (`luzTeto`; antes era um plafon de rattan).
 - **Porta-chaves** (`portaChaves`, 0,30 × 0,18, base 1,40) na parede oeste, logo ao norte da porta (lado da fechadura).
 - Guarda-chuva fica na garagem (decisão do cliente).
+- **No V3 o armário de entrada, o capacho e o porta-chaves saem do hall e vão para o vestíbulo** (ver abaixo): o hall fica com o espelho e a arandela.
 
 ### Banho do térreo (V1/V2/V3) — revisado (banho social, pouco usado para tomar banho)
 - **Box até o teto** (`shower` com `acab3d: 'teto'`, pedido do cliente: o vapor não passa para o resto do banho), de parede a
@@ -1313,6 +1319,20 @@ telha por dentro).
   **depósito** sob o 2º lance e o patamar, **porta pela garagem** (parede oeste do núcleo, logo ao norte
   do E1, 0,70 × 2,00 por causa do lance de cima; `VEST.dep`); a parede vestíbulo × depósito é cega. 3D manual (`box3d`), 2D `no3d`.
 - Esperas do V2 = pilares com `sobe`.
+
+**Garagem, vestíbulo e depósito — móveis** (revisados em 2026-12-02; bloco da garagem em `buildLayers`, `fase3d: 'gar'`):
+- **Garagem (V2/V3):** 2 vagas, uma de cada lado do G5; sem freezer. Parede sul: **bicicletas deitadas** entre G1 e G2
+  (`bicicletas`, 2,70 × 0,50) e **armário fechado até o teto** de G2 até 0,95 antes da porta do vestíbulo (`movel` `'N'`,
+  2,40 × 0,60; ferramentas, mangueira, produtos do carro, guarda-chuva; a porta do vestíbulo abre p/ a garagem). Parede leste
+  (oeste do núcleo, entre a porta do depósito e o E3): **carregador de carro elétrico** (`wallbox`, base 1,10; circuito próprio).
+  4 luzes frias de teto, uma por painel sobre as vagas.
+- **Vestíbulo:** luz fria no teto (V2/V3). **No V3 é parte da casa** (pedido do cliente: quem desce do 2º piso não pisa na
+  garagem, o lado sujo): tapete do lado de dentro da porta da garagem, **armário de entrada** (`armEntrada`, sai do hall) na
+  parede sul, canto leste, e **porta-chaves** na parede oeste, entre o canto sul e a porta.
+- **Escada:** **balizadores quentes** (`balizador`) a 0,30 do degrau, um a cada 3 degraus: parede entre os lances (face leste
+  no 1º lance, oeste no 2º) e parede norte do patamar.
+- **Depósito:** estantes de aço abertas de 0,30 (`estanteMetal`) na parede entre os lances, 1,80 ao sul e 1,15 onde o lance
+  baixa (corredor de 0,60); fundo sob o patamar (~1,25) livre p/ malas; luz fria sob o degrau mais alto (`luzTeto` com `z3d` 2,33).
 
 **Estrutura do 2º piso (no grupo `floor2`):** **garagem** = pilares `GPIL` com `sobe` (todos: E2 e E4
 substituem o G6 na junta; E1 e E3 apoiam a viga da linha 20,25, onde chega a viga G4–G5 — sem eles

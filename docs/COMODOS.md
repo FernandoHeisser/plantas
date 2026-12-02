@@ -18,15 +18,15 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 | Despensa (dormitório no V1/V2) | ✅ revisado | Despenseiro ao norte, freezer no canto sudoeste, forno e micro-ondas sob a janela sul, aéreo de panelas, coluna de limpeza, armário baixo a leste |
 | Lavanderia | ✅ revisado | Em C (lavadora, secadora, cuba), armários fechados, aéreo na parede oeste, varal de teto, tábua de passar rebatível |
 | Banho | ✅ revisado | Banho social, retrô anos 90/2000: box até o teto com porta de correr, pastilha azul e branca no fundo do box e azulejo branco até o forro, bancada de granito branco salpicado suspensa (cuba esculpida, torneira de parede, prateleira de pedra), espelho bisotado, vaso de linhas retas com base fechada, toalheiro de barra simples, metais cromados. Regra do cliente: tudo pode molhar |
-| Hall de entrada | ✅ revisado | Armário de entrada no canto sul (sapateira aberta, gavetas, casacos abertos em ganchos, maleiro), espelho de corpo inteiro na parede leste, plafon de rattan Ø 30, porta-chaves junto da fechadura; guarda-chuva fica na garagem. Falta definir o interfone e o quadro de luz |
+| Hall de entrada | ✅ revisado | Armário de entrada no canto sul (no V3 vai p/ o vestíbulo, com o capacho e o porta-chaves) (sapateira aberta, gavetas, casacos abertos em ganchos, maleiro), espelho de corpo inteiro na parede leste, plafon de rattan Ø 30, porta-chaves junto da fechadura; guarda-chuva fica na garagem. Falta definir o interfone e o quadro de luz |
 
 ## Térreo — garagem
 
 | Cômodo | Situação | O que já tem |
 |---|---|---|
-| Vestíbulo | ⏳ pendente | Vazio: paredes, porta p/ a garagem e o pé da escada |
-| Depósito sob a escada | ⏳ pendente | Porta pela garagem (0,70 × 2,00, com chave), decidida em 2026-11-26; por dentro, vazio. Altura livre de ~2,0 m na porta a ~1,3 m sob o patamar |
-| Garagem (vagas) | ⏳ pendente | Carros só no V2; portão oeste ainda a definir |
+| Vestíbulo | ✅ revisado (2026-12-02) | Luz fria no teto e balizadores quentes na escada (um a cada 3 degraus) no V2/V3. **No V3 o vestíbulo é casa** (a garagem é o lado sujo): tapete do lado de dentro da porta da garagem, armário de entrada (sai do hall) na parede sul, canto leste, e porta-chaves junto da porta. Quem desce do 2º piso não pisa na garagem |
+| Depósito sob a escada | ✅ revisado (2026-12-02) | Porta pela garagem (0,70 × 2,00, com chave). Estantes de aço abertas de 0,30 na parede entre os lances (1,80 de altura ao sul, 1,15 onde o lance baixa), corredor de 0,60; fundo sob o patamar (~1,25) livre p/ malas e caixas; luz fria sob o degrau mais alto |
+| Garagem (vagas) | ✅ revisado (2026-12-02) | 2 vagas (uma de cada lado do pilar G5). Parede sul: bicicletas deitadas em 2 alturas entre G1 e G2 (~0,50 de fundo) e armário fechado até o teto 2,40 × 0,60 (ferramentas, mangueira, produtos do carro, guarda-chuva), parando 0,95 antes da porta do vestíbulo. Parede leste (núcleo): carregador de carro elétrico a 1,10 (circuito próprio do quadro — anotar p/ o eletricista). 4 luzes frias de teto. Sem freezer. Carros só no V2; portão oeste ainda a definir |
 
 ## 2º piso (layout da opção I aprovado; móveis em esboço)
 
@@ -56,7 +56,7 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 2. Suíte + closet + banho da suíte.
 3. Estar (cinema) e escritório.
 4. Quartos 1 e 2, banheiro e rouparia.
-5. Vestíbulo, depósito e garagem.
+5. ~~Vestíbulo, depósito e garagem~~ (feitos em 2026-12-02).
 6. Varanda norte e quintal.
 
 ## Critérios do cliente que valem para todos
