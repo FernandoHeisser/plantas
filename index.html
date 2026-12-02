@@ -2291,6 +2291,16 @@
         // Muro norte de 1,80 (topo = grade(fim do trecho de 5 m) + h) com canteiro elevado de 0,45 ao pé:
         // parede verde de trepadeira atrás do terraço e ripado de madeira atrás do gourmet.
         muroN: { h: 1.80, n0: 11.75, n1: 12.35, alt: 0.45, verde: [20.00, 25.10], ripado: [25.10, 30.20] },
+        // Divisa sul: muro baixo de 1,10 + grade de 0,80 (existente). Sem muro novo: cerca viva p/ tapar as
+        // janelas do vizinho, longe do corredor do limpa-fossa (mN 0,15→2,0) e da rede de esgoto (mN 0,68 e 1,05).
+        //   murta no chão a 0,6 m do muro; podocarpo (alto e estreito) e camélia em jardineira junto do muro
+        //   onde o esgoto passa perto; camélia no chão depois dele. Trepadeira (jasmim-estrela) na grade toda.
+        sul: { muro: 1.10, grade: 0.80, jardN: [0.15, 0.55], jardH: 0.50,
+               murta: { e: [8.50, 19.00], n: 0.60, h: 2.20 }, podocarpo: { e: [23.00, 27.20], h: 3.00 },
+               camJard: { e: [27.70, 31.20], h: 2.30 }, camChao: { e: [31.80, 36.60], n: 0.60, h: 2.50 } },
+        // Quintal: varal giratório no gramado e pisantes do degrau do gourmet até ele
+        varal: { n: 7.40, e: 32.50, r: 0.95, h: 1.75 },
+        pisantes: [[9.10, 30.85], [8.75, 31.45], [8.35, 32.00]],
     };
     const VEST = { e: 20.25, nN: 7.65, p0: 2.55, p1: 3.35, dep: { n0: 4.35, n1: 5.05, h: 2.00 } };
     const CAIXA_DAGUA = { n: 3.40, e: 19.10 - OE, dn: 2.80, de: 1.60, topo: 5.50 };
@@ -3576,6 +3586,16 @@
         lys.push(rect(M.n0, X(M.verde[0]), M.n1 - M.n0, M.verde[1] - M.verde[0], '#4d7c0f', { color: '#365314', weight: 1, fillOpacity: 0.7, no3d: true }));
         lys.push(rect(M.n0, X(M.ripado[0]), M.n1 - M.n0, M.ripado[1] - M.ripado[0], '#65a30d', { color: '#365314', weight: 1, fillOpacity: 0.6, no3d: true }));
         lys.push(rect(M.n1 - 0.06, X(M.ripado[0]), 0.06, M.ripado[1] - M.ripado[0], '#9a6a3e', { color: '#5c3a1e', weight: 0.8, no3d: true }));
+        // Divisa sul: cerca viva (murta, podocarpo e camélia) + trepadeira na grade
+        const S = EXT31.sul, sebe = (e0, e1, n0, n1, cor) => lys.push(rect(n0, X(e0), n1 - n0, e1 - e0, cor, { color: '#14532d', weight: 0.8, fillOpacity: 0.75, no3d: true }));
+        sebe(0.3, 39.7, 0.15, 0.24, '#65a30d');                                                         // trepadeira na grade
+        sebe(S.murta.e[0], S.murta.e[1], S.murta.n - 0.30, S.murta.n + 0.30, '#3f6b2a');
+        sebe(S.podocarpo.e[0], S.podocarpo.e[1], S.jardN[0], S.jardN[1], '#2f5a24');
+        sebe(S.camJard.e[0], S.camJard.e[1], S.jardN[0], S.jardN[1], '#52803a');
+        sebe(S.camChao.e[0], S.camChao.e[1], S.camChao.n - 0.32, S.camChao.n + 0.32, '#52803a');
+        // Quintal: varal giratório e pisantes
+        lys.push(circ(EXT31.varal.n, X(EXT31.varal.e), EXT31.varal.r, '#e5e7eb', { color: '#6b7280', weight: 1, fillOpacity: 0.25, dashArray: '3 3', no3d: true }));
+        EXT31.pisantes.forEach(([n, e]) => lys.push(rect(n - 0.20, X(e) - 0.25, 0.40, 0.50, '#b8b2a6', { color: '#57534e', weight: 0.6, no3d: true })));
         lys.push(roomLabel(11.05, X(21.0), 'Terraço', '0,00 · aberto', ''));
         lys.push(roomLabel(8.95, X(28.4), 'Gourmet', '−0,30 · coberto', ''));
         return lys;
@@ -5297,6 +5317,56 @@
         const ripa = fmat('#9a6a3e', { roughness: 0.8 });
         for (let e = M.ripado[0] + 0.02; e + 0.07 <= M.ripado[1]; e += 0.11)
             g.add(box3d(M.n1 - 0.05, e, 0.04, 0.07, G.z + M.alt, topoMuro(e), ripa));
+        // ── Divisa sul: cerca viva (o muro baixo e a grade ficam no bloco dos muros) ──
+        const S = EXT31.sul, botS = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5));
+        const cerca = (e0, e1, n, h, passo, larg, mats) => {                                   // sebe: tufos empilhados até h
+            for (let e = e0 + passo / 2; e < e1; e += passo) {
+                const z0 = (n < S.jardN[1] + 0.05 ? botS(e) + S.jardH : grade(e));
+                for (let z = z0 + 0.25; z < z0 + h - 0.1; z += 0.28)
+                    tufo(n + (rnd() - 0.5) * 0.08, e + (rnd() - 0.5) * 0.10, z, larg * (0.8 + rnd() * 0.3) * (z > z0 + h - 0.5 ? 0.8 : 1), 1.2);
+                fcyl(g, n, e, 0.03, z0, z0 + 0.35, fmat('#5b4630', { roughness: 1 }));          // tronco
+            }
+        };
+        const jard = (e0, e1) => {                                                              // jardineira de alvenaria junto do muro
+            g.add(box3d(S.jardN[0], e0, S.jardN[1] - S.jardN[0], e1 - e0, grade(e1) - 0.08, botS(e0) + S.jardH, alvC));
+            g.add(box3d(S.jardN[0] + 0.05, e0 + 0.05, S.jardN[1] - S.jardN[0] - 0.10, e1 - e0 - 0.10, botS(e0) + S.jardH - 0.05, botS(e0) + S.jardH + 0.005, terra));
+        };
+        cerca(S.murta.e[0], S.murta.e[1], S.murta.n, S.murta.h, 0.45, 0.30, folhas);
+        jard(S.podocarpo.e[0], S.podocarpo.e[1]);
+        cerca(S.podocarpo.e[0], S.podocarpo.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.podocarpo.h, 0.60, 0.22, folhas);
+        jard(S.camJard.e[0], S.camJard.e[1]);
+        cerca(S.camJard.e[0], S.camJard.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.camJard.h - S.jardH, 0.70, 0.30, folhas);
+        cerca(S.camChao.e[0], S.camChao.e[1], S.camChao.n, S.camChao.h, 0.70, 0.32, folhas);
+        const flor = fmat('#d9415e', { roughness: 0.8 });                                      // camélias floridas (inverno)
+        for (let e = S.camJard.e[0] + 0.2; e < S.camChao.e[1]; e += 0.33) {
+            if (e > S.camJard.e[1] && e < S.camChao.e[0]) continue;
+            const chao = e > S.camChao.e[0], z0 = chao ? grade(e) : botS(e) + S.jardH, nn = chao ? S.camChao.n : 0.35;
+            const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), flor);
+            m.position.set(e, z0 + 0.5 + rnd() * 1.4, -(nn + 0.22 + rnd() * 0.05)); g.add(m);
+        }
+        // Trepadeira na grade (folhagem rala, deixa a grade aparecer aqui e ali)
+        for (let e = 0.6; e < 39.6; e += 0.32) {
+            if (rnd() < 0.25) continue;
+            const b0 = botS(e) + S.muro;
+            tufo(0.09, e, b0 + 0.15 + rnd() * (S.grade - 0.2), 0.12 + rnd() * 0.05, 1.0);
+        }
+        // ── Quintal: varal giratório (mastro + 4 braços + fios) e pisantes ──
+        const V = EXT31.varal, zv = grade(V.e), alum = fmat('#c9ced3', { metalness: 0.7, roughness: 0.35 });
+        fcyl(g, V.n, V.e, 0.025, zv - 0.3, zv + V.h, alum);
+        for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI / 2 + Math.PI / 4, bE = V.e + Math.cos(a) * V.r, bN = V.n + Math.sin(a) * V.r;
+            const A = new THREE.Vector3(V.e, zv + V.h - 0.02, -V.n), Bv = new THREE.Vector3(bE, zv + V.h - 0.12, -bN), d = Bv.clone().sub(A);
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, d.length(), 6), alum);
+            m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m);
+        }
+        const fio = fmat('#e5e7eb', { roughness: 0.6 });
+        [0.35, 0.65, 0.95].forEach(f => {                                                       // 3 anéis de fio (quadrados entre os braços)
+            const r = V.r * f / Math.SQRT2 * Math.SQRT2, z = zv + V.h - 0.02 - 0.10 * f;
+            const geo = new THREE.TorusGeometry(r, 0.004, 4, 4); geo.rotateX(Math.PI / 2);
+            const m = new THREE.Mesh(geo, fio); m.position.set(V.e, z, -V.n); g.add(m);
+        });
+        const pedra = fmat('#b8b2a6', { roughness: 0.95 });
+        EXT31.pisantes.forEach(([n, e]) => g.add(box3d(n - 0.20, e - 0.25, 0.40, 0.50, grade(e) - 0.04, grade(e) + 0.02, pedra)));
     }
 
     function buildBuilding3D(v) {
@@ -6753,13 +6823,18 @@
             for (let i = 0; i < 8; i++) {
                 const e0 = i * 5, e1 = e0 + 5;
                 const bot = grade(e1);
-                g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro));
+                if (rv !== 'v31') { g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro)); continue; }
+                // V3.1: a divisa real (muro baixo de 1,10 + grade de 0,80); quem tapa a vista é a vegetação
+                const S = EXT31.sul, grd = fmat('#2b2f33', { metalness: 0.5, roughness: 0.5 });
+                g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + S.muro, matNMuro));
+                g.add(box3d(0.05, e0, 0.05, 5, bot + S.muro + S.grade - 0.04, bot + S.muro + S.grade, grd));   // banzo superior
+                for (let e = e0 + 0.06; e < e1 - 0.02; e += 0.12) g.add(box3d(0.065, e, 0.02, 0.02, bot + S.muro, bot + S.muro + S.grade, grd));
             }
             // Colunas: face sul = mN 0 (divisa); salientes p/ dentro do lote (norte)
             for (let i = 0; i <= 8; i++) {
                 const ce  = i * 5;
                 const bot = grade(ce) - 0.02;
-                g.add(box3d(0, ce - CS/2, CS, CS, bot, bot + 2.15, matPilar));
+                g.add(box3d(0, ce - CS/2, CS, CS, bot, bot + (rv === 'v31' ? EXT31.sul.muro + EXT31.sul.grade + 0.10 : 2.15), matPilar));
             }
         }
 
