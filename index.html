@@ -2182,7 +2182,7 @@
             GEO.push({ k: 'solid', shape: 'rect', n, e, dn, de,
                        h: (opts && opts.h3d != null) ? opts.h3d : 0.45,
                        z: (opts && opts.z3d) || 0, color: fill,
-                       m3d: opts && opts.m3d, folhas: opts && opts.folhas, rot3d: opts && opts.rot3d, fecha3d: opts && opts.fecha3d, acab3d: opts && opts.acab3d, ext3d: !!(opts && opts.ext3d),
+                       m3d: opts && opts.m3d, folhas: opts && opts.folhas, rot3d: opts && opts.rot3d, fecha3d: opts && opts.fecha3d, acab3d: opts && opts.acab3d, fase3d: opts && opts.fase3d, ext3d: !!(opts && opts.ext3d),
                        extZ3d: (opts && opts.extZ3d != null) ? opts.extZ3d : undefined });
         return L.polygon([rot(n,e), rot(n+dn,e), rot(n+dn,e+de), rot(n,e+de)],
             Object.assign({
@@ -2198,7 +2198,7 @@
             GEO.push({ k: 'solid', shape: 'circ', n, e, r,
                        h: (opts && opts.h3d != null) ? opts.h3d : 0.45,
                        z: (opts && opts.z3d) || 0, color: fill,
-                       m3d: opts && opts.m3d, rot3d: opts && opts.rot3d, acab3d: opts && opts.acab3d, ext3d: !!(opts && opts.ext3d),
+                       m3d: opts && opts.m3d, rot3d: opts && opts.rot3d, acab3d: opts && opts.acab3d, fase3d: opts && opts.fase3d, ext3d: !!(opts && opts.ext3d),
                        extZ3d: (opts && opts.extZ3d != null) ? opts.extZ3d : undefined });
         const pts = [];
         for (let i = 0; i < 32; i++) {
@@ -2715,6 +2715,19 @@
 
             // Escada p/ 2º pavimento (desenho 2D — fonte única em stair2D)
             stair2D().forEach(l => lys.push(l));
+
+            // ── Garagem: bicicletas, armário, carregador e luz (V2/V3; 3D só com a garagem pronta) ──
+            const GAR = { fase3d: 'gar' };
+            // Bicicletas deitadas na parede sul, entre G1 e G2 (2,80 livres): ~0,50 de fundo com o guidão
+            lys.push(rect(GN0 + 0.20, 13.75, 0.50, 2.70, '#94a3b8', Object.assign({ color: '#475569', weight: 0.6, fillOpacity: 0.5, dashArray: '4 2', h3d: 2.40, m3d: 'bicicletas' }, GAR)));
+            // Armário fechado até o teto na parede sul, de G2 até 0,95 antes do vestíbulo (a porta dele abre p/ a garagem):
+            // ferramentas, mangueira, produtos do carro e o guarda-chuva
+            lys.push(rect(GN0 + 0.20, 16.75, 0.60, 2.40, '#ddd5c6', Object.assign({ color: '#6b7280', weight: 0.7, h3d: 2.69, m3d: 'movel', acab3d: 'N' }, GAR)));
+            // Carregador de carro elétrico na parede leste (núcleo), entre a porta do depósito e a parede norte; cabo de 5 m alcança as 2 vagas
+            lys.push(rect(5.80, VEST.e - T/2 - 0.12, 0.45, 0.12, '#e5e7eb', Object.assign({ color: '#16a34a', weight: 1, z3d: 1.10, m3d: 'wallbox' }, GAR)));
+            // Luz de limpeza fria: uma por painel da laje sobre as vagas
+            [[4.45, 15.10], [4.45, 18.35], [8.55, 15.10], [8.55, 18.35]].forEach(([n, e]) =>
+                lys.push(circ(n, e, 0.20, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR))));
 
             // Cotas laterais: recuo sul e recuo norte da garagem (linha no centro E-O da garagem)
             dimLine(0,   18 + OE, GN0,  18 + OE, '2,0 m — sul').forEach(l => lys.push(l));
@@ -4027,6 +4040,57 @@
         },
         // Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. acab3d = lado da
         // frente ('N', 'S', 'O', 'L'). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra.
+        // Bicicletas penduradas DEITADAS na parede SUL da garagem (frente p/ norte): 2 bicicletas em alturas e posições
+        // desencontradas, presas pelo quadro em 2 ganchos cada, ~0,50 de fundo com o guidão. s.n = face da parede.
+        bicicletas(g, s) {
+            const tube = (a, b, r, mat) => {                                   // a/b = [n, e, z]
+                const A = new THREE.Vector3(a[1], a[2], -a[0]), B = new THREE.Vector3(b[1], b[2], -b[0]), d = B.clone().sub(A);
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), mat);
+                m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+                m.position.copy(A.add(B).multiplyScalar(0.5)); m.castShadow = true; g.add(m);
+            };
+            const pneu = fmat('#1c1c1e', { roughness: 0.9, metalness: 0 }), aro = fmat('#b9bec4', { metalness: 0.7, roughness: 0.3 });
+            const preto = fmat('#26282b', { roughness: 0.5, metalness: 0.2 }), gancho = fmat('#3f4348', { metalness: 0.6, roughness: 0.4 });
+            const roda = (n, e, z) => {
+                [[0.31, 0.022, pneu], [0.285, 0.008, aro]].forEach(([R, r, m]) => {
+                    const t = new THREE.Mesh(new THREE.TorusGeometry(R, r, 8, 40), m); t.position.set(e, z, -n); t.castShadow = true; g.add(t);
+                });
+                tube([n - 0.05, e, z], [n + 0.05, e, z], 0.02, aro);              // cubo
+            };
+            const N = s.n + 0.25;                                                  // plano do quadro
+            [[s.e + 0.10, 1.72, '#355a4b'], [s.e + 0.85, 0.80, '#8a2f2a']].forEach(([e0, zc, cor]) => {
+                const q = fmat(cor, { roughness: 0.35, metalness: 0.4 });
+                const R = [N, e0, zc], F = [N, e0 + 1.05, zc], BB = [N, e0 + 0.45, zc - 0.05], SE = [N, e0 + 0.34, zc + 0.50],
+                      HT = [N, e0 + 0.90, zc + 0.52], HB = [N, e0 + 0.95, zc + 0.36];
+                roda(N, e0, zc); roda(N, e0 + 1.05, zc);
+                [[R, BB], [R, SE], [BB, SE], [SE, HT], [BB, HB], [HT, HB]].forEach(([a, b]) => tube(a, b, 0.017, q));   // quadro
+                tube(HB, F, 0.013, q);                                             // garfo
+                tube(HT, [N, e0 + 0.88, zc + 0.62], 0.014, preto);                 // mesa do guidão
+                tube([s.n + 0.04, e0 + 0.86, zc + 0.62], [s.n + 0.46, e0 + 0.86, zc + 0.62], 0.012, preto);   // guidão
+                tube(SE, [N, e0 + 0.31, zc + 0.58], 0.012, aro);                   // canote
+                fbox(g, N - 0.07, e0 + 0.20, 0.14, 0.24, zc + 0.58, zc + 0.63, '#1f1f22', { roughness: 0.8 });   // selim
+                fbox(g, N - 0.02, e0 + 0.38, 0.04, 0.12, zc - 0.10, zc + 0.01, '#2b2d31', { metalness: 0.5 });  // coroa
+                fbox(g, s.n, e0 + 0.40, 0.02, 0.50, zc + 0.40, zc + 0.48, gancho);  // trilho na parede
+                [e0 + 0.45, e0 + 0.80].forEach(e => fbox(g, s.n + 0.02, e - 0.015, N - s.n + 0.02, 0.03, zc + 0.44, zc + 0.47, gancho));   // ganchos sob o quadro
+            });
+        },
+        // Carregador de carro elétrico (wallbox) na parede, frente por acab3d ('O' padrão = p/ oeste): caixa branca de 0,22 × 0,32
+        // com frente escura e anel de LED verde, cabo enrolado num suporte ao lado (s.dn inclui o suporte). s.z = base (1,10).
+        wallbox(g, s) {
+            const z0 = s.z || 1.10, W = s.e + s.de, F = s.e;                        // costas em W (parede a leste), frente em F
+            fbox(g, s.n, W - 0.11, 0.22, 0.11, z0, z0 + 0.32, '#ecebe7', { roughness: 0.4 });                  // corpo
+            fbox(g, s.n + 0.02, W - 0.115, 0.18, 0.006, z0 + 0.03, z0 + 0.29, '#1f2328', { roughness: 0.15, metalness: 0.3 });   // frente
+            const led = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.005, 8, 32), fmat('#34d399', { emissive: col3d('#34d399'), emissiveIntensity: 0.9 }));
+            led.rotation.y = Math.PI / 2; led.position.set(W - 0.12, z0 + 0.20, -(s.n + 0.11)); g.add(led);
+            fbox(g, s.n + 0.08, W - 0.13, 0.06, 0.02, z0 - 0.02, z0 + 0.04, '#26282b');                          // conector
+            const H = s.n + s.dn - 0.10, cabo = fmat('#1c1c1e', { roughness: 0.7 });
+            fbox(g, H - 0.03, W - 0.10, 0.06, 0.10, z0 + 0.10, z0 + 0.13, '#3f4348', { metalness: 0.5 });       // suporte
+            [0, 0.03, 0.06].forEach(d => {
+                const t = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32), cabo);
+                t.rotation.y = Math.PI / 2; t.position.set(W - 0.06 - d, z0 - 0.02, -H); t.castShadow = true; g.add(t);
+            });
+            fbox(g, s.n + 0.10, W - 0.025, 0.02, 0.02, 0.05, z0, '#9ca3af');                                   // eletroduto aparente até o piso
+        },
         movel(g, s) {
             const f = s.acab3d || 'S', z0 = s.z || 0, H = z0 + (s.h || 0.90), NS = f === 'N' || f === 'S';
             const A0 = NS ? s.e : s.n, W = NS ? s.de : s.dn;                       // trecho ao longo da frente
@@ -4227,7 +4291,7 @@
         // Luz de teto de embutir (usar com circ: centro, r = raio): aro branco rente ao forro + difusor liso. acab3d = 'fria'
         // (limpeza, 6500 K, padrão) ou 'neutra' (banheiros e closet, 4000 K). Base no forro (2,69 acima do piso).
         luzTeto(g, s) {
-            const F = CEIL3D - 0.01, cor = LUZ[s.acab3d || 'fria'] || LUZ.fria;
+            const F = s.z || CEIL3D - 0.01, cor = LUZ[s.acab3d || 'fria'] || LUZ.fria;   // s.z = forro mais baixo (ex.: sob a escada)
             fcyl(g, s.n, s.e, s.r, F - 0.008, F, '#f4f4f2', { roughness: 0.5 });                                  // aro
             fcyl(g, s.n, s.e, s.r * 0.86, F - 0.012, F - 0.008, cor, { emissive: col3d(cor), emissiveIntensity: 0.9, roughness: 0.6 });   // difusor
         },
@@ -4896,7 +4960,7 @@
         _ph = PH.acab; // ── acabamento (mobiliário, louças, bancadas) ──
         solids.forEach(s => {
             const base = (s.extZ3d != null ? s.extZ3d : (s.ext3d ? 0 : CPA));
-            _ph = s.m3d === 'car' ? PH.gPronto : PH.acab;   // carros (V2): só com a garagem pronta
+            _ph = (s.m3d === 'car' || s.fase3d === 'gar') ? PH.gPronto : PH.acab;   // carros (V2) e móveis da garagem/núcleo: só com a garagem pronta
             if (s.m3d && FURN3D[s.m3d]) {                 // móvel realista por tipo
                 const fg = new THREE.Group();
                 FURN3D[s.m3d](fg, s, model);
