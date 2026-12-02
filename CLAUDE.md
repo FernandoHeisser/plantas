@@ -1031,6 +1031,27 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
   mN 2,2 / 6,25 / 10,3). A sombra cai no próprio lote, longe da casa. Sobre a fossa, o filtro e o sumidouro: só grama (raiz estraga).
   Faixa entre a casa e a faixa permeável fica livre para a área gourmet (V4).
 
+### V3.1 — área externa (herda o V3; o V3 fica igual)
+Rota `/v3.1`, chave `v31`, `isV3(v)` = v3 ou v31 (tudo do V3 vale no V3.1). Cotas na tabela **`EXT31`** (coordenadas
+renderizadas, com `OE`; `z` = piso acabado em relação à calçada). 2D em `ext31Layers()` (chamado no bloco da varanda),
+3D manual em `ext31Build3D(g)` (fim do bloco da varanda) + muros no bloco dos muros (`rv === 'v31'`).
+- **Pisos seguindo o declive** (decisão do cliente: nada de piso alto com degrau nas bordas): casa/varanda +0,30 →
+  **terraço norte 0,00** (mN 7,75→11,75 × mE 20→25,1, aberto, roda de chimarrão com 5 `cadeiraExt` girados por `rot3d`) →
+  **gourmet −0,30** (mN 4,40→11,75 × mE 25,1→30,2) → grama. Cada salto = 2 degraus de 0,15. Contrapiso desce até `grade`.
+  Escada leste da varanda e dos fundos terminam no nível novo (`extStairs(..., baseY)`).
+- **Gourmet coberto** (só ele; o cliente não quer toldo): pilares e vigas de madeira, forro de madeira, telha sanduíche
+  (2,40 → 2,55), coberto até mN 10,60. Churrasqueira de alvenaria na borda leste (boca p/ oeste, chaminé 0,90 acima do
+  telhado), bancada com pia (`movel`), mesa de 8 (`table` + `chair`), rede entre os pilares do norte. Fica ao norte da janela
+  leste da despensa e fora do sumidouro (o pilar SE foi puxado p/ mE 29,30).
+- **Muro norte 1,80** (`EXT31.muroN`; V1.1–V3 continuam com 2,00): canteiro elevado de 0,45 ao pé (mN 11,75→12,35);
+  trepadeira em cabos atrás do terraço, ripado de madeira atrás do gourmet. Objetivo do cliente: não parecer "pátio de cadeia".
+- **Divisa sul real** (`EXT31.sul`): muro baixo 1,10 + grade 0,80 (existente; o vizinho é levemente mais baixo e tem janelas
+  para o lote). Sem muro novo: **cerca viva** — murta no chão a 0,6 m do muro (mE 8,5→19), podocarpo em jardineira (23→27,2,
+  frente às janelas), camélia em jardineira (27,7→31,2, onde o esgoto passa perto) e no chão (31,8→36,6), trepadeira na grade.
+  **Corredor sul livre** p/ a mangueira do limpa-fossa e a infra. O declive N-S não é modelado (o perfil é só L-O).
+- **Quintal:** varal giratório no gramado (`EXT31.varal`) e pisantes do degrau do gourmet até ele. Faixa permeável e sumidouro
+  ficam sem construção.
+
 ### Lavanderia e despensa
 - **V1/V2:** lavanderia com tanque e máquina; dormitório mobiliado (cama, guarda-roupa).
 - **V3, lavanderia em C:** lavadora (sul) e secadora (norte) frente a frente, cuba no meio (oeste),
@@ -1191,6 +1212,7 @@ elas (pedido do cliente; substituiu o antigo slider 🏗 do V1):
 | V2.2 | `/v2.2` | v3 | 13 | + paredes estruturais (alvenaria) |
 | V2.3 | `/v2.3` | v3 | 14 | + drywall |
 | **V3** | `/v3` | v3 | 99 | sobrado completo |
+| **V3.1** | `/v3.1` | v31 | 99 | + área externa (terraços, gourmet, muros, cerca viva) |
 
 - **Fonte única:** tabela `ETAPAS` (chave → `base`, `fase`, `rota`). `ver` = versão base (painéis,
   cenas e mapas são só das 4 versões); `etapa` = chave do menu; `buildPhase` = fase. `faseDe(v)`

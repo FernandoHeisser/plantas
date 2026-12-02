@@ -48,7 +48,9 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 | Área | Situação | O que já tem |
 |---|---|---|
 | Varanda norte (plataforma) | ✅ revisado (2026-12-02) | **Só no V3:** pergolado de madeira com parreira de uva (folhas no verão fazem sombra, galhos nus no inverno deixam o sol entrar; no 3D a folhagem segue o mês), piso cimentício antiderrapante, 2 cadeiras de área externa olhando p/ o norte com mesinha, oliveira no vaso junto da porta, arandela quente. No V2 a plataforma fica sem nada |
-| Quintal e fundos | 🔶 em andamento | 3 bananeiras na faixa permeável, junto da cerca dos fundos (V1/V2/V3). A discutir: caminho de pisantes, varal de sol, outras plantas. Área gourmet no V4 |
+| Quintal e fundos | 🔶 em andamento | 3 bananeiras na faixa permeável, junto da cerca dos fundos (V1/V2/V3). **V3.1:** varal giratório no gramado e pisantes do gourmet até ele |
+| Terraço e gourmet (V3.1) | 🔶 esboço (2026-12-02) | Pisos seguindo o declive: terraço norte 0,00 aberto (roda de chimarrão) e gourmet −0,30 coberto junto da porta dos fundos (mesa de 8, churrasqueira, bancada com pia, rede) |
+| Muros e divisas (V3.1) | 🔶 esboço (2026-12-02) | Muro norte 1,80 com canteiro, trepadeira e ripado; divisa sul real (muro 1,10 + grade) com cerca viva de murta, podocarpo e camélia; corredor sul livre p/ o limpa-fossa |
 
 ## Ordem sugerida
 
