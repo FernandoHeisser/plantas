@@ -1,6 +1,6 @@
 # Cômodos — revisão dos móveis e da organização
 
-**Atualizado:** 2026-11-26 · versão de referência: **V3** (a final).
+**Atualizado:** 2026-12-02 · versão de referência: **V3** (a final).
 
 Controle de quais ambientes já foram discutidos móvel por móvel com o cliente e quais faltam.
 Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atualizar a data.
@@ -47,8 +47,8 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 
 | Área | Situação | O que já tem |
 |---|---|---|
-| Varanda norte (plataforma) | ⏳ pendente | Só um vaso de planta no modo foto |
-| Quintal e fundos | ⏳ pendente | Desejos do cliente: plantas, bananeiras na faixa permeável, área gourmet (V4) |
+| Varanda norte (plataforma) | ✅ revisado (2026-12-02) | **Só no V3:** pergolado de madeira com parreira de uva (folhas no verão fazem sombra, galhos nus no inverno deixam o sol entrar; no 3D a folhagem segue o mês), piso cimentício antiderrapante, 2 cadeiras de área externa olhando p/ o norte com mesinha, oliveira no vaso junto da porta, arandela quente. No V2 a plataforma fica sem nada |
+| Quintal e fundos | 🔶 em andamento | 3 bananeiras na faixa permeável, junto da cerca dos fundos (V1/V2/V3). A discutir: caminho de pisantes, varal de sol, outras plantas. Área gourmet no V4 |
 
 ## Ordem sugerida
 
@@ -57,7 +57,7 @@ Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atua
 3. Estar (cinema) e escritório.
 4. Quartos 1 e 2, banheiro e rouparia.
 5. ~~Vestíbulo, depósito e garagem~~ (feitos em 2026-12-02).
-6. Varanda norte e quintal.
+6. ~~Varanda norte~~ (feita em 2026-12-02) e quintal (bananeiras feitas; resto a discutir).
 
 ## Critérios do cliente que valem para todos
 

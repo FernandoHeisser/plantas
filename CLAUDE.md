@@ -413,6 +413,12 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `wallbox` | Carregador de carro elétrico de parede, costas na parede **leste** (frente p/ oeste): caixa branca, frente escura com anel de LED verde, cabo enrolado num suporte ao lado e eletroduto até o piso. `z3d` = base (1,10) |
 | `balizador` | Balizador de escada embutido (0,12 × 0,07), luz quente rebatida p/ baixo. `acab3d` = lado p/ onde a luz olha (`'L'`, `'O'`, `'N'`, `'S'`); `z3d` = base |
 | `estanteMetal` | Estante de aço aberta (depósito): 4 montantes de cantoneira e prateleiras a cada ~0,40 até `h3d` |
+| `pisoExt` | Piso externo da varanda (V3): placa fina de porcelanato cimentício 60 × 60 greige antiderrapante (`texPisoExt`, UV em tamanho real). `h3d` = espessura (0,012) |
+| `cadeiraExt` | Cadeira de área externa: estrutura de teca, assento e encosto estofados em tecido náutico cru; encosto na ponta **sul** (`s.n`, olha p/ o norte) |
+| `mesaExt` | Mesinha redonda de área externa (usar com `circ`): tampo de madeira sobre 3 pés. `h3d` = altura do tampo (0,50) |
+| `vasoExt` | Vaso grande de cerâmica grafite com uma oliveira pequena (usar com `circ`: `r` = boca, `h3d` = altura do vaso) |
+| `arandelaExt` | Arandela externa quente (`LUZ.quente`): lanterna de metal preto com vidro jateado aceso, costas na parede **sul** (`s.n`). `z3d` = base, `h3d` = altura |
+| `bananeira` | Touceira de bananeira (usar com `circ` + `ext3d`/`extZ3d: grade(e)` p/ assentar no terreno em declive): 4 pseudocaules de 2,2 a 3,4 m, folhas largas arqueadas, folhas secas penduradas e um cacho com o coração |
 | `movel` | Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. `acab3d` = lado da frente (`'N'`, `'S'`, `'O'`, `'L'`). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra; aéreo (`z3d` > 1) = puxador embaixo |
 | `fornoBancada` | Forno elétrico de bancada solto, frente p/ **norte**: corpo grafite, porta de vidro escuro com puxador, botões à direita. Base em `z3d` (tampo) |
 | `microondas` | Micro-ondas solto, frente p/ **norte**: corpo claro, visor escuro, painel à direita. Base em `z3d` |
@@ -1008,6 +1014,22 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Toalheiro de barra cromado simples** (`toalheiro`, 0,60, a 1,20) na parede oeste, na saída do box e de frente para a pia.
   Sem aquecimento: o banho é mais social (decisão do cliente).
 - **Espelho bisotado** (`espelho` com `acab3d: 'bisote'`, 0,80 × 0,70, de 1,25 a 1,95) colado no azulejo sobre a bancada, sem moldura.
+
+### Varanda norte (só V3) e quintal
+- **Varanda (V3):** a plataforma 3 × 3 m da porta de vidro (existe no V2/V3, nível da garagem) ganha, **só no V3** (decisão do cliente),
+  um **pergolado de madeira com parreira de uva** (opção bioclimática escolhida pelo cliente): 2 pilares 12 × 12 na ponta norte,
+  viga norte e viga de apoio na parede (2,60 → 2,75), 7 caibros (2,75 → 2,90) com balanço de 0,20. Fica sob o beiral da laje 1
+  (fundo a 3,00). 3D manual em `buildBuilding3D` (`rv === 'v3'`, `_ph = PH.acabS`); 2D tracejado no bloco da garagem.
+  - **Folhagem pelo mês do slider** (`parreiraEstacao`, chamada por `setSun3D` e pelo `init3D`): grupo `parreira` com 4 lotes de
+    tufos (`userData.folhas`); `PARREIRA_FOLHA` = fração por mês (cheia nov–mar, 3/4 em abr e out, 1/4 em mai e set, galhos nus
+    jun–ago); amarelada em abr/mai, verde-claro em set/out; cachos de uva (`userData.uvas`) em jan/fev. Os filhos do grupo não
+    têm carimbo `ph`, então o `applyBuildPhase` não mexe na estação.
+  - **Móveis** (`fase3d: 'gar'`): piso cimentício (`pisoExt`), oliveira no vaso a oeste da porta (`vasoExt`), 2 cadeiras olhando
+    p/ o norte com mesinha entre elas (`cadeiraExt`, `mesaExt`; 1,80 livre da porta até a escada) e arandela quente entre a porta e
+    a janela da sala (`arandelaExt`). Sem balizador (a escada leste não tem parede; a arandela ilumina).
+- **Quintal (V1/V2/V3):** **3 bananeiras** (`bananeira`) na faixa permeável, a 1,7 m da cerca dos fundos (mE 38,3 do lote;
+  mN 2,2 / 6,25 / 10,3). A sombra cai no próprio lote, longe da casa. Sobre a fossa, o filtro e o sumidouro: só grama (raiz estraga).
+  Faixa entre a casa e a faixa permeável fica livre para a área gourmet (V4).
 
 ### Lavanderia e despensa
 - **V1/V2:** lavanderia com tanque e máquina; dormitório mobiliado (cama, guarda-roupa).
