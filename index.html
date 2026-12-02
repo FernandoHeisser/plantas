@@ -2288,6 +2288,9 @@
         bancada: { n0: 6.60, n1: 8.40, e0: 29.60, e1: 30.15 },                           // bancada com pia ao lado
         pilares: [[4.45, 29.30], [7.45, 30.05], [10.45, 30.05], [10.45, 25.20]],         // centros (SE fora do sumidouro)
         escadaLeste: { n0: 8.50, larg: 1.20 },                                           // gourmet → grama
+        // Muro norte de 1,80 (topo = grade(fim do trecho de 5 m) + h) com canteiro elevado de 0,45 ao pé:
+        // parede verde de trepadeira atrás do terraço e ripado de madeira atrás do gourmet.
+        muroN: { h: 1.80, n0: 11.75, n1: 12.35, alt: 0.45, verde: [20.00, 25.10], ripado: [25.10, 30.20] },
     };
     const VEST = { e: 20.25, nN: 7.65, p0: 2.55, p1: 3.35, dep: { n0: 4.35, n1: 5.05, h: 2.00 } };
     const CAIXA_DAGUA = { n: 3.40, e: 19.10 - OE, dn: 2.80, de: 1.60, topo: 5.50 };
@@ -3568,6 +3571,11 @@
             lys.push(rect(n - 0.35, X(e) - 0.31, 0.70, 0.62, '#ddd3c0', Object.assign({}, madV, { h3d: 0.85, m3d: 'cadeiraExt', rot3d: rot }, ZT, VAR)));
         });
         lys.push(circ(rc[0], X(rc[1]), 0.24, '#8a5a32', Object.assign({}, madV, { h3d: 0.50, m3d: 'mesaExt' }, ZT, VAR)));
+        // Canteiro elevado ao pé do muro norte: trepadeira (verde) atrás do terraço, ripado atrás do gourmet
+        const M = EXT31.muroN;
+        lys.push(rect(M.n0, X(M.verde[0]), M.n1 - M.n0, M.verde[1] - M.verde[0], '#4d7c0f', { color: '#365314', weight: 1, fillOpacity: 0.7, no3d: true }));
+        lys.push(rect(M.n0, X(M.ripado[0]), M.n1 - M.n0, M.ripado[1] - M.ripado[0], '#65a30d', { color: '#365314', weight: 1, fillOpacity: 0.6, no3d: true }));
+        lys.push(rect(M.n1 - 0.06, X(M.ripado[0]), 0.06, M.ripado[1] - M.ripado[0], '#9a6a3e', { color: '#5c3a1e', weight: 0.8, no3d: true }));
         lys.push(roomLabel(11.05, X(21.0), 'Terraço', '0,00 · aberto', ''));
         lys.push(roomLabel(8.95, X(28.4), 'Gourmet', '−0,30 · coberto', ''));
         return lys;
@@ -5262,6 +5270,33 @@
             const m = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, d.length(), 6), corda);
             m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m);
         });
+        // Canteiro elevado ao pé do muro norte (0,45 acima de cada piso) + parede verde e ripado
+        const M = EXT31.muroN, topoMuro = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5)) + M.h;
+        const alvC = fmat('#d9d2c5', { roughness: 0.92 }), terra = fmat('#4a3526', { roughness: 1 });
+        const folhas = [fmat('#3f6b2a', { roughness: 0.95 }), fmat('#52803a', { roughness: 0.95 }), fmat('#2f5a24', { roughness: 0.95 })];
+        let semente = 7; const rnd = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
+        const tufo = (n, e, z, r, ach) => {
+            const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), folhas[Math.floor(rnd() * 3)]);
+            m.scale.set(1, ach, 0.45); m.position.set(e, z, -n); m.castShadow = true; m.receiveShadow = true; g.add(m);
+        };
+        [[M.verde[0], M.verde[1], T.z], [M.ripado[0], M.ripado[1], G.z]].forEach(([e0, e1, z]) => {
+            const zt = z + M.alt;
+            g.add(box3d(M.n0, e0, 0.10, e1 - e0, grade(e1) - 0.08, zt, alvC));                 // borda do canteiro
+            g.add(box3d(M.n0 + 0.10, e0, M.n1 - M.n0 - 0.10, e1 - e0, grade(e1) - 0.08, zt - 0.06, terra));
+            for (let e = e0 + 0.25; e < e1 - 0.1; e += 0.45) tufo(M.n0 + 0.32, e + rnd() * 0.15, zt + 0.02, 0.20 + rnd() * 0.08, 0.9);   // forração/arbustos baixos
+        });
+        // Parede verde: trepadeira (jasmim-estrela) em cabos de aço, densa embaixo e rareando no topo
+        for (let e = M.verde[0] + 0.12; e < M.verde[1] - 0.08; e += 0.19) {
+            const zt = topoMuro(e) - 0.05, z0 = T.z + M.alt;
+            for (let z = z0 + 0.10; z < zt; z += 0.17) {
+                if (rnd() < (z - z0) / (zt - z0) * 0.35) continue;
+                tufo(M.n1 - 0.05, e + (rnd() - 0.5) * 0.10, z, 0.10 + rnd() * 0.04, 1.0);
+            }
+        }
+        // Ripado vertical de madeira na face do muro atrás do gourmet
+        const ripa = fmat('#9a6a3e', { roughness: 0.8 });
+        for (let e = M.ripado[0] + 0.02; e + 0.07 <= M.ripado[1]; e += 0.11)
+            g.add(box3d(M.n1 - 0.05, e, 0.04, 0.07, G.z + M.alt, topoMuro(e), ripa));
     }
 
     function buildBuilding3D(v) {
@@ -6676,16 +6711,17 @@
             const matNMuro  = fmat(0x64748b, { roughness: 0.85, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
             const matPilar  = fmat(0x8c8478, { roughness: 0.88, metalness: 0.02 });
             const CS = 0.22;  // seção quadrada da coluna
+            const MURO_N_H = rv === 'v31' ? EXT31.muroN.h : 2.0;   // V3.1: muro norte mais baixo (1,80)
             for (let i = 0; i < 8; i++) {
                 const e0 = i * 5, e1 = e0 + 5;
                 const bot = grade(e1);
-                g.add(box3d(12.35, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro));
+                g.add(box3d(12.35, e0, 0.15, 5, bot - 0.02, bot + MURO_N_H, matNMuro));
             }
             // Colunas: face norte = mN 12,50 (alinhada ao muro); saliente p/ dentro do lote
             for (let i = 0; i <= 8; i++) {
                 const ce  = i * 5;
                 const bot = grade(ce) - 0.02;
-                g.add(box3d(12.5 - CS, ce - CS/2, CS, CS, bot, bot + 2.15, matPilar));
+                g.add(box3d(12.5 - CS, ce - CS/2, CS, CS, bot, bot + MURO_N_H + 0.15, matPilar));
             }
             // ── Cerca de madeira nos fundos: mourões + ripados ──────────────
             const matMourao = fmat(0x7B3E28, { roughness: 0.92, metalness: 0 });
