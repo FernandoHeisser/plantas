@@ -614,14 +614,18 @@ Como os dois telhados do V3 caem p/ o **NORTE** (oposto ao caimento sul do V1), 
 junta nos **beirais norte** — lado oposto à frente/rede pública (mE 0). Bloco `if (rv === 'v3')`
 em `buildBuilding3D` (logo antes do 2º pavimento) monta o grupo **`drainV3`**:
 
-- **Calhas** (U raso, `box3d`, `gutMat`) sob cada beiral norte: **garagem** mN 11,4 (mE 7,5→16,87,
-  junta) e **casa** mN 8,4 (mE 16,5→26,5). Caem p/ o oeste (esquemático — sem inclinação visível).
+- **Calhas** (U raso, `box3d`, `gutMat`) na borda norte de cada água, com as **mesmas bordas do `addShed`**
+  (não números soltos): **garagem** mN `10,5 + COB.beiral` = 11,1 (mE do beiral oeste até o beiral leste sobre
+  a junta) e **casa** mN `EIXO.N + BN_N` (mE `e0`→`e1`). Topo 3 cm acima da borda de baixo da telha. Caem p/ o
+  oeste (esquemático, sem inclinação visível). Antes a da garagem ficava em mN 11,4 (beiral de 0,90 suposto) e
+  flutuava 0,30 m à frente do telhado.
 - **Prumadas** (`mkPipe3` Ø, cilindro): **garagem 2×Ø100** (`RP=0,05`) — **uma em cada coluna de
   canto NORTE**, descendo coladas à coluna (`gColN=10,5+RP`, face norte): `g1` no canto **NW**
   (lote mE 13,60) e `g2` no canto **NE/junta** (lote mE 22,27). **A coluna do meio NÃO leva cano.**
   Ambos caem em pilar cego (fora das janelas norte da garagem) e no recuo. **casa 1×Ø100** na
   **coluna de canto NW / junta**, **colada na face norte da parede** (`mN 7,65`, não mais flutuando
-  em mN 8,4 à frente da janela do acesso / entrada). Joelho (esfera) no pé de cada uma.
+  em mN 8,4 à frente da janela do acesso / entrada). Cada prumada sai do **bocal no fundo da calha**, faz um
+  **desvio a 45°** até a parede e desce (`prumada(e, n, pé, eaveN)`); joelho (esfera) nas dobras e no pé.
 - **Coletor Ø150** (`RC=0,075`) rente à **divisa norte** (mN 11,9, `DZ=−11,9`): nós `N_h`(mE 16,9)→
   `N_g2`(16,77, junta)→`N_g1`(8,10, canto NW)→`N_c`(0,1, quina frente-norte)→`N_k`(0,1, mN 0,4). Laterais dos pés das
   prumadas sobem até o coletor. Invert **desce monotonicamente** (−0,55 → −0,88) = caimento contínuo

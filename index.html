@@ -6293,10 +6293,11 @@
             drain.visible = false;
             // Beiral norte na cota do sobrado (roof.position.y = CEIL3D+0,16 quando visível)
             const EAVE_Y = TOPO_LAJE + (CEIL3D + COB.laje);   // ~6,02
-            // mE de cena (com OE) das águas: garagem 7,5→16,87(junta) · casa 16,5→26,5
-            const G_e0 = (13.5 - 0.5) + OE,  G_e1 = GE1J + OE;
+            // Bordas das águas = as mesmas do addShed: garagem gn0..gn1 (beiral COB.beiral) de
+            // ge0 até o beiral leste sobre a junta; casa e0..e1 (beirais BN_*).
+            const G_e0 = 13.5 - COB.beiral + OE,  G_e1 = GE1J + OE + BN_EW;
             const H_e0 = EIXO.O - BN_EW + OE,  H_e1 = EIXO.L + OE + BN_EW;   // beirais do telhado da casa
-            const G_eaveN = 10.5 + 0.90, H_eaveN = EIXO.N + BN_N;       // mN 11,4 / 8,4
+            const G_eaveN = 10.5 + COB.beiral, H_eaveN = EIXO.N + BN_N;     // mN 11,1 / 8,6 (borda norte da água)
             const gutMat   = new THREE.MeshStandardMaterial({ color: 0xb9bfc4, roughness: 0.5, metalness: 0.35 });
             const pipeMat3 = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.55, metalness: 0.1 });
             // Calha (U raso) pendurada sob o beiral norte, straddling a pingadeira
@@ -6313,22 +6314,28 @@
             };
             const RP = 0.05, RC = 0.075;   // prumada Ø100 / coletor Ø150
             const jball = (p, r) => { const j = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pipeMat3); j.position.copy(p); drain.add(j); };
-            // Prumada vertical do beiral (topo) até o pé (perto do solo), com joelho no pé
-            const prumada = (e, n, footY) => {
-                const top = new THREE.Vector3(e, EAVE_Y - 0.08, -n);
+            // Prumada: bocal no fundo da calha (eaveN), desvio a 45° até a parede (n) e
+            // descida vertical até o pé (perto do solo), com joelhos nas dobras.
+            const CALHA_FUNDO = EAVE_Y - 0.14;
+            const prumada = (e, n, footY, eaveN) => {
+                const nOut = eaveN + 0.045;                       // eixo da calha
+                const yb = CALHA_FUNDO - 0.10, ya = yb - (nOut - n);
+                const pOut = new THREE.Vector3(e, CALHA_FUNDO + 0.01, -nOut);
+                const pB = new THREE.Vector3(e, yb, -nOut), pA = new THREE.Vector3(e, ya, -n);
                 const bot = new THREE.Vector3(e, footY, -n);
-                drain.add(mkPipe3(top, bot, RP)); jball(bot, 0.07);
+                [[pOut, pB], [pB, pA], [pA, bot]].forEach(([a, b]) => drain.add(mkPipe3(a, b, RP)));
+                jball(pB, 0.055); jball(pA, 0.055); jball(bot, 0.07);
                 return bot;
             };
             // Prumadas da garagem: uma em CADA coluna de canto NORTE (NW + NE), descendo
             // COLADAS à coluna (mN 10,55 = face norte das colunas). A coluna do MEIO não leva
             // cano. Ambos os cantos caem em pilar cego (fora das janelas norte) e no recuo.
             const gColN = 10.5 + RP;   // face norte das colunas de canto da garagem (encosta o cano)
-            const g1 = prumada(13.60 + OE, gColN,   -0.45);   // garagem Ø100 — coluna de canto NW (mE 13,60)
-            const g2 = prumada(GE1J - 0.10 + OE, gColN,   -0.50);   // garagem Ø100 — coluna de canto NE / junta (mE 22,27)
+            const g1 = prumada(13.60 + OE, gColN,   -0.45, G_eaveN);   // garagem Ø100 — coluna de canto NW (mE 13,60)
+            const g2 = prumada(GE1J - 0.10 + OE, gColN,   -0.50, G_eaveN);   // garagem Ø100 — coluna de canto NE / junta (mE 22,27)
             // Casa: encosta na coluna de canto NW (junta), na face norte da parede (mN 7,65)
             // em vez de flutuar em mN 8,4 (0,9 m à frente, cruzando a janela do acesso e a entrada).
-            const h1 = prumada(G_e1 + 0.03, FACE.N + 0.05, -0.55);   // casa Ø100 — coluna de canto NW / junta (colada, mN 7,65)
+            const h1 = prumada(GE1J + OE + 0.03, FACE.N + 0.05, -0.55, H_eaveN);   // casa Ø100 — coluna de canto NW / junta (colada, mN 7,65)
             // Coletor Ø150 rente à divisa norte (mN 11,9); invert descendo p/ a frente/caixa.
             const DZ = -11.9;
             const N_h  = new THREE.Vector3(h1.x, -0.58, DZ);    // casa entra (leste/mais alto)
