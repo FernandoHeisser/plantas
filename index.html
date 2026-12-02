@@ -2605,6 +2605,11 @@
             // Enterrados: só no 2D e na ficha de Medidas.
             lys.push(rect(0, 34 - OE, 12.5, 6, '#22c55e', { color: '#16a34a', weight: 1, dashArray: '5 4', fillOpacity: 0.22, no3d: true }));
             lys.push(roomLabel(9.5, 37 - OE, 'Faixa permeável', '6,00 × 12,50 m', '75 m²'));
+            // Bananeiras: 3 touceiras na faixa permeável, a 1,7 m da cerca dos fundos (~4 m entre elas). A sombra cai no próprio
+            // lote, longe da casa; a faixa recebe a água do quintal. Base no terreno em declive (extZ3d = grade).
+            [2.2, 6.25, 10.3].forEach(n => lys.push(circ(n, 38.3 - OE, 1.1, '#4d7c0f',
+                { color: '#365314', weight: 1, fillOpacity: 0.55, h3d: 3.4, m3d: 'bananeira', ext3d: true, extZ3d: grade(38.3) })));
+            lys.push(roomLabel(4.2, 38.3 - OE, 'Bananeiras', '', ''));
             if (hidroVisivel) {
                 // Rede enterrada, leitura do traçado da planta hidrossanitária (sem rótulos na prancha)
                 const redeE = { color: '#7c2d12', weight: 1.5, dashArray: '4 3', interactive: false };
@@ -4092,6 +4097,48 @@
         },
         // Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. acab3d = lado da
         // frente ('N', 'S', 'O', 'L'). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra.
+        // Touceira de bananeira (quintal, faixa permeável; usar com circ: centro, r = abertura das folhas; base no terreno
+        // via extZ3d). 4 pseudocaules de 2,2 a 3,4 m, folhas largas arqueadas (as velhas secas penduradas) e um cacho com o "coração".
+        bananeira(g, s) {
+            let sd = Math.round(s.n * 97 + s.e * 13) || 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            const caules = [], verdes = [], secas = [];
+            const folha = (L, W, ang, x0, y0, z0, sobe, cai, lista) => {
+                const geo = new THREE.PlaneGeometry(L, W, 8, 1); geo.rotateX(-Math.PI / 2); geo.translate(L / 2, 0, 0);
+                const p = geo.attributes.position;
+                for (let i = 0; i < p.count; i++) {
+                    const x = p.getX(i), t = x / L;
+                    p.setY(i, x * sobe - x * x * cai);
+                    p.setZ(i, p.getZ(i) * (t < 0.12 ? 0.2 + 6.5 * t : 1 - 0.55 * t * t));
+                }
+                geo.rotateY(ang); geo.translate(x0, y0, z0); lista.push(geo);
+            };
+            for (let k = 0; k < 4; k++) {
+                const H = 2.2 + k * 0.4 + rnd() * 0.2, r = 0.12 - k * 0.012;
+                const x = s.e + (rnd() - 0.5) * 0.6, z = -(s.n + (rnd() - 0.5) * 0.6);
+                const c = new THREE.CylinderGeometry(r * 0.75, r, H, 10); c.translate(x, H / 2, z); caules.push(c);
+                const nf = 6 + Math.floor(rnd() * 3), a0 = rnd() * 6.28;
+                for (let f = 0; f < nf; f++) {
+                    const L = 1.5 + rnd() * 0.7;
+                    folha(L, 0.55 + rnd() * 0.15, a0 + f * 6.28 / nf + rnd() * 0.4, x, H - 0.05, z, 0.9 + rnd() * 0.4, 0.42 / L * 1.6, verdes);
+                }
+                folha(1.1, 0.30, a0 + 1, x, H * 0.55, z, -0.9, 0.1, secas);                                    // folha velha seca, pendurada
+                if (k === 3) {                                                                               // cacho + coração
+                    const cx = x + 0.18, cz = z;
+                    const cacho = fmat('#8aa23a', { roughness: 0.6 });
+                    for (let j = 0; j < 7; j++) {
+                        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11 - j * 0.008, 0.11 - j * 0.008, 0.07, 12), cacho);
+                        m.position.set(cx, H - 0.55 - j * 0.09, cz); m.castShadow = true; g.add(m);
+                    }
+                    const cor = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 10), fmat('#5b2140', { roughness: 0.5 }));
+                    cor.rotation.x = Math.PI; cor.position.set(cx, H - 1.30, cz); cor.castShadow = true; g.add(cor);
+                }
+            }
+            const mesh = (geos, mat) => { const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos), mat);
+                geos.forEach(x => x.dispose()); m.castShadow = m.receiveShadow = true; g.add(m); };
+            mesh(caules, fmat('#6f7d3a', { roughness: 0.8 }));
+            mesh(verdes, fmat('#4f8a2a', { roughness: 0.7, side: THREE.DoubleSide }));
+            mesh(secas, fmat('#9a8a4a', { roughness: 0.9, side: THREE.DoubleSide }));
+        },
         // ── Varanda (V3) ──
         // Piso externo: porcelanato cimentício antiderrapante 60 × 60 (fosco, greige), placa fina sobre a plataforma.
         pisoExt(g, s) {
