@@ -2736,6 +2736,16 @@
             lys.push(rect(4.35, ESC.eM0 - 0.30, 1.00, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.80, m3d: 'estanteMetal' }, GAR)));
             lys.push(rect(5.40, ESC.eM0 - 0.30, 1.10, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.15, m3d: 'estanteMetal' }, GAR)));
             lys.push(circ(4.47, 20.80, 0.10, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, z3d: 2.33, m3d: 'luzTeto' }, GAR)));
+            // ── Balizadores quentes na escada (V2/V3), a 0,30 do degrau, um a cada 3 degraus: parede entre os lances
+            //    (face leste no 1º lance, oeste no 2º) e parede norte no patamar. Iluminam o piso sem ofuscar quem desce.
+            {
+                const SR = (TOPO_LAJE - CPA) / ESC.nEsp, BZ = { color: '#b45309', weight: 1, h3d: 0.07, m3d: 'balizador' };
+                [2, 5, 8].forEach(i => lys.push(rect(ESC.n0 + (i - 1) * ESC.piso + 0.08, ESC.eM1 - 0.01, 0.12, 0.01, '#fcd34d',
+                    Object.assign({ z3d: i * SR + 0.30, acab3d: 'L' }, BZ, GAR))));
+                lys.push(rect(ESC.n1 - 0.01, ESC.eM1 - 0.06, 0.01, 0.12, '#fcd34d', Object.assign({ z3d: 9 * SR + 0.30, acab3d: 'S' }, BZ, GAR)));
+                [3, 6].forEach(i => lys.push(rect(ESC.nPat - (i - 1) * ESC.piso - 0.20, ESC.eM0, 0.12, 0.01, '#fcd34d',
+                    Object.assign({ z3d: (9 + i) * SR + 0.30, acab3d: 'O' }, BZ, GAR))));
+            }
             // ── Vestíbulo: luz de limpeza no teto (V2/V3) ──
             lys.push(circ(3.25, 21.35, 0.15, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR)));
             // V3: o vestíbulo é parte da casa — a garagem é o lado sujo. Quem desce do 2º piso não pisa na rua:
@@ -4109,6 +4119,21 @@
                 t.rotation.y = Math.PI / 2; t.position.set(W - 0.06 - d, z0 - 0.02, -H); t.castShadow = true; g.add(t);
             });
             fbox(g, s.n + 0.10, W - 0.025, 0.02, 0.02, 0.05, z0, '#9ca3af');                                   // eletroduto aparente até o piso
+        },
+        // Balizador de escada embutido na parede: espelho retangular 0,12 × 0,07 com luz quente rebatida p/ baixo.
+        // acab3d = lado p/ onde a luz olha ('L', 'O', 'N', 'S'); o rect é a fina faixa da parede onde ele fica. s.z = base.
+        balizador(g, s) {
+            const z0 = s.z || 0.30, f = s.acab3d || 'L', cor = LUZ.quente;
+            const luz = fmat(cor, { emissive: col3d(cor), emissiveIntensity: 1.0, roughness: 0.6 });
+            if (f === 'L' || f === 'O') {
+                const P = f === 'L' ? s.e + s.de : s.e, d = f === 'L' ? 0 : -0.006;
+                fbox(g, s.n, P + d, s.dn, 0.006, z0, z0 + 0.07, '#d9d6cf', { roughness: 0.5 });
+                fbox(g, s.n + 0.01, P + (f === 'L' ? 0.006 : -0.009), s.dn - 0.02, 0.003, z0 + 0.008, z0 + 0.03, luz);
+            } else {
+                const P = f === 'N' ? s.n + s.dn : s.n, d = f === 'N' ? 0 : -0.006;
+                fbox(g, P + d, s.e, 0.006, s.de, z0, z0 + 0.07, '#d9d6cf', { roughness: 0.5 });
+                fbox(g, P + (f === 'N' ? 0.006 : -0.009), s.e + 0.01, 0.003, s.de - 0.02, z0 + 0.008, z0 + 0.03, luz);
+            }
         },
         // Estante de aço aberta (depósito), costas na parede LESTE (frente p/ oeste): 4 montantes de cantoneira e prateleiras
         // de chapa a cada ~0,40 a partir de 0,05 até s.h. Cinza claro.
