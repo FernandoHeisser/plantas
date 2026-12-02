@@ -2574,8 +2574,9 @@
                 lys.push(SAL.rect(0.775, 0.875, 2.0, 1.6, '#d6c9b0', { color: '#8b7d6b', weight: 0.6, fillOpacity: 0.6, dashArray: '4 2', h3d: 0.02, m3d: 'rug', acab3d: 'la' }));
             }
 
-            // Hall 1,15 m: armário de entrada no canto sul, atrás da porta aberta (a folha para em mN 2,97; sobra 0,42 livre)
-            lys.push(HAL.rect(0.082, 0.082, 0.40, 1.136, '#c9a46a', { color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }));
+            // Hall 1,15 m: armário de entrada no canto sul, atrás da porta aberta (a folha para em mN 2,97; sobra 0,42 livre).
+            // No V3 o vestíbulo vira casa e a entrada passa a ser pela garagem: armário e capacho vão p/ o vestíbulo.
+            if (!V3) lys.push(HAL.rect(0.082, 0.082, 0.40, 1.136, '#c9a46a', { color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }));
             // Espelho de corpo inteiro 0,50 × 1,70 na parede leste (do banho), de frente para a porta de entrada
             lys.push(HAL.rect(1.10, 1.199, 0.50, 0.02, '#cbd5e1', { color: '#b89458', weight: 1.2, z3d: 0.30, h3d: 1.70, m3d: 'espelho' }));
             // Luz própria: plafon de rattan Ø 30 no centro do hall (mesma família do plafon da cozinha)
@@ -2584,8 +2585,8 @@
             lys.push(HAL.rect(2.05, 0.081, 0.30, 0.06, '#c9a46a', { color: '#5a4422', weight: 0.6, z3d: 1.40, h3d: 0.18, m3d: 'portaChaves' }));
             // Luz quente do dia a dia (indireta): arandela de latão e linho na parede leste, entre o armário e o espelho
             lys.push(HAL.circ(0.78, 1.02, 0.08, '#ead9b8', { color: '#8a6a3e', weight: 0.6, dashArray: '2 2', z3d: 1.75, h3d: 0.15, m3d: 'arandela', acab3d: 'L' }));
-            // capacho
-            lys.push(HAL.rect(0.925, 0.195, 0.8, 0.9, '#fde68a', { color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }));
+            // capacho (no V3 fica na porta do vestíbulo p/ a garagem)
+            if (!V3) lys.push(HAL.rect(0.925, 0.195, 0.8, 0.9, '#fde68a', { color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }));
 
             // ─── LUZ DE LIMPEZA NO TETO (regra do cliente): forte e fria; banho em neutra (4000 K) ───
             lys.push(SAL.circ(1.45, 1.70, 0.20, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
@@ -2728,6 +2729,18 @@
             // Luz de limpeza fria: uma por painel da laje sobre as vagas
             [[4.45, 15.10], [4.45, 18.35], [8.55, 15.10], [8.55, 18.35]].forEach(([n, e]) =>
                 lys.push(circ(n, e, 0.20, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR))));
+
+            // ── Vestíbulo: luz de limpeza no teto (V2/V3) ──
+            lys.push(circ(3.25, 21.35, 0.15, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR)));
+            // V3: o vestíbulo é parte da casa — a garagem é o lado sujo. Quem desce do 2º piso não pisa na rua:
+            // tapete do lado de dentro da porta da garagem, armário de entrada (sai do hall) e porta-chaves junto da porta.
+            if (v === 'v3') {
+                lys.push(rect(VEST.p0 - 0.05, VEST.e + T/2 + 0.01, 0.90, 0.60, '#fde68a', Object.assign({ color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }, GAR)));
+                // armário de entrada 1,14 × 0,40 até o teto, parede sul, canto leste (porta da casa começa 0,37 ao norte dele)
+                lys.push(rect(GN0 + 0.21, GE1J - 0.01 - 1.136, 0.40, 1.136, '#c9a46a', Object.assign({ color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }, GAR)));
+                // porta-chaves na parede oeste, entre o canto sul e a porta (lado da fechadura)
+                lys.push(rect(GN0 + 0.225, VEST.e + T/2, 0.30, 0.06, '#c9a46a', Object.assign({ color: '#5a4422', weight: 0.6, z3d: 1.40, h3d: 0.18, m3d: 'portaChaves' }, GAR)));
+            }
 
             // Cotas laterais: recuo sul e recuo norte da garagem (linha no centro E-O da garagem)
             dimLine(0,   18 + OE, GN0,  18 + OE, '2,0 m — sul').forEach(l => lys.push(l));
