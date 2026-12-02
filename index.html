@@ -2700,6 +2700,13 @@
 
             // Plataforma externa (pátio) na porta de vidro norte + degraus
             northPlat2D().forEach(l => lys.push(l));
+            // V3: varanda com pergolado de madeira + parreira (só 2D aqui; o 3D é manual em buildBuilding3D)
+            if (v === 'v3') {
+                const pe = FACE.O - OE;
+                lys.push(rect(FACE.N, pe, 3.20, 3.0, '#65a30d', { color: '#3f6212', weight: 1, dashArray: '4 3', fillOpacity: 0.12, no3d: true }));
+                [pe + 0.05, pe + 2.83].forEach(e => lys.push(rect(FACE.N + 2.80, e, 0.12, 0.12, '#6b4a2b', { color: '#3b2a1a', weight: 0.6, no3d: true })));
+                lys.push(roomLabel(FACE.N + 0.55, pe + 1.5, 'Varanda', '3,00 × 3,00 m', 'pergolado com parreira'));
+            }
 
             // Núcleo da escada (V2/V3): vestíbulo + escada em U + depósito, fechado por paredes
             // de 0,20 sob as vigas (oeste na linha mE 20,25, norte em mN 8,05). 3D manual.
@@ -4922,6 +4929,62 @@
             g.add(box3d(pN0, pE0, pN1-pN0, pE1-pE0, grade(pE1) - 0.02, GCPA_V2, matEmbase));
             // Escada leste — desce p/ o quintal via extStairs (e/p calculados pelo rise)
             extStairs(pN0, pE1, pN1-pN0, 'E');
+            // V3: varanda com pergolado de madeira + parreira (uva) — bioclimático: folhas no verão fazem sombra,
+            // galhos nus no inverno deixam o sol baixo entrar na sala. Folhagem segue o mês do slider (parreiraEstacao).
+            if (rv === 'v3') {
+                _ph = PH.acabS;
+                const mad = fmat('#6b4a2b', { roughness: 0.85 });
+                const VB = 2.60, VT = 2.75, CT = 2.90, nP = pN1 - 0.20;      // viga (fundo/topo), topo dos caibros, face sul dos pilares
+                [pE0 + 0.05, pE1 - 0.17].forEach(e => g.add(box3d(nP, e, 0.12, 0.12, GCPA_V2, VT, mad)));     // 2 pilares 12 × 12
+                g.add(box3d(nP, pE0 - 0.05, 0.12, pE1 - pE0 + 0.10, VB, VT, mad));                             // viga norte
+                g.add(box3d(pN0, pE0, 0.08, pE1 - pE0, VB, VT, mad));                                          // viga de apoio na parede
+                for (let i = 0; i <= 6; i++)                                                                    // 7 caibros, balanço de 0,20 ao norte
+                    g.add(box3d(pN0 + 0.08, pE0 + 0.03 + i * (pE1 - pE0 - 0.11) / 6, pN1 + 0.20 - pN0 - 0.08, 0.05, VT, CT, mad));
+                const par = new THREE.Group(); par.name = 'parreira';
+                const tronco = fmat('#5a4030', { roughness: 0.95 });
+                const ramo = (pts, r0, r1) => pts.slice(1).forEach((b, i) => {          // pts = [n, e, y]; afina de r0 a r1
+                    const a = pts[i], A = new THREE.Vector3(a[1], a[2], -a[0]), B = new THREE.Vector3(b[1], b[2], -b[0]);
+                    const d = B.clone().sub(A), t0 = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1);
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(r0 + (r1 - r0) * t1, r0 + (r1 - r0) * t0, d.length() + 0.01, 8), tronco);
+                    m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+                    m.castShadow = true; par.add(m);
+                });
+                const eT = pE1 - 0.06, yR = CT + 0.035;
+                ramo([[pN1 + 0.10, eT, grade(eT) - 0.05], [pN1 + 0.08, eT + 0.03, 0.9], [pN1 + 0.10, eT - 0.02, 1.8], [pN1 + 0.04, eT, VT - 0.1], [nP + 0.06, eT - 0.08, yR]], 0.045, 0.03);
+                ramo([[nP + 0.06, eT - 0.08, yR], [nP + 0.12, pE1 - 1.0, yR], [nP + 0.02, pE0 + 1.2, yR], [nP + 0.10, pE0 + 0.15, yR]], 0.03, 0.015);   // braço ao longo da viga
+                [[pE1 - 0.55, 0.15], [pE0 + 1.60, -0.10], [pE0 + 0.55, 0.12]].forEach(([e, w]) =>                                                // braços p/ o sul
+                    ramo([[nP + 0.06, e, yR], [nP - 0.70, e + w, yR], [pN0 + 1.30, e - w, yR], [pN0 + 0.95, e, yR]], 0.022, 0.01));
+                // Folhagem: tufos achatados em 4 lotes (o mês decide quantos aparecem). Começa fora do beiral da laje (mN ≥ +1,0).
+                let sd = 29; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+                const lotes = [[], [], [], []];
+                for (let n = pN0 + 1.0; n < pN1 + 0.20; n += 0.19) for (let e = pE0 - 0.05; e < pE1 + 0.08; e += 0.19) {
+                    const geo = new THREE.IcosahedronGeometry(0.11 + rnd() * 0.10, 0);
+                    geo.scale(1, 0.35 + rnd() * 0.2, 1); geo.rotateY(rnd() * 3);
+                    geo.translate(e + (rnd() - 0.5) * 0.16, CT + 0.06 + rnd() * 0.10, -(n + (rnd() - 0.5) * 0.14));
+                    lotes[Math.floor(rnd() * 4)].push(geo);
+                }
+                par.userData.folhas = lotes.map((l, i) => {
+                    const verde = ['#3f6a22', '#4a7a28', '#365f1d', '#55852f'][i];
+                    const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(l),
+                        new THREE.MeshStandardMaterial({ color: col3d(verde), roughness: 0.8, metalness: 0, envMapIntensity: 0.3 }));
+                    l.forEach(x => x.dispose());
+                    m.userData.verde = verde; m.castShadow = true; m.receiveShadow = true; par.add(m); return m;
+                });
+                // Cachos de uva (jan–fev): bolinhas em cone pendurado sob os caibros
+                const bagos = [];
+                for (let k = 0; k < 12; k++) {
+                    const cn = pN0 + 1.2 + rnd() * 1.8, ce = pE0 + 0.2 + rnd() * 2.6;
+                    for (let j = 0; j < 14; j++) {
+                        const t = j / 14, ang = j * 2.4, rr = 0.045 * (1 - t);
+                        const b = new THREE.SphereGeometry(0.017, 6, 5);
+                        b.translate(ce + Math.cos(ang) * rr, VT - 0.04 - t * 0.20, -(cn + Math.sin(ang) * rr)); bagos.push(b);
+                    }
+                }
+                const uvas = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(bagos), fmat('#4a2346', { roughness: 0.35 }));
+                bagos.forEach(x => x.dispose());
+                uvas.castShadow = true; par.add(uvas); par.userData.uvas = uvas;
+                g.add(par);
+            }
             _ph = PH.found;   // restaura p/ as seções seguintes da casa
         }
         // ── Colunas estruturais da casa — 15×15 cm, matEmbase (V1+V2+V3) ──────
@@ -6250,6 +6313,21 @@
         return true;
     }
 
+    // Parreira do pergolado (V3): fração de folhagem por mês (jan → dez) — uva no RS brota em set/out e perde as folhas
+    // em abr/mai; galhos nus de jun a ago. Cores: broto verde-claro, verão verde, outono amarelado. Uva madura em jan/fev.
+    const PARREIRA_FOLHA = [1, 1, 1, 0.75, 0.25, 0, 0, 0, 0.25, 0.75, 1, 1];
+    function parreiraEstacao(S) {
+        const par = S && S.group && S.group.getObjectByName('parreira');
+        if (!par) return;
+        const m = S.month != null ? S.month : 4, n = Math.round(PARREIRA_FOLHA[m] * 4);
+        par.userData.folhas.forEach((f, i) => {
+            f.visible = i < n;
+            f.material.color.set(m === 3 || m === 4 ? ['#b8962e', '#a8842a', '#c4a43c', '#9c7a28'][i]
+                               : m === 8 || m === 9 ? '#7da23e' : f.userData.verde);
+        });
+        par.userData.uvas.visible = m === 0 || m === 1;
+        S._dirty = true;
+    }
     function setSun3D(S, hour, month) {
         if (month == null) month = (S.month != null ? S.month : 4);
         const N    = DOY[month];
@@ -6275,6 +6353,7 @@
         if (!skyBackground(S, E, U, -Nn) && S.scene && S.scene.background && S.scene.background.isColor)
             S.scene.background.setHSL(0.58, 0.5, 0.10 + 0.45 * day);   // sem Sky: cor lisa noite→dia
         S.hour = hour; S.month = month;
+        parreiraEstacao(S);   // folhagem da parreira do V3 acompanha o mês
         S.elevDeg = Math.asin(Math.max(-1, Math.min(1, U))) * 180/Math.PI;
         nightLights(S);    // luzes internas quando escurece
         S._dirty = true;   // sol/céu mudaram → redesenhar
@@ -6411,6 +6490,7 @@
         if (S.foto) { applyFotoQuinas(S, true); if (_fotoTexMap) applyFotoTex(S, true); applyFotoDecor(S, v, true); }   // modo foto: quinas, texturas e decoração no prédio novo
         S.scene.add(S.group);
         applyBuildPhase(v);
+        parreiraEstacao(S);   // prédio novo: folhagem da parreira no mês atual
         resize3D(v);
         S._dirty = true;   // reconstruiu → precisa desenhar
     }
