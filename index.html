@@ -123,7 +123,8 @@
         #p-v1-3d .card,
         #p-v11-3d .card,
         #p-v2-3d .card,
-        #p-v3-3d .card {
+        #p-v3-3d .card,
+        #p-v31-3d .card {
             padding: 0;
             border: none;
             border-radius: 0;
@@ -511,7 +512,8 @@
         #p-v1-med,
         #p-v11-med,
         #p-v2-med,
-        #p-v3-med {
+        #p-v3-med,
+        #p-v31-med {
             min-height: calc(100dvh - var(--sticky-h));
             overflow-y: auto;
         }
@@ -708,6 +710,7 @@
                 <option value="v22">V2.2 · Paredes estruturais</option>
                 <option value="v23">V2.3 · Drywall</option>
                 <option value="v3">V3 · Sobrado</option>
+                <option value="v31">V3.1 · Área externa</option>
             </select>
         </div>
     </div>
@@ -894,6 +897,52 @@
                 <div class="scene3d-toolbar">
                     <button type="button" onclick="set3DFloor2('v3', this)">2º piso: oculto</button>
                     <button type="button" onclick="set3DRoof('v3', this)">Telhado: oculto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="p-v31-2d">
+        <div class="card">
+            <div class="map-wrap">
+                <div id="map-v31" class="mapa-sat"></div>
+                <!-- Alternância de pavimento: top-right -->
+                <div class="map-floortoggle">
+                    <button type="button" onclick="setV3Floor(this)">Piso: térreo</button>
+                    <button type="button" class="btn-hidro" onclick="setHidro()">Hidráulica: oculta</button>
+                </div>
+                <!-- Bússola: top-left, idêntica ao 3D -->
+                <div class="scene3d-compass">
+                    <div class="rose">
+                        <div class="pt n" style="left:29px;top:9px">N</div>
+                        <div class="pt"   style="left:47px;top:29px;color:#4ade80">L</div>
+                        <div class="pt"   style="left:29px;top:47px;color:#64748b">S</div>
+                        <div class="pt"   style="left:11px;top:29px;color:#f59e0b">O</div>
+                    </div>
+                </div>
+                <!-- Legenda: bottom-left, estilo HUD -->
+                <div class="map-legend-ov">
+                    <div class="leg-item"><div class="leg-sq" style="background:#5f7a3f;border-color:#3d5c28;"></div>Terreno</div>
+                    <div class="leg-item"><div class="leg-sq" style="background:#fafafa;border-color:#cbd5e1;"></div>Chão da casa</div>
+                    <div class="leg-item"><div class="leg-sq" style="background:#334155;border-color:#0f172a;"></div>Paredes (poché)</div>
+                    <div class="leg-item"><div class="leg-sq" style="background:#e5e7eb;border-color:#6b7280;"></div>Bancadas</div>
+                    <div class="leg-item"><div class="leg-sq" style="background:#eff6ff;border-color:#3b82f6;"></div>Box / molhado</div>
+                    <div class="leg-item leg-hidro"><div class="leg-sq" style="background:#a16207;border-color:#7c2d12;"></div>Fossa, filtro, sumidouro</div>
+                    <div class="leg-item leg-hidro"><div class="leg-sq" style="background:#d6d3d1;border-color:#57534e;"></div>Caixa de inspeção (CI)</div>
+                    <div class="leg-item leg-hidro"><div class="leg-sq" style="background:#bae6fd;border-color:#0369a1;"></div>CI pluvial</div>
+                    <div class="leg-item leg-hidro"><div class="leg-sq" style="background:#fde68a;border-color:#a16207;"></div>Caixa de gordura</div>
+                    <div class="leg-item"><div class="leg-sq-outline"></div>Contorno do lote</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="p-v31-3d">
+        <div class="card">
+            <div id="scene3d-v31" class="scene3d">
+                <div class="scene3d-toolbar">
+                    <button type="button" onclick="set3DFloor2('v31', this)">2º piso: oculto</button>
+                    <button type="button" onclick="set3DRoof('v31', this)">Telhado: oculto</button>
                 </div>
             </div>
         </div>
@@ -1638,15 +1687,15 @@
           </div>
           <div class="med-room-card col-blue">
             <div class="med-room-name">Banheiro</div>
-            <div class="med-room-dims">2,65 × 2,45 m</div>
-            <div class="med-room-area">6,5 m²</div>
-            <div class="med-room-meta">Sul · entrada pela rouparia<br>Rebaixo aparece no teto da garagem</div>
+            <div class="med-room-dims">2,65 × 3,15 m</div>
+            <div class="med-room-area">8,3 m²</div>
+            <div class="med-room-meta">Sul · porta p/ o corredor, num recuo ao lado do roupeiro<br>Rebaixo aparece no teto da garagem</div>
           </div>
           <div class="med-room-card col-slate">
-            <div class="med-room-name">Rouparia</div>
-            <div class="med-room-dims">2,65 × 1,30 m</div>
-            <div class="med-room-area">antecâmara</div>
-            <div class="med-room-meta">Entre o corredor e o banheiro<br>Armário fechado</div>
+            <div class="med-room-name">Roupeiro do corredor</div>
+            <div class="med-room-dims">1,70 × 0,60 m</div>
+            <div class="med-room-area">até o teto</div>
+            <div class="med-room-meta">Roupa de cama, toalhas e estoque de banho<br>Portas de correr p/ o corredor</div>
           </div>
           <div class="med-room-card col-slate">
             <div class="med-room-name">Corredor</div>
@@ -1739,8 +1788,320 @@
                 <tr><td class="td-name">Corredor → escritório</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
                 <tr><td class="td-name">Corredor → quarto 1</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
                 <tr><td class="td-name">Corredor → quarto 2</td><td class="td-dims">0,80 m</td><td><span class="td-tag">madeira</span></td></tr>
-                <tr><td class="td-name">Corredor → rouparia</td><td class="td-dims">0,80 m</td><td><span class="td-tag">madeira</span></td></tr>
-                <tr><td class="td-name">Rouparia → banheiro</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Corredor → banheiro</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="med-section-title">Janelas — 2º pavimento</div>
+            <table class="med-table">
+              <thead><tr><th>Local</th><th>Tipo</th><th>Parede</th></tr></thead>
+              <tbody>
+                <tr><td class="td-name">Suíte</td><td class="td-dims">3,20 m, peitoril 0,40</td><td><span class="td-tag">Norte</span></td></tr>
+                <tr><td class="td-name">Suíte</td><td class="td-dims">1,80 m, peitoril 0,40</td><td><span class="td-tag">Leste</span></td></tr>
+                <tr><td class="td-name">Estar</td><td class="td-dims">2,00 m, peitoril 0,40</td><td><span class="td-tag">Norte</span></td></tr>
+                <tr><td class="td-name">Estar</td><td class="td-dims">1,50 × 1,30 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Banho da suíte</td><td class="td-dims">1,20 × 0,80 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Escritório</td><td class="td-dims">2,10 m, peitoril 0,90</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Escritório</td><td class="td-dims">1,50 × 1,30 m</td><td><span class="td-tag">Oeste</span></td></tr>
+                <tr><td class="td-name">Banheiro</td><td class="td-dims">1,50 × 0,80 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Quarto 1</td><td class="td-dims">2,50 m, peitoril 0,40</td><td><span class="td-tag">Norte</span></td></tr>
+                <tr><td class="td-name">Quarto 1</td><td class="td-dims">1,50 × 1,30 m</td><td><span class="td-tag">Oeste</span></td></tr>
+                <tr><td class="td-name">Quarto 2</td><td class="td-dims">2,10 + 1,60 m, peitoril 0,40</td><td><span class="td-tag">Norte</span></td></tr>
+                <tr><td class="td-name">Quarto 2</td><td class="td-dims">1,50 × 1,30 m</td><td><span class="td-tag">Leste</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════ MEDIDAS V3.1 ══════════ -->
+    <div class="panel" id="p-v31-med">
+      <div class="med-page">
+
+        <!-- Summary -->
+        <div class="med-summary">
+          <div class="med-sum-item">
+            <span class="med-sum-label">Lote</span>
+            <span class="med-sum-value">500 m²</span>
+            <span class="med-sum-sub">12,5 × 40 m</span>
+          </div>
+          <div class="med-sum-item">
+            <span class="med-sum-label">Pavimentos</span>
+            <span class="med-sum-value">2</span>
+            <span class="med-sum-sub">sobrado (pilotis)</span>
+          </div>
+          <div class="med-sum-item">
+            <span class="med-sum-label">Térreo casa</span>
+            <span class="med-sum-value">40,38 m²</span>
+            <span class="med-sum-sub">idem V1</span>
+          </div>
+          <div class="med-sum-item">
+            <span class="med-sum-label">Garagem coberta</span>
+            <span class="med-sum-value">76,2 m²</span>
+            <span class="med-sum-sub">8,50 × 8,97 m</span>
+          </div>
+          <div class="med-sum-item">
+            <span class="med-sum-label">2º pavimento</span>
+            <span class="med-sum-value">~123 m²</span>
+            <span class="med-sum-sub">casa 46,6 + garagem 76,2 (construída)</span>
+          </div>
+          <div class="med-sum-item">
+            <span class="med-sum-label">Pé-direito</span>
+            <span class="med-sum-value">2,70 m</span>
+            <span class="med-sum-sub">por pavimento</span>
+          </div>
+        </div>
+
+        <!-- Área externa (V3.1) -->
+        <div class="med-section-title">Área externa — pisos seguindo o declive</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-amber">
+            <div class="med-room-name">Terraço norte</div>
+            <div class="med-room-dims">5,10 × 4,00 m · nível 0,00</div>
+            <div class="med-room-area">20,4 m²</div>
+            <div class="med-room-meta">Aberto, em frente à cozinha (sol de inverno)<br>Roda de chimarrão: 5 cadeiras + mesinha<br>2 degraus de 0,15 até o gourmet</div>
+          </div>
+          <div class="med-room-card col-amber">
+            <div class="med-room-name">Gourmet coberto</div>
+            <div class="med-room-dims">5,10 × 7,35 m · nível −0,30</div>
+            <div class="med-room-area">37,5 m²</div>
+            <div class="med-room-meta">Coberto 5,10 × 6,20 m (31,6 m²), telha sanduíche, pé-direito 2,70<br>Mesa de 8, churrasqueira com chaminé, bancada com pia, rede<br>4 degraus da porta dos fundos; 2 degraus até a grama</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Muro norte</div>
+            <div class="med-room-dims">1,80 m (antes 2,00)</div>
+            <div class="med-room-area">canteiro 0,60 × 10,20</div>
+            <div class="med-room-meta">Canteiro elevado de 0,45 ao pé do muro<br>Trepadeira em cabos atrás do terraço · ripado de madeira atrás do gourmet</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Divisa sul</div>
+            <div class="med-room-dims">muro 1,10 + grade 0,80 (existente)</div>
+            <div class="med-room-area">cerca viva</div>
+            <div class="med-room-meta">Murta no chão (mE 8,5→19, ~2,2 m) · podocarpo em jardineira (23→27,2, ~3,0 m) · camélia em jardineira (27,7→31,2) e no chão (31,8→36,6)<br>Trepadeira (jasmim-estrela) na grade<br>Corredor sul (1,10 livre) p/ o limpa-fossa</div>
+          </div>
+          <div class="med-room-card col-teal">
+            <div class="med-room-name">Quintal</div>
+            <div class="med-room-dims">varal giratório Ø 1,90</div>
+            <div class="med-room-area">—</div>
+            <div class="med-room-meta">No gramado, a leste do gourmet, com pisantes desde o degrau<br>Faixa permeável e sumidouro só com grama/bananeiras</div>
+          </div>
+        </div>
+
+        <!-- Térreo — casa -->
+        <div class="med-section-title">Térreo — casa (dormitório vira despensa)</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-amber">
+            <div class="med-room-name">Cozinha e sala de estar</div>
+            <div class="med-room-dims">ambiente único, inclui o hall</div>
+            <div class="med-room-area">24,88 m²</div>
+            <div class="med-room-meta">Pé-direito: 2,70 m<br>Orientação: Norte + Oeste<br>Porta de correr ao norte · piso cerâmico PEI 4</div>
+          </div>
+
+          <div class="med-room-card col-blue">
+            <div class="med-room-name">Banho</div>
+            <div class="med-room-dims">1,30 × 2,50 m</div>
+            <div class="med-room-area">3,25 m²</div>
+            <div class="med-room-meta">Box a confirmar · azulejo até o forro</div>
+          </div>
+          <div class="med-room-card col-teal">
+            <div class="med-room-name">Lavanderia</div>
+            <div class="med-room-dims">1,30 × 2,50 m</div>
+            <div class="med-room-area">3,25 m²</div>
+            <div class="med-room-meta">Bancada de pedra em C: cuba e prateleiras na parede oeste; lavadora e secadora frontais nas pontas, uma de frente para a outra<br>Varal de parede sobre a pedra<br>Abre só para a despensa (correr 1,20 m)</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Despensa</div>
+            <div class="med-room-dims">3,60 × 2,50 m</div>
+            <div class="med-room-area">9,00 m²</div>
+            <div class="med-room-meta">Era o dormitório do V1/V2<br>Apoio da cozinha e da lavanderia: torre com forno e micro-ondas, freezer, estante, armário, bancada de passar</div>
+          </div>
+        </div>
+
+        <!-- Térreo — garagem -->
+        <div class="med-section-title">Térreo — garagem (pilotis)</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-amber">
+            <div class="med-room-name">Garagem</div>
+            <div class="med-room-dims">8,50 × 8,97 m</div>
+            <div class="med-room-area">76,2 m²</div>
+            <div class="med-room-meta">Coberta — estrutura aberta (pilotis)<br>2 vagas + circulação<br>Sustenta o 2º pavimento</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Depósito</div>
+            <div class="med-room-dims">0,90 × 3,25 m</div>
+            <div class="med-room-area">~2,9 m²</div>
+            <div class="med-room-meta">Sob o 2º lance e o patamar da escada<br>Porta 0,70 × 2,00 m pela garagem, com chave<br>Altura livre de ~2,0 m na porta a ~1,3 m sob o patamar</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Escada</div>
+            <div class="med-room-dims">em U, 1,92 × 3,25 m</div>
+            <div class="med-room-area">18 degraus (9 + 9)</div>
+            <div class="med-room-meta">Pé no vestíbulo, junto da porta da casa; patamar ao norte<br>Espelho ~16 cm / piso 28 cm · lances de 0,90 m · corrimãos a 0,90 m<br>Pilares E1–E4 nos cantos · chega no estar do 2º piso</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Vestíbulo</div>
+            <div class="med-room-dims">1,90 × 2,10 m</div>
+            <div class="med-room-area">~4,0 m²</div>
+            <div class="med-room-meta">Entre a porta da casa e o pé da escada, fechado<br>Paredes de 20 cm sob as vigas · porta 0,80 m p/ a garagem</div>
+          </div>
+        </div>
+
+        <!-- 2º pavimento (opção I) -->
+        <div class="med-section-title">2º pavimento — casa (ala da suíte)</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Suíte</div>
+            <div class="med-room-dims">5,30 × 2,95 m</div>
+            <div class="med-room-area">15,6 m²</div>
+            <div class="med-room-meta">Norte + Leste, janelas grandes<br>Porta na ponta norte da parede oeste<br>Cama na parede sul</div>
+          </div>
+          <div class="med-room-card col-amber">
+            <div class="med-room-name">Estar (cinema)</div>
+            <div class="med-room-dims">em L, cruza a junta</div>
+            <div class="med-room-area">25,0 m²</div>
+            <div class="med-room-meta">Faixa sul (garagem + casa) + braço norte na casa<br>TV na parede cega da junta · janela grande ao norte<br>Chegada da escada</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Closet</div>
+            <div class="med-room-dims">2,50 × 2,80 m</div>
+            <div class="med-room-area">7,0 m²</div>
+            <div class="med-room-meta">Pela suíte (quarto → closet → banho)<br>Armário na parede sul</div>
+          </div>
+          <div class="med-room-card col-blue">
+            <div class="med-room-name">Banho da suíte</div>
+            <div class="med-room-dims">2,80 × 2,80 m</div>
+            <div class="med-room-area">7,8 m²</div>
+            <div class="med-room-meta">Pelo closet<br>Sobre a lavanderia do térreo (rebaixo)</div>
+          </div>
+        </div>
+
+        <div class="med-section-title">2º pavimento — garagem</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-blue">
+            <div class="med-room-name">Escritório</div>
+            <div class="med-room-dims">3,10 × 4,75 m</div>
+            <div class="med-room-area">14,7 m²</div>
+            <div class="med-room-meta">Canto sudoeste · janelas sul (2,10) e oeste (1,50)<br>Mesa sob a janela sul</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Quarto 1</div>
+            <div class="med-room-dims">4,00 × 3,75 m</div>
+            <div class="med-room-area">15,0 m²</div>
+            <div class="med-room-meta">Noroeste · janelas norte (2,50) e oeste (1,50)</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Quarto 2</div>
+            <div class="med-room-dims">em L</div>
+            <div class="med-room-area">16,1 m²</div>
+            <div class="med-room-meta">Nordeste · janela norte dividida pelo pilar G11<br>Porta no extremo oeste: parede livre p/ o guarda-roupa</div>
+          </div>
+          <div class="med-room-card col-blue">
+            <div class="med-room-name">Banheiro</div>
+            <div class="med-room-dims">2,65 × 3,15 m</div>
+            <div class="med-room-area">8,3 m²</div>
+            <div class="med-room-meta">Sul · porta p/ o corredor, num recuo ao lado do roupeiro<br>Rebaixo aparece no teto da garagem</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Roupeiro do corredor</div>
+            <div class="med-room-dims">1,70 × 0,60 m</div>
+            <div class="med-room-area">até o teto</div>
+            <div class="med-room-meta">Roupa de cama, toalhas e estoque de banho<br>Portas de correr p/ o corredor</div>
+          </div>
+          <div class="med-room-card col-slate">
+            <div class="med-room-name">Corredor</div>
+            <div class="med-room-dims">3,75 × 1,00 m</div>
+            <div class="med-room-area"></div>
+            <div class="med-room-meta">Liga os quartos e o escritório ao estar<br>Guarda-corpo de 1,10 m no vão da escada</div>
+          </div>
+        </div>
+
+        <!-- Aberturas — térreo -->
+        <!-- Saneamento e terreno -->
+        <div class="med-section-title">Saneamento e terreno</div>
+        <div class="med-rooms-grid">
+          <div class="med-room-card col-orange">
+            <div class="med-room-name">Fossa séptica</div>
+            <div class="med-room-dims">Ø0,80 × 1,20 m</div>
+            <div class="med-room-area">≈603 L</div>
+            <div class="med-room-meta">Volume geométrico da prancha<br>Enterrada, a leste da casa</div>
+          </div>
+          <div class="med-room-card col-orange">
+            <div class="med-room-name">Filtro anaeróbio</div>
+            <div class="med-room-dims">Ø0,80 × 1,20 m</div>
+            <div class="med-room-area">≈603 L</div>
+            <div class="med-room-meta">Volume geométrico da prancha<br>Entre a fossa e o sumidouro</div>
+          </div>
+          <div class="med-room-card col-orange">
+            <div class="med-room-name">Sumidouro</div>
+            <div class="med-room-dims">Ø1,00 × 1,50 m</div>
+            <div class="med-room-area">≈1.178 L</div>
+            <div class="med-room-meta">Parede ≈4,7 m² + fundo ≈0,8 m²<br>Infiltração depende do solo</div>
+          </div>
+          <div class="med-room-card col-blue">
+            <div class="med-room-name">Capacidade do sistema</div>
+            <div class="med-room-dims">a confirmar com a arquiteta</div>
+            <div class="med-room-area">referência V3: 6 pessoas</div>
+            <div class="med-room-meta">2 pessoas por dormitório: suíte + quartos 1 e 2<br>O projeto não informa número de pessoas, volume útil nem teste do solo</div>
+          </div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Faixa permeável</div>
+            <div class="med-room-dims">6,00 × 12,50 m (fundos)</div>
+            <div class="med-room-area">75 m²</div>
+            <div class="med-room-meta">15,00% do lote: exatamente o mínimo<br>Não pavimentar</div>
+          </div>
+        </div>
+
+        <div class="med-openings-grid">
+          <div>
+            <div class="med-section-title">Portas — térreo</div>
+            <table class="med-table">
+              <thead><tr><th>Local</th><th>Larg. × Alt.</th><th>Tipo</th></tr></thead>
+              <tbody>
+                <tr><td class="td-name">Principal (casa)</td><td class="td-dims">0,90 × 2,10 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Banho</td><td class="td-dims">0,60 × 2,10 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Lavanderia ↔ despensa</td><td class="td-dims">1,20 × 2,10 m</td><td><span class="td-tag">correr 2 fl.</span></td></tr>
+                <tr><td class="td-name">Despensa</td><td class="td-dims">0,80 × 2,10 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Sala (norte)</td><td class="td-dims">1,60 × 2,10 m</td><td><span class="td-tag glass">correr 2 fl.</span></td></tr>
+                <tr><td class="td-name">Fundos (casa)</td><td class="td-dims">0,80 × 2,10 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Vestíbulo ↔ garagem</td><td class="td-dims">0,80 × 2,10 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Depósito (pela garagem)</td><td class="td-dims">0,70 × 2,00 m</td><td><span class="td-tag">madeira</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="med-section-title">Janelas — térreo</div>
+            <table class="med-table">
+              <thead><tr><th>Local</th><th>Larg. × Alt.</th><th>Parede</th></tr></thead>
+              <tbody>
+                <tr><td class="td-name">Banho</td><td class="td-dims">0,80 × 0,60 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Lavanderia</td><td class="td-dims">0,80 × 0,60 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Despensa (sul)</td><td class="td-dims">1,40 × 1,20 m</td><td><span class="td-tag">Sul</span></td></tr>
+                <tr><td class="td-name">Despensa (leste)</td><td class="td-dims">1,40 × 1,20 m</td><td><span class="td-tag">Leste</span></td></tr>
+                <tr><td class="td-name">Sala</td><td class="td-dims">1,20 × 1,00 m</td><td><span class="td-tag">Norte</span></td></tr>
+                <tr><td class="td-name">Cozinha</td><td class="td-dims">1,20 × 0,50 m</td><td><span class="td-tag">Norte</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Aberturas — 2º pavimento -->
+        <div class="med-openings-grid" style="margin-top:32px">
+          <div>
+            <div class="med-section-title">Portas — 2º pavimento</div>
+            <table class="med-table">
+              <thead><tr><th>Local</th><th>Larg.</th><th>Tipo</th></tr></thead>
+              <tbody>
+                <tr><td class="td-name">Estar ↔ estar (junta)</td><td class="td-dims">1,90 m</td><td><span class="td-tag">passagem</span></td></tr>
+                <tr><td class="td-name">Estar → suíte</td><td class="td-dims">0,80 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Suíte → closet</td><td class="td-dims">0,80 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Closet → banho da suíte</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Corredor → escritório</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Corredor → quarto 1</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Corredor → quarto 2</td><td class="td-dims">0,80 m</td><td><span class="td-tag">madeira</span></td></tr>
+                <tr><td class="td-name">Corredor → banheiro</td><td class="td-dims">0,70 m</td><td><span class="td-tag">madeira</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1794,7 +2155,10 @@
         v22: { base: 'v3',  fase: 13, rota: '/v2.2' },   // + paredes estruturais
         v23: { base: 'v3',  fase: 14, rota: '/v2.3' },   // + drywall
         v3:  { base: 'v3',  fase: FASE_TODA, rota: '/v3' },
+        v31: { base: 'v31', fase: FASE_TODA, rota: '/v3.1' },   // V3 + área externa (terraços, gourmet, muros, cerca viva)
     };
+    // V3.1 = V3 com a área externa: em tudo o que não é área externa ele se comporta como o V3
+    const isV3 = v => v === 'v3' || v === 'v31';
     let etapa = 'v1';
     let buildPhase = FASE_TODA;   // fase da etapa atual (vale p/ a cena da versão base)
     const faseDe = v => (ETAPAS[etapa] && ETAPAS[etapa].base === v) ? ETAPAS[etapa].fase : FASE_TODA;
@@ -1947,6 +2311,32 @@
     // tem a face na mesma linha da fachada norte da casa.
     // Depósito sob a escada: porta pela GARAGEM, na parede oeste do núcleo, logo ao norte do E1, onde o 2º
     // lance está mais alto (porta de 2,00 m; o vão livre sob o degrau ali é ~2,03 m).
+    // V3.1 · área externa — coordenadas do lote (com OE); z = cota do piso acabado em relação à calçada.
+    // Os pisos descem junto com o terreno (norte mais alto, leste mais baixo): casa e varanda +0,30 →
+    // terraço 0,00 → gourmet −0,30 → grama (~−0,60). Cada salto = 2 degraus de 0,15.
+    const EXT31 = {
+        terraco: { n0: FACE.N, n1: 11.75, e0: 20.00, e1: FACE.L, z: 0.00 },            // frente da cozinha, aberto
+        gourmet: { n0: 4.40, n1: 11.75, e0: FACE.L, e1: 30.20, z: -0.30, tn1: 10.60 },  // tn1 = fim do telhado (norte)
+        degrau: 0.30,                                                                    // faixa de 2 degraus terraço → gourmet
+        teto: { fundo: 2.40, topo: 2.55 },                                               // telhado do gourmet (cota absoluta)
+        churras: { n0: 5.50, n1: 6.60, e0: 29.55, e1: 30.15 },                           // churrasqueira na borda leste, boca p/ oeste
+        bancada: { n0: 6.60, n1: 8.40, e0: 29.60, e1: 30.15 },                           // bancada com pia ao lado
+        pilares: [[4.45, 29.30], [7.45, 30.05], [10.45, 30.05], [10.45, 25.20]],         // centros (SE fora do sumidouro)
+        escadaLeste: { n0: 8.50, larg: 1.20 },                                           // gourmet → grama
+        // Muro norte de 1,80 (topo = grade(fim do trecho de 5 m) + h) com canteiro elevado de 0,45 ao pé:
+        // parede verde de trepadeira atrás do terraço e ripado de madeira atrás do gourmet.
+        muroN: { h: 1.80, n0: 11.75, n1: 12.35, alt: 0.45, verde: [20.00, 25.10], ripado: [25.10, 30.20] },
+        // Divisa sul: muro baixo de 1,10 + grade de 0,80 (existente). Sem muro novo: cerca viva p/ tapar as
+        // janelas do vizinho, longe do corredor do limpa-fossa (mN 0,15→2,0) e da rede de esgoto (mN 0,68 e 1,05).
+        //   murta no chão a 0,6 m do muro; podocarpo (alto e estreito) e camélia em jardineira junto do muro
+        //   onde o esgoto passa perto; camélia no chão depois dele. Trepadeira (jasmim-estrela) na grade toda.
+        sul: { muro: 1.10, grade: 0.80, jardN: [0.15, 0.55], jardH: 0.50,
+               murta: { e: [8.50, 19.00], n: 0.60, h: 2.20 }, podocarpo: { e: [23.00, 27.20], h: 3.00 },
+               camJard: { e: [27.70, 31.20], h: 2.30 }, camChao: { e: [31.80, 36.60], n: 0.60, h: 2.50 } },
+        // Quintal: varal giratório no gramado e pisantes do degrau do gourmet até ele
+        varal: { n: 7.40, e: 32.50, r: 0.95, h: 1.75 },
+        pisantes: [[9.10, 30.85], [8.75, 31.45], [8.35, 32.00]],
+    };
     const VEST = { e: 20.25, nN: 7.65, p0: 2.55, p1: 3.35, dep: { n0: 4.35, n1: 5.05, h: 2.00 } };
     const CAIXA_DAGUA = { n: 3.40, e: 19.10 - OE, dn: 2.80, de: 1.60, topo: 5.50 };
     const COTA_LAT_E = (EIXO.O + EIXO.L) / 2;                                       // mE das cotas laterais
@@ -2183,7 +2573,7 @@
             GEO.push({ k: 'solid', shape: 'rect', n, e, dn, de,
                        h: (opts && opts.h3d != null) ? opts.h3d : 0.45,
                        z: (opts && opts.z3d) || 0, color: fill,
-                       m3d: opts && opts.m3d, folhas: opts && opts.folhas, rot3d: opts && opts.rot3d, fecha3d: opts && opts.fecha3d, acab3d: opts && opts.acab3d, ext3d: !!(opts && opts.ext3d),
+                       m3d: opts && opts.m3d, folhas: opts && opts.folhas, rot3d: opts && opts.rot3d, fecha3d: opts && opts.fecha3d, acab3d: opts && opts.acab3d, fase3d: opts && opts.fase3d, ext3d: !!(opts && opts.ext3d),
                        extZ3d: (opts && opts.extZ3d != null) ? opts.extZ3d : undefined });
         return L.polygon([rot(n,e), rot(n+dn,e), rot(n+dn,e+de), rot(n,e+de)],
             Object.assign({
@@ -2199,7 +2589,7 @@
             GEO.push({ k: 'solid', shape: 'circ', n, e, r,
                        h: (opts && opts.h3d != null) ? opts.h3d : 0.45,
                        z: (opts && opts.z3d) || 0, color: fill,
-                       m3d: opts && opts.m3d, ext3d: !!(opts && opts.ext3d),
+                       m3d: opts && opts.m3d, rot3d: opts && opts.rot3d, acab3d: opts && opts.acab3d, fase3d: opts && opts.fase3d, ext3d: !!(opts && opts.ext3d),
                        extZ3d: (opts && opts.extZ3d != null) ? opts.extZ3d : undefined });
         const pts = [];
         for (let i = 0; i < 32; i++) {
@@ -2365,7 +2755,7 @@
             corteVao(VAOS.vidro); // // Porta grande de vidro (lado da sala) — deslocada 0,3m p/ leste p/ equilíbrio
             corteVao(VAOS.fundos); // // Fundos (leste) — parede leste mE=31,5
             corteVao(VAOS.quarto); // // Quarto (interna) — parede norte mN=4,70, pela cozinha
-            if (v !== 'v3') corteVao(VAOS.servico); else corteVao(VAOS.lavDespensa); // // Á. serviço (interna) — parede norte mN=4,70, pela sala/cozinha
+            if (!isV3(v)) corteVao(VAOS.servico); else corteVao(VAOS.lavDespensa); // // Á. serviço (interna) — parede norte mN=4,70, pela sala/cozinha
 
             // Janelas
             JANELAS.forEach(j => {
@@ -2390,10 +2780,10 @@
             // ── Esperas para garagem V2 — fachada oeste (mE=22,5), só V1 ─────────
             // Garagem é estrutura INDEPENDENTE. Conexões reais com a casa:
             // Degraus externos fundos (leste) — nova parede leste mE=31,5 (face exterior 31,6)
-            backStairs2D().forEach(l => lys.push(l));
+            backStairs2D(v).forEach(l => lys.push(l));
             arcoVao(VAOS.fundos); // Fundos → abre p/ oeste (cozinha), hinge mN=5,60
             arcoVao(VAOS.quarto); // Quarto → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
-            if (v !== 'v3') arcoVao(VAOS.servico); // Á. serviço → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
+            if (!isV3(v)) arcoVao(VAOS.servico); // Á. serviço → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
 
             // Móveis e rótulos: coordenadas RELATIVAS ao canto SO (eixos) de cada ambiente.
             // Mudou um eixo → o conteúdo do ambiente acompanha.
@@ -2403,7 +2793,7 @@
                 rot:    (n, e) => rot(n0 + n, e0 + e + OE),
                 rotulo: (n, e, ...r) => roomLabel(n0 + n, e0 + e, ...r),
             });
-            const V3 = v === 'v3';   // no V3 o dormitório vira despensa e a lavanderia muda (ver abaixo)
+            const V3 = isV3(v);   // no V3 o dormitório vira despensa e a lavanderia muda (ver abaixo)
             const HAL = noAmbiente(EIXO.S, EIXO.O), BAN = noAmbiente(EIXO.S, EIXO.HALL),
                   SER = noAmbiente(EIXO.S, EIXO.BANHO), QUA = noAmbiente(EIXO.S, EIXO.SERV),
                   SAL = noAmbiente(EIXO.LONG, EIXO.O), COZ = noAmbiente(EIXO.LONG, EIXO.SERV);
@@ -2575,8 +2965,9 @@
                 lys.push(SAL.rect(0.775, 0.875, 2.0, 1.6, '#d6c9b0', { color: '#8b7d6b', weight: 0.6, fillOpacity: 0.6, dashArray: '4 2', h3d: 0.02, m3d: 'rug', acab3d: 'la' }));
             }
 
-            // Hall 1,15 m: armário de entrada no canto sul, atrás da porta aberta (a folha para em mN 2,97; sobra 0,42 livre)
-            lys.push(HAL.rect(0.082, 0.082, 0.40, 1.136, '#c9a46a', { color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }));
+            // Hall 1,15 m: armário de entrada no canto sul, atrás da porta aberta (a folha para em mN 2,97; sobra 0,42 livre).
+            // No V3 o vestíbulo vira casa e a entrada passa a ser pela garagem: armário e capacho vão p/ o vestíbulo.
+            if (!V3) lys.push(HAL.rect(0.082, 0.082, 0.40, 1.136, '#c9a46a', { color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }));
             // Espelho de corpo inteiro 0,50 × 1,70 na parede leste (do banho), de frente para a porta de entrada
             lys.push(HAL.rect(1.10, 1.199, 0.50, 0.02, '#cbd5e1', { color: '#b89458', weight: 1.2, z3d: 0.30, h3d: 1.70, m3d: 'espelho' }));
             // Luz própria: plafon de rattan Ø 30 no centro do hall (mesma família do plafon da cozinha)
@@ -2585,8 +2976,8 @@
             lys.push(HAL.rect(2.05, 0.081, 0.30, 0.06, '#c9a46a', { color: '#5a4422', weight: 0.6, z3d: 1.40, h3d: 0.18, m3d: 'portaChaves' }));
             // Luz quente do dia a dia (indireta): arandela de latão e linho na parede leste, entre o armário e o espelho
             lys.push(HAL.circ(0.78, 1.02, 0.08, '#ead9b8', { color: '#8a6a3e', weight: 0.6, dashArray: '2 2', z3d: 1.75, h3d: 0.15, m3d: 'arandela', acab3d: 'L' }));
-            // capacho
-            lys.push(HAL.rect(0.925, 0.195, 0.8, 0.9, '#fde68a', { color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }));
+            // capacho (no V3 fica na porta do vestíbulo p/ a garagem)
+            if (!V3) lys.push(HAL.rect(0.925, 0.195, 0.8, 0.9, '#fde68a', { color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }));
 
             // ─── LUZ DE LIMPEZA NO TETO (regra do cliente): forte e fria; banho em neutra (4000 K) ───
             lys.push(SAL.circ(1.45, 1.70, 0.20, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
@@ -2605,6 +2996,11 @@
             // Enterrados: só no 2D e na ficha de Medidas.
             lys.push(rect(0, 34 - OE, 12.5, 6, '#22c55e', { color: '#16a34a', weight: 1, dashArray: '5 4', fillOpacity: 0.22, no3d: true }));
             lys.push(roomLabel(9.5, 37 - OE, 'Faixa permeável', '6,00 × 12,50 m', '75 m²'));
+            // Bananeiras: 3 touceiras na faixa permeável, a 1,7 m da cerca dos fundos (~4 m entre elas). A sombra cai no próprio
+            // lote, longe da casa; a faixa recebe a água do quintal. Base no terreno em declive (extZ3d = grade).
+            [2.2, 6.25, 10.3].forEach(n => lys.push(circ(n, 38.3 - OE, 1.1, '#4d7c0f',
+                { color: '#365314', weight: 1, fillOpacity: 0.55, h3d: 3.4, m3d: 'bananeira', ext3d: true, extZ3d: grade(38.3) })));
+            lys.push(roomLabel(4.2, 38.3 - OE, 'Bananeiras', '', ''));
             if (hidroVisivel) {
                 // Rede enterrada, leitura do traçado da planta hidrossanitária (sem rótulos na prancha)
                 const redeE = { color: '#7c2d12', weight: 1.5, dashArray: '4 3', interactive: false };
@@ -2644,7 +3040,7 @@
         }
 
         // ── V2: garagem (laje aberta — fundação + colunas + laje, sem paredes) ──
-        if (v === 'v2' || v === 'v3') {
+        if (v === 'v2' || isV3(v)) {
             const GN0 = 2.0,  GN1 = 10.5;  // 8,5 m de largura (2 m de cada muro lateral)
             const GE0 = 13.5, GE1 = FACE.O - OE; // face oeste da casa
             const EW = 0.20;               // espessura parede externa (reutilizada aqui)
@@ -2700,6 +3096,22 @@
 
             // Plataforma externa (pátio) na porta de vidro norte + degraus
             northPlat2D().forEach(l => lys.push(l));
+            // V3: varanda com pergolado de madeira + parreira (só 2D aqui; o 3D é manual em buildBuilding3D)
+            if (isV3(v)) {
+                const pe = FACE.O - OE;
+                lys.push(rect(FACE.N, pe, 3.20, 3.0, '#65a30d', { color: '#3f6212', weight: 1, dashArray: '4 3', fillOpacity: 0.12, no3d: true }));
+                [pe + 0.05, pe + 2.83].forEach(e => lys.push(rect(FACE.N + 2.80, e, 0.12, 0.12, '#6b4a2b', { color: '#3b2a1a', weight: 0.6, no3d: true })));
+                lys.push(roomLabel(FACE.N + 0.55, pe + 1.5, 'Varanda', '3,00 × 3,00 m', 'pergolado com parreira'));
+                // Móveis (só no sobrado pronto): piso cimentício, oliveira no vaso a oeste da porta, 2 cadeiras olhando p/ o norte
+                // com mesinha entre elas (1,80 livre da porta até a escada) e arandela quente entre a porta e a janela da sala.
+                const VAR = { fase3d: 'gar' }, madV = { color: '#5c3a1e', weight: 0.6 };
+                lys.push(rect(FACE.N, pe, 3.0, 3.0, '#e2e8f0', Object.assign({ weight: 0, fillOpacity: 0, h3d: 0.012, m3d: 'pisoExt' }, VAR)));
+                lys.push(circ(FACE.N + 0.30, pe + 0.30, 0.25, '#4a4643', Object.assign({ color: '#27272a', weight: 0.6, h3d: 0.55, m3d: 'vasoExt' }, VAR)));
+                [pe + 0.30, pe + 1.88].forEach(e => lys.push(rect(FACE.N + 2.00, e, 0.70, 0.62, '#ddd3c0', Object.assign({}, madV, { h3d: 0.85, m3d: 'cadeiraExt' }, VAR))));
+                lys.push(circ(FACE.N + 2.35, pe + 1.50, 0.24, '#8a5a32', Object.assign({}, madV, { h3d: 0.50, m3d: 'mesaExt' }, VAR)));
+                lys.push(rect(FACE.N, VAOS.vidro.ini + VAOS.vidro.larg + 0.23, 0.12, 0.14, '#fcd34d', Object.assign({ color: '#1f1f1f', weight: 0.6, z3d: 1.85, h3d: 0.26, m3d: 'arandelaExt' }, VAR)));
+                if (v === 'v31') ext31Layers().forEach(l => lys.push(l));   // V3.1: terraço, gourmet e quintal
+            }
 
             // Núcleo da escada (V2/V3): vestíbulo + escada em U + depósito, fechado por paredes
             // de 0,20 sob as vigas (oeste na linha mE 20,25, norte em mN 8,05). 3D manual.
@@ -2717,6 +3129,47 @@
             // Escada p/ 2º pavimento (desenho 2D — fonte única em stair2D)
             stair2D().forEach(l => lys.push(l));
 
+            // ── Garagem: bicicletas, armário, carregador e luz (V2/V3; 3D só com a garagem pronta) ──
+            const GAR = { fase3d: 'gar' };
+            // Bicicletas deitadas na parede sul, entre G1 e G2 (2,80 livres): ~0,50 de fundo com o guidão
+            lys.push(rect(GN0 + 0.20, 13.75, 0.50, 2.70, '#94a3b8', Object.assign({ color: '#475569', weight: 0.6, fillOpacity: 0.5, dashArray: '4 2', h3d: 2.40, m3d: 'bicicletas' }, GAR)));
+            // Armário fechado até o teto na parede sul, de G2 até 0,95 antes do vestíbulo (a porta dele abre p/ a garagem):
+            // ferramentas, mangueira, produtos do carro e o guarda-chuva
+            lys.push(rect(GN0 + 0.20, 16.75, 0.60, 2.40, '#ddd5c6', Object.assign({ color: '#6b7280', weight: 0.7, h3d: 2.69, m3d: 'movel', acab3d: 'N' }, GAR)));
+            // Carregador de carro elétrico na parede leste (núcleo), entre a porta do depósito e a parede norte; cabo de 5 m alcança as 2 vagas
+            lys.push(rect(5.80, VEST.e - T/2 - 0.12, 0.45, 0.12, '#e5e7eb', Object.assign({ color: '#16a34a', weight: 1, z3d: 1.10, m3d: 'wallbox' }, GAR)));
+            // Luz de limpeza fria: uma por painel da laje sobre as vagas
+            [[4.45, 15.10], [4.45, 18.35], [8.55, 15.10], [8.55, 18.35]].forEach(([n, e]) =>
+                lys.push(circ(n, e, 0.20, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR))));
+
+            // ── Depósito sob a escada (V2/V3): estantes de aço abertas de 0,30 na parede entre os lances (corredor de 0,60
+            //    a partir da porta), mais altas onde o 2º lance está alto (sul); o fundo baixo sob o patamar (~1,25) fica livre
+            //    p/ malas e caixas. Luz fria presa sob o degrau mais alto.
+            lys.push(rect(4.35, ESC.eM0 - 0.30, 1.00, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.80, m3d: 'estanteMetal' }, GAR)));
+            lys.push(rect(5.40, ESC.eM0 - 0.30, 1.10, 0.30, '#cbd5e1', Object.assign({ color: '#64748b', weight: 0.6, h3d: 1.15, m3d: 'estanteMetal' }, GAR)));
+            lys.push(circ(4.47, 20.80, 0.10, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, z3d: 2.33, m3d: 'luzTeto' }, GAR)));
+            // ── Balizadores quentes na escada (V2/V3), a 0,30 do degrau, um a cada 3 degraus: parede entre os lances
+            //    (face leste no 1º lance, oeste no 2º) e parede norte no patamar. Iluminam o piso sem ofuscar quem desce.
+            {
+                const SR = (TOPO_LAJE - CPA) / ESC.nEsp, BZ = { color: '#b45309', weight: 1, h3d: 0.07, m3d: 'balizador' };
+                [2, 5, 8].forEach(i => lys.push(rect(ESC.n0 + (i - 1) * ESC.piso + 0.08, ESC.eM1 - 0.01, 0.12, 0.01, '#fcd34d',
+                    Object.assign({ z3d: i * SR + 0.30, acab3d: 'L' }, BZ, GAR))));
+                lys.push(rect(ESC.n1 - 0.01, ESC.eM1 - 0.06, 0.01, 0.12, '#fcd34d', Object.assign({ z3d: 9 * SR + 0.30, acab3d: 'S' }, BZ, GAR)));
+                [3, 6].forEach(i => lys.push(rect(ESC.nPat - (i - 1) * ESC.piso - 0.20, ESC.eM0, 0.12, 0.01, '#fcd34d',
+                    Object.assign({ z3d: (9 + i) * SR + 0.30, acab3d: 'O' }, BZ, GAR))));
+            }
+            // ── Vestíbulo: luz de limpeza no teto (V2/V3) ──
+            lys.push(circ(3.25, 21.35, 0.15, '#e0ecff', Object.assign({ color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }, GAR)));
+            // V3: o vestíbulo é parte da casa — a garagem é o lado sujo. Quem desce do 2º piso não pisa na rua:
+            // tapete do lado de dentro da porta da garagem, armário de entrada (sai do hall) e porta-chaves junto da porta.
+            if (isV3(v)) {
+                lys.push(rect(VEST.p0 - 0.05, VEST.e + T/2 + 0.01, 0.90, 0.60, '#fde68a', Object.assign({ color: '#a16207', weight: 0.6, fillOpacity: 0.55, dashArray: '4 2', h3d: 0.02, m3d: 'rug' }, GAR)));
+                // armário de entrada 1,14 × 0,40 até o teto, parede sul, canto leste (porta da casa começa 0,37 ao norte dele)
+                lys.push(rect(GN0 + 0.21, GE1J - 0.01 - 1.136, 0.40, 1.136, '#c9a46a', Object.assign({ color: '#5a4422', weight: 0.6, h3d: 2.69, m3d: 'armEntrada' }, GAR)));
+                // porta-chaves na parede oeste, entre o canto sul e a porta (lado da fechadura)
+                lys.push(rect(GN0 + 0.225, VEST.e + T/2, 0.30, 0.06, '#c9a46a', Object.assign({ color: '#5a4422', weight: 0.6, z3d: 1.40, h3d: 0.18, m3d: 'portaChaves' }, GAR)));
+            }
+
             // Cotas laterais: recuo sul e recuo norte da garagem (linha no centro E-O da garagem)
             dimLine(0,   18 + OE, GN0,  18 + OE, '2,0 m — sul').forEach(l => lys.push(l));
             dimLine(GN1, 18 + OE, 12.5, 18 + OE, '2,0 m — norte').forEach(l => lys.push(l));
@@ -2730,7 +3183,7 @@
         //    alternável pelo botão "Piso" do mapa. Aqui o térreo é igual ao V2.
 
         // ── V1.1+: muro frontal (mE=0) + portão norte + cercas ──────────────
-        if (v === 'v11' || v === 'v2' || v === 'v3') {
+        if (v === 'v11' || v === 'v2' || isV3(v)) {
             frontWallsFences2D().forEach(l => lys.push(l));
         }
 
@@ -2747,7 +3200,7 @@
     const F2_T_CASA = ESP.ext;
     const F2_CASA_LAYOUT = true;
     // Opção I (cliente): estar em L que cruza a junta (cinema / video game), suíte quarto →
-    // closet → banho na casa; na garagem escritório (oeste), banheiro + rouparia, corredor e os
+    // closet → banho na casa; na garagem escritório (oeste), banheiro (com roupeiro p/ o corredor), corredor e os
     // quartos 1 e 2 ao norte. Coordenadas mE de código (sem OE). Esboço: artifact "Segundo piso".
     const F2_JUNTA_VAO = { s: 2.20, e: 4.10, head: 2.25 };   // passagem do estar pela junta (entre G3 e E2)
     const F2_WALLS_CASA = [
@@ -2775,9 +3228,8 @@
         { axis:'EW', pos:6.85,  a0:13.50, a1:20.35, t:0.20 },   // escritório e corredor × quartos (sobre a viga G4–G5)
         { axis:'NS', pos:17.50, a0:6.95,  a1:10.30, t:0.10 },   // quarto 1 × quarto 2 (drywall acústico)
         { axis:'NS', pos:16.60, a0:2.20,  a1:6.75,  t:0.10 },   // escritório × banheiro, rouparia e corredor (sobre a viga G2–G5)
-        { axis:'EW', pos:5.75,  a0:16.65, a1:19.25, t:0.10 },   // rouparia × corredor
-        { axis:'EW', pos:4.45,  a0:16.65, a1:19.25, t:0.10 },   // banheiro × rouparia
-        { axis:'NS', pos:19.25, a0:2.20,  a1:5.80,  t:0.10 },   // banheiro e rouparia × estar
+        { axis:'EW', pos:5.15,  a0:16.65, a1:19.25, t:0.10 },   // banheiro × roupeiro do corredor (a rouparia saiu: o roupeiro abre direto p/ o corredor)
+        { axis:'NS', pos:19.25, a0:2.20,  a1:5.80,  t:0.10 },   // banheiro e recuo da porta × estar
         { axis:'NS', pos:20.25, a0:6.95,  a1:7.75,  t:0.20 },   // quarto 2 × vão da escada (sobre a parede do núcleo)
         { axis:'EW', pos:7.65,  a0:20.15, a1:GE1J - 0.20, t:0.20 },   // quarto 2 × patamar (alinhada à fachada norte da casa)
         // Casa (eixos do térreo)
@@ -2799,8 +3251,7 @@
         { axis:'EW', pos:6.85,  a0:16.75, a1:17.45, leaves:[{hn:6.85, he:16.75, dn:0, de:0.70, sw:+1}] },   // quarto 1 (abre p/ o quarto)
         { axis:'EW', pos:6.85,  a0:17.65, a1:18.45, leaves:[{hn:6.85, he:17.65, dn:0, de:0.80, sw:+1}] },   // quarto 2, no extremo oeste
         { axis:'NS', pos:16.60, a0:5.90,  a1:6.60,  leaves:[{hn:6.60, he:16.60, dn:-0.70, de:0, sw:-1}] },  // escritório (abre p/ oeste)
-        { axis:'EW', pos:5.75,  a0:18.35, a1:19.15, leaves:[{hn:5.75, he:18.35, dn:0, de:0.80, sw:-1}] },   // rouparia
-        { axis:'EW', pos:4.45,  a0:18.35, a1:19.05, leaves:[{hn:4.45, he:18.35, dn:0, de:0.70, sw:-1}] },   // banheiro (pela rouparia)
+        { axis:'EW', pos:5.15,  a0:18.45, a1:19.15, leaves:[{hn:5.15, he:19.15, dn:0, de:-0.70, sw:+1}] },  // banheiro, no recuo ao lado do roupeiro (folha encosta na parede leste)
         // Casa
         { axis:'NS', pos:EIXO.BANHO, a0:6.85, a1:7.65, leaves:[{hn:7.65, he:EIXO.BANHO, dn:-0.80, de:0, sw:+1}] },   // suíte, na ponta norte (cama na parede sul)
         { axis:'EW', pos:EIXO.LONG,  a0:29.00, a1:29.80, leaves:[{hn:EIXO.LONG, he:29.80, dn:0, de:-0.80, sw:-1}] }, // suíte → closet (abre p/ a suíte: no closet bateria no roupeiro leste)
@@ -2829,27 +3280,32 @@
         // Luz de limpeza no teto de cada ambiente (regra do cliente): forte e fria; banheiros e closet em neutra (4000 K)
         {
             const LT = o(sArm, { color: '#93c5fd', fillOpacity: 0.35, dashArray: '2 3', m3d: 'luzTeto' }), LN = o(LT, { color: '#fcd34d', acab3d: 'neutra' });
-            [[6.20, 27.90, 0.20], [3.40, 20.80, 0.18], [3.40, 23.90, 0.18], [6.20, 23.90, 0.18], [4.40, 15.05, 0.18],
-             [5.10, 17.90, 0.12], [6.30, 18.00, 0.12], [8.70, 15.50, 0.20], [9.10, 19.60, 0.20]]
-                .forEach(([n, e, r]) => p(circ(n, e, r, '#e0ecff', LT)));                          // suíte, estar (3), escritório, rouparia, corredor, quartos
-            [[3.45, 29.30, 0.15], [2.65, 26.42, 0.11], [3.40, 27.46, 0.13], [3.20, 17.90, 0.13]]
+            [[6.20, 27.90, 0.20], [3.40, 20.80, 0.18], [3.40, 24.55, 0.18], [6.20, 23.90, 0.18], [4.40, 15.05, 0.18],
+             [6.30, 18.00, 0.12], [8.70, 15.50, 0.20], [9.10, 19.90, 0.20]]
+                .forEach(([n, e, r]) => p(circ(n, e, r, '#e0ecff', LT)));                          // suíte, estar (3), escritório, corredor, quartos
+            [[3.45, 29.30, 0.15], [2.65, 26.42, 0.11], [3.40, 27.46, 0.13], [3.65, 17.92, 0.13]]
                 .forEach(([n, e, r]) => p(circ(n, e, r, '#fff3d6', LN)));                          // closet, banho da suíte (1 de cada lado da viga do teto: no box, blindada p/ área molhada, ao lado da ducha; e no centro do lado do vaso), banheiro
         }
         // Luz quente do dia a dia (indireta): arandelas de latão e linho (lado = parede em que ficam presas)
         {
             const AR = (lado, z) => o(sMad, { color: '#8a6a3e', dashArray: '2 2', z3d: z, h3d: 0.17, m3d: 'arandela', acab3d: lado });
-            [25.645, 28.085].forEach(e => p(circ(5.01, e, 0.09, '#ead9b8', AR('S', 1.15))));       // suíte: leitura, sobre os criados
-            [14.325, 16.455].forEach(e => p(circ(7.16, e, 0.09, '#ead9b8', AR('S', 1.15))));       // quarto 1: sobre os criados
-            [8.19, 10.20].forEach(n => p(circ(n, 17.76, 0.09, '#ead9b8', AR('O', 1.15))));        // quarto 2: cabeceira a oeste
-            [4.90, 6.70].forEach(n => p(circ(n, 22.86, 0.09, '#ead9b8', AR('O', 1.42))));         // estar: dos dois lados da TV
+            [25.645, 28.085].forEach(e => p(circ(5.07, e, 0.09, '#ead9b8', AR('S', 1.15))));       // suíte: leitura, sobre os criados (presas na cabeceira estofada)
+            [13.975, 16.105].forEach(e => p(circ(7.16, e, 0.09, '#ead9b8', AR('S', 1.15))));       // quarto 1: sobre os criados
+            [20.045, 22.07].forEach(e => p(circ(7.96, e, 0.09, '#ead9b8', AR('S', 1.15))));        // quarto 2: sobre os criados
+            [4.95, 6.55].forEach(n => p(circ(n, 22.86, 0.09, '#ead9b8', AR('O', 1.42))));         // estar: sobre as pontas do sofá (parede da junta)
             p(circ(3.00, 13.91, 0.09, '#ead9b8', AR('O', 1.60)));                                   // escritório: parede oeste
         }
         // Suíte: cama KING (1,93 × 2,03, a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do banho
         // e do closet, longe do barulho do cinema); o pé para em 6,84, fora do giro da porta (ponta norte da parede oeste).
         // Criados-mudos dos dois lados, poltrona junto da janela leste. A porta do closet fica livre a leste.
+        // Cabeceira estofada de linho areia na parede sul, de ponta a ponta atrás da cama e dos criados (2,93 × 1,20, de 0,20 a
+        // 1,40); criados de madeira mel com gaveta e porta fechada; tapete de lã sob os 2/3 de baixo da cama (pisar quente ao
+        // levantar), parando no pé da cama, fora do giro da porta da suíte.
+        p(rect(4.80, 25.40, 0.06, 2.93, '#c9b897', o(sMad, { z3d: 0.20, h3d: 1.20, m3d: 'cabeceiraEst' })));
+        p(rect(5.42, 25.465, 1.40, 2.80, '#d6c9b0', o(sArm, { h3d: 0.02, m3d: 'rug', acab3d: 'la' })));
         p(rect(4.81, 25.90, 2.03, 1.93, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
-        p(rect(4.85, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
-        p(rect(4.85, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
+        p(rect(4.87, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
+        p(rect(4.87, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
         // Canto do cuidado junto da janela leste: poltrona de braços + puff na frente para apoiar o pé (cortar as unhas,
         // passar creme; pedido do cliente). Quem senta olha para o norte com a luz da manhã de lado. Fica ao norte da
         // área de acesso à porta do closet; a mesa lateral com abajur fica a oeste da poltrona.
@@ -2909,33 +3365,97 @@
             p(rect(4.542, 26.70, 0.008, 0.15, PED, RV)); p(rect(4.55, 26.692, 0.092, 0.008, PED, RV)); p(rect(4.55, 26.85, 0.092, 0.008, PED, RV));
             p(rect(2.25, 26.70, 0.008, 0.15, PED, RV)); p(rect(2.158, 26.692, 0.092, 0.008, PED, RV)); p(rect(2.158, 26.85, 0.092, 0.008, PED, RV));
         }
-        // Estar (cinema / video game): TV na parede cega da junta, no braço norte; sofá de costas
-        // p/ a parede da suíte; poltrona junto da janela sul
-        p(rect(5.10, 22.62, 1.40, 0.35, '#1f2937', o(sMad, { h3d: 0.50, m3d: 'rack' })));
-        p(rect(5.18, 22.62, 1.23, 0.05, '#0a0e1a', o(sMad, { m3d: 'tv' })));
-        p(rect(4.95, 24.25, 1.75, 0.90, '#7c2d12', o(sMad, { h3d: 0.75, m3d: 'sofa' })));
-        p(rect(5.00, 23.10, 1.65, 1.00, '#d6c7a8', o(sArm, { m3d: 'rug' })));
-        p(rect(2.40, 20.60, 0.80, 0.80, '#9a3412', o(sMad, { h3d: 0.45 })));
-        // Escritório: mesa sob a janela sul + cadeira; armário fechado na parede norte
-        p(rect(2.25, 14.20, 0.60, 1.60, MAD, o(sMad, { m3d: 'table' })));
-        p(circ(3.15, 15.00, 0.24, '#334155', o(sMad, { m3d: 'chair' })));
-        p(rect(6.30, 13.75, 0.45, 1.80, ARM, o(sArm, { h3d: 2.00, m3d: 'movel', acab3d: 'S' })));
-        // Banheiro dos quartos: box no canto sudeste, vaso e lavatório na parede oeste
-        p(rect(2.20, 18.15, 1.00, 1.05, '#eff6ff', o(sLou, { h3d: 1.90, m3d: 'shower' })));
-        p(rect(2.40, 16.70, 0.40, 0.70, LOU, o(sLou, { h3d: 0.40, m3d: 'toilet', rot3d: 180 })));
-        p(rect(3.40, 16.70, 0.55, 0.45, LOU, o(sLou, { h3d: 0.85, m3d: 'lavatory', rot3d: 180 })));
-        // Rouparia: armário fechado na parede sul (antes das duas portas)
-        p(rect(4.50, 16.70, 0.60, 1.55, ARM, o(sArm, { h3d: 2.20, m3d: 'movel', acab3d: 'N' })));
-        // Quarto 1: cama com cabeceira ao sul, criados, guarda-roupa na parede leste
-        p(rect(6.97, 14.60, 2.10, 1.58, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
-        p(rect(7.00, 14.10, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
-        p(rect(7.00, 16.23, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
-        p(rect(8.10, 16.85, 1.80, 0.60, '#9a7b46', o(sMad, { h3d: 2.20, m3d: 'wardrobe' })));
-        // Quarto 2 (em L): cama com a cabeceira a oeste, sob a janela norte; guarda-roupa na
-        // parede sul do braço (a que ficou livre com a porta no extremo oeste)
-        p(rect(8.45, 17.60, 1.58, 2.10, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 90 })));
-        p(rect(7.98, 17.60, 0.42, 0.45, MAD, o(sMad, { h3d: 0.55 })));
-        p(rect(6.95, 18.60, 0.60, 1.55, '#9a7b46', o(sMad, { h3d: 2.20, m3d: 'movel', acab3d: 'N' })));
+        // Estar (cinema / video game), layout C (escolha do cliente): TV 75" na parede da suíte, sobre painel ripado, com rack de
+        // palhinha; sofá modular em L de módulos soltos (reorganiza em "ninho" para ver filme) encostado na parede da junta, com a
+        // ponta sob a janela norte, a ≈2,3 m da TV. O pilar solto P9 fica junto da ponta sul do sofá, fora da visão. 2 poltronas
+        // leves juntas no leste, de costas p/ a parede sul, com mesa lateral: puxadas para perto do sofá quando vem mais gente.
+        // Caminho da escada à suíte: passagem da junta → entre o sofá e o rack → porta da suíte (canto nordeste).
+        p(rect(4.80, 25.21, 2.00, 0.04, COR_INT.madeira, o(sMad, { h3d: CEIL3D, m3d: 'painelTV', rot3d: 180 })));    // painel ripado
+        p(rect(5.06, 24.81, 1.50, 0.40, '#b08a55', o(sMad, { h3d: 0.55, m3d: 'rackTV', rot3d: 180 })));              // rack
+        p(rect(4.97, 25.17, 1.67, 0.04, '#0a0e1a', o(sMad, { z3d: 0.72, m3d: 'tv', rot3d: 180 })));                 // TV 75"
+        p(rect(4.95, 23.50, 1.70, 1.15, '#d6c9b0', o(sArm, { h3d: 0.02, m3d: 'rug', acab3d: 'la' })));
+        [[4.85, 22.42, 0.90, 0.95, 'O'], [5.75, 22.42, 0.90, 0.95, 'O'], [6.65, 22.42, 0.93, 0.95, 'NO'], [6.65, 23.37, 0.93, 0.95, 'N']]
+            .forEach(([n, e, dn, de, enc]) => p(rect(n, e, dn, de, COR_INT.sofa, o(sMad, { h3d: 0.78, m3d: 'moduloSofa', acab3d: enc }))));   // módulos (encosto nos lados indicados)
+        [23.55, 24.40].forEach(e => p(rect(2.30, e, 0.78, 0.80, '#7a7448', o(sMad, { h3d: 0.88, m3d: 'poltrona' }))));   // 2 poltronas juntas (olham p/ o norte)
+        p(circ(2.58, 23.22, 0.20, COR_INT.madeira, o(sMad, { h3d: 0.55, m3d: 'mesaLateral' })));
+        // Escritório de trabalho e de jogo (layout E2, escolha do cliente): mesa com 2 monitores sob a janela sul (melhor luz,
+        // difusa, de frente para o rosto na videochamada); sofá encostado na parede oeste, de frente para a TV de 65" na parede
+        // leste (≈2,2 m), sobre rack de palhinha; armário fechado até o teto na parede norte (console, controles, papelada).
+        // Cortina blackout na janela oeste (sol da tarde reflete na TV; jogar no escuro), maços atrás das pontas do sofá.
+        p(rect(2.20, 14.60, 0.70, 1.95, MAD, o(sMad, { m3d: 'table' })));                                        // mesa 1,95 × 0,70
+        p(rect(2.22, 14.95, 0.55, 1.25, '#1f2937', o(sMad, { z3d: 0.76, m3d: 'monitores' })));                  // 2 monitores 27" + teclado
+        p(circ(3.30, 15.575, 0.30, '#2b2f36', o(sMad, { m3d: 'cadeiraEscr' })));                                   // cadeira de escritório
+        p(rect(3.30, 13.76, 2.10, 0.90, COR_INT.sofa, o(sMad, { h3d: 0.78, m3d: 'sofa', rot3d: 180 })));          // sofá 2,10 (olha p/ leste)
+        p(rect(3.55, 16.11, 1.60, 0.40, '#b08a55', o(sMad, { h3d: 0.55, m3d: 'rackTV', rot3d: 180 })));            // rack
+        p(rect(3.625, 16.47, 1.45, 0.04, '#0a0e1a', o(sMad, { z3d: 0.72, m3d: 'tv', rot3d: 180 })));              // TV 65"
+        p(rect(6.30, 13.65, 0.45, 2.00, ARM, o(sArm, { h3d: CEIL3D, m3d: 'movel', acab3d: 'S' })));               // armário fechado até o teto
+        {
+            const sC = o(sArm, { color: '#8a7a62', h3d: CEIL3D - 0.02, m3d: 'cortina', rot3d: 90 });
+            p(rect(3.20, 13.62, 0.42, 0.12, '#cdbb9c', sC));                                                       // blackout, maço sul
+            p(rect(5.18, 13.62, 0.42, 0.12, '#cdbb9c', sC));                                                       // blackout, maço norte
+        }
+        // Banheiro dos quartos (2,55 × 2,90; atende os 2 quartos, o escritório e as visitas do estar): mesmas regras dos outros
+        // banhos (tudo pode molhar; só pedra, louça, vidro e metal), neutro como o da suíte (porcelanato off-white até o teto,
+        // bancada de pedra off-white) mas com metais CROMADOS (menos manutenção que o cobre; banho de filhos e hóspedes).
+        // Box até o teto no canto sudoeste com a janela sul inteira dentro (exaustão do vapor), folha de correr a oeste, do lado do
+        // toalheiro; vaso de linhas retas no canto sudeste, virado p/ o norte; bancada suspensa com 1 cuba na parede oeste, espelho
+        // bisotado e luz neutra em cima. A porta (canto nordeste) abre p/ dentro e encosta na parede leste.
+        {
+            const PED = '#ece7de', RV = o(sArm, { color: '#c8bfb2', weight: 0.4, h3d: CEIL3D - 0.01, m3d: 'revest' });
+            p(rect(2.20, 16.65, 0.90, 1.60, '#eff6ff', o(sLou, { h3d: CEIL3D, m3d: 'boxSuite', acab3d: 'inv' })));                   // box 1,60 × 0,90 (até a ponta leste da janela)
+            p(rect(2.20, 18.54, 0.67, 0.37, LOU, o(sLou, { h3d: 0.40, m3d: 'toilet', acab3d: 'reto', rot3d: 270 })));                 // vaso (centro a 0,475 do box e da parede leste)
+            p(rect(3.75, 16.65, 1.20, 0.45, PED, o(sLou, { h3d: 0.90, m3d: 'lavatory', acab3d: 'pedra offwhite', rot3d: 180 })));     // bancada suspensa, 1 cuba
+            p(rect(3.95, 16.65, 0.80, 0.05, '#cbd5e1', o(sLou, { z3d: 1.25, h3d: 0.70, m3d: 'espelho', acab3d: 'bisote', rot3d: 180 })));   // espelho bisotado
+            p(rect(3.90, 16.65, 0.70, 0.075, '#fff3d6', o(sLou, { z3d: 2.00, h3d: 0.05, m3d: 'luzEspelho', rot3d: 180 })));          // luz neutra sobre o espelho
+            p(rect(3.15, 16.65, 0.55, 0.08, '#cbd5e1', o(sLou, { z3d: 1.20, h3d: 0.04, m3d: 'toalheiro' })));                        // toalheiro na saída do box
+            p(rect(2.62, 19.10, 0.14, 0.10, '#cbd5e1', o(sLou, { z3d: 0.60, h3d: 0.12, m3d: 'acessVaso', rot3d: 180 })));            // porta-papel e ducha higiênica (parede leste)
+            // Porcelanato até o teto nas 4 paredes (recortes da janela sul e da porta)
+            p(rect(2.20, 16.65, 0.008, 0.10, PED, RV));
+            p(rect(2.20, 16.75, 0.008, 1.50, PED, o(RV, { h3d: 1.40 })));
+            p(rect(2.20, 16.75, 0.008, 1.50, PED, o(RV, { z3d: 2.20, h3d: CEIL3D - 0.01 - 2.20 })));
+            p(rect(2.20, 18.25, 0.008, 0.95, PED, RV));
+            p(rect(5.092, 16.65, 0.008, 1.80, PED, RV));
+            p(rect(5.092, 18.45, 0.008, 0.70, PED, o(RV, { z3d: 2.10, h3d: CEIL3D - 0.01 - 2.10 })));
+            p(rect(5.092, 19.15, 0.008, 0.05, PED, RV));
+            p(rect(2.208, 16.65, 2.884, 0.008, PED, RV));
+            p(rect(2.208, 19.192, 2.884, 0.008, PED, RV));
+        }
+        // Roupeiro do corredor (a rouparia saiu): até o teto, portas de correr p/ o corredor, costas na parede do banheiro
+        p(rect(5.20, 16.65, 0.60, 1.70, ARM, o(sArm, { h3d: CEIL3D, m3d: 'roupeiro', acab3d: 'N correr' })));
+        // Quarto 1 (genérico: filho, hóspede ou escritório extra): cama de casal com a cabeceira ao sul, 0,35 a oeste para
+        // abrir ≈1,0 m até o guarda-roupa; guarda-roupa de correr até o teto na parede leste inteira depois do giro da porta
+        // (2,65 × 0,60); escrivaninha pequena no canto noroeste (luz da janela norte de lado); blackout nas 2 janelas.
+        p(rect(6.97, 14.25, 2.10, 1.58, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
+        p(rect(7.00, 13.75, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
+        p(rect(7.00, 15.88, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));
+        p(rect(7.75, 16.85, 2.65, 0.60, ARM, o(sArm, { h3d: CEIL3D, m3d: 'roupeiro', acab3d: 'O correr' })));
+        p(rect(9.12, 13.60, 1.12, 0.55, MAD, o(sMad, { m3d: 'table' })));                                      // escrivaninha 1,12 × 0,55
+        p(circ(9.68, 14.50, 0.26, '#d8cfc0', o(sMad, { m3d: 'cadeiraEscr', rot3d: 270 })));                     // cadeira (olha p/ oeste)
+        {
+            const sC = o(sArm, { color: '#8a7a62', h3d: CEIL3D - 0.02, m3d: 'cortina' });
+            p(rect(10.26, 13.72, 0.12, 0.30, '#cdbb9c', sC));                                                       // norte, maço oeste
+            p(rect(10.16, 16.42, 0.12, 0.42, '#cdbb9c', sC));                                                       // norte, maço leste (frente do pilar)
+            p(rect(7.40, 13.62, 0.45, 0.12, '#cdbb9c', o(sC, { rot3d: 90 })));                                      // oeste, maço único ao sul
+        }
+        // Quarto 2 (em L, genérico): guarda-roupa de correr até o teto na parede oeste (a de drywall com o quarto 1:
+        // a roupa ajuda a isolar o som entre os quartos), parando antes da janela norte; cama de casal com a cabeceira na
+        // parede sul do braço (alvenaria, sobre a viga), criados dos dois lados; escrivaninha sob a janela norte; cômoda
+        // baixa no recanto da entrada; blackout nas 3 janelas.
+        p(rect(7.80, 17.55, 2.15, 0.60, ARM, o(sArm, { h3d: CEIL3D, m3d: 'roupeiro', acab3d: 'L correr' })));      // guarda-roupa (frente p/ leste)
+        p(rect(7.82, 20.27, 2.10, 1.58, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));                     // cama (cabeceira ao sul)
+        p(rect(7.80, 19.82, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55 })));                                               // criado oeste
+        p(rect(7.80, 21.87, 0.40, 0.40, MAD, o(sMad, { h3d: 0.55 })));                                               // criado leste
+        p(rect(9.85, 18.75, 0.55, 1.20, MAD, o(sMad, { m3d: 'table' })));                                            // escrivaninha sob a janela norte
+        p(circ(9.45, 19.35, 0.26, '#d8cfc0', o(sMad, { m3d: 'cadeiraEscr', rot3d: 180 })));                      // cadeira (olha p/ o norte)
+        p(rect(6.95, 18.95, 0.45, 1.15, MAD, o(sMad, { h3d: 0.85, m3d: 'movel', acab3d: 'N' })));                   // cômoda no recanto da entrada
+        {
+            const sC = o(sArm, { color: '#8a7a62', h3d: CEIL3D - 0.02, m3d: 'cortina' });
+            p(rect(10.26, 17.60, 0.12, 0.30, '#cdbb9c', sC));                                                       // norte oeste, maço único a oeste (escrivaninha livre)
+            p(rect(10.26, 20.36, 0.12, 0.30, '#cdbb9c', sC));                                                       // norte leste, maço oeste
+            p(rect(10.26, 21.92, 0.12, 0.30, '#cdbb9c', sC));                                                       // norte leste, maço leste
+            p(rect(8.20, 22.15, 0.30, 0.12, '#cdbb9c', o(sC, { rot3d: 90 })));                                      // leste, maço sul
+            p(rect(9.95, 22.15, 0.30, 0.12, '#cdbb9c', o(sC, { rot3d: 90 })));                                      // leste, maço norte
+        }
         return lys;
     }
     // Linha de centro da parede externa da casa no 2º piso, por lado
@@ -2951,7 +3471,7 @@
         { axis:'NS', line:GE1J - 0.10, s:8.45, e:9.95, sill:0.90, head:2.20, side:'E' },   // quarto 2 — leste (entre E4 e G9)
         { axis:'EW', line:FACE.S + 0.10, s:14.00, e:16.10, sill:0.90, head:2.25, side:'S' },   // escritório — sul
         { axis:'NS', line:13.5, s:3.65,  e:5.15,  sill:0.90, head:2.20, side:'W' },   // escritório — oeste
-        { axis:'EW', line:FACE.S + 0.10, s:17.05, e:18.55, sill:1.40, head:2.20, side:'S', vpanes:true },   // banheiro — sul
+        { axis:'EW', line:FACE.S + 0.10, s:16.75, e:18.25, sill:1.40, head:2.20, side:'S', vpanes:true },   // banheiro — sul (inteira dentro do box)
         { axis:'EW', line:FACE.S + 0.10, s:20.60, e:22.10, sill:0.90, head:2.20, side:'S' },   // estar — sul (entre G10 e G3)
     ];
 
@@ -3066,8 +3586,59 @@
         return lys;
     }
 
+    // V3.1 · área externa no 2D (tabela EXT31, coordenadas do lote → código: e − OE). Pisos, telhado, degraus e a
+    // churrasqueira são 3D manual (buildBuilding3D); os móveis vão pelo GEO com a base no piso de cada nível (extZ3d).
+    function ext31Layers() {
+        const lys = [], T = EXT31.terraco, G = EXT31.gourmet, C = EXT31.churras, B = EXT31.bancada, EL = EXT31.escadaLeste;
+        const X = e => e - OE, VAR = { fase3d: 'gar' };
+        const ZG = { ext3d: true, extZ3d: G.z }, ZT = { ext3d: true, extZ3d: T.z };
+        const madV = { color: '#5c3a1e', weight: 0.6 };
+        lys.push(rect(T.n0, X(T.e0), T.n1 - T.n0, T.e1 - T.e0, '#d6b48a', { color: '#8a5a32', weight: 1, fillOpacity: 0.5, no3d: true }));
+        lys.push(rect(G.n0, X(G.e0), G.n1 - G.n0, G.e1 - G.e0, '#c79b6d', { color: '#8a5a32', weight: 1, fillOpacity: 0.55, no3d: true }));
+        lys.push(rect(T.n0, X(G.e0), T.n1 - T.n0, EXT31.degrau, '#dedede', { color: '#6b7280', weight: 1, no3d: true }));                  // 2 degraus terraço → gourmet
+        [0, 1].forEach(i => lys.push(rect(EL.n0, X(G.e1) + i * 0.30, EL.larg, 0.30, i ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true })));   // gourmet → grama
+        lys.push(rect(G.n0, X(G.e0), G.tn1 - G.n0, G.e1 - G.e0, '#7f1d1d', { color: '#7f1d1d', weight: 1.5, dashArray: '6 4', fillOpacity: 0.05, no3d: true }));   // telhado
+        EXT31.pilares.forEach(([n, e]) => lys.push(rect(n - 0.06, X(e) - 0.06, 0.12, 0.12, '#6b4a2b', { color: '#3b2a1a', weight: 0.6, no3d: true })));
+        lys.push(rect(C.n0, X(C.e0), C.n1 - C.n0, C.e1 - C.e0, '#44403c', { color: '#1c1917', weight: 1, no3d: true }));                 // churrasqueira
+        lys.push(rect(B.n0, X(B.e0), B.n1 - B.n0, B.e1 - B.e0, '#a8a29e', Object.assign({ color: '#57534e', weight: 1, h3d: 0.90, m3d: 'movel', acab3d: 'O' }, ZG, VAR)));   // bancada com pia
+        // Mesa de 8 (2,00 × 0,90) e cadeiras
+        const mN0 = 6.30, mE0 = 27.05;
+        lys.push(rect(mN0, X(mE0), 2.0, 0.90, '#8a5a32', Object.assign({}, madV, { m3d: 'table' }, ZG, VAR)));
+        for (let i = 0; i < 4; i++) [mE0 - 0.28, mE0 + 1.18].forEach(e => lys.push(circ(mN0 + 0.25 + i * 0.5, X(e), 0.21, '#7c4a16', Object.assign({}, madV, { m3d: 'chair' }, ZG, VAR))));
+        // Rede (3D manual) entre os pilares do norte, sob o telhado
+        lys.push(rect(10.15, X(25.80), 0.60, 3.65, '#f97316', { color: '#c2410c', weight: 1, fillOpacity: 0.45, no3d: true }));
+        // Roda de chimarrão no terraço, junto da fachada (sol de inverno): 5 cadeiras viradas p/ o centro + mesinha
+        const rc = [9.35, 22.55], R = 1.05;
+        [-90, -18, 54, 126, 198].forEach(a => {
+            const r = a * Math.PI / 180, n = rc[0] + Math.sin(r) * R, e = rc[1] + Math.cos(r) * R;
+            const rot = Math.round(Math.atan2(Math.cos(r), -Math.sin(r)) * 180 / Math.PI);
+            if (n - 0.35 < T.n0 + 0.05) return;
+            lys.push(rect(n - 0.35, X(e) - 0.31, 0.70, 0.62, '#ddd3c0', Object.assign({}, madV, { h3d: 0.85, m3d: 'cadeiraExt', rot3d: rot }, ZT, VAR)));
+        });
+        lys.push(circ(rc[0], X(rc[1]), 0.24, '#8a5a32', Object.assign({}, madV, { h3d: 0.50, m3d: 'mesaExt' }, ZT, VAR)));
+        // Canteiro elevado ao pé do muro norte: trepadeira (verde) atrás do terraço, ripado atrás do gourmet
+        const M = EXT31.muroN;
+        lys.push(rect(M.n0, X(M.verde[0]), M.n1 - M.n0, M.verde[1] - M.verde[0], '#4d7c0f', { color: '#365314', weight: 1, fillOpacity: 0.7, no3d: true }));
+        lys.push(rect(M.n0, X(M.ripado[0]), M.n1 - M.n0, M.ripado[1] - M.ripado[0], '#65a30d', { color: '#365314', weight: 1, fillOpacity: 0.6, no3d: true }));
+        lys.push(rect(M.n1 - 0.06, X(M.ripado[0]), 0.06, M.ripado[1] - M.ripado[0], '#9a6a3e', { color: '#5c3a1e', weight: 0.8, no3d: true }));
+        // Divisa sul: cerca viva (murta, podocarpo e camélia) + trepadeira na grade
+        const S = EXT31.sul, sebe = (e0, e1, n0, n1, cor) => lys.push(rect(n0, X(e0), n1 - n0, e1 - e0, cor, { color: '#14532d', weight: 0.8, fillOpacity: 0.75, no3d: true }));
+        sebe(0.3, 39.7, 0.15, 0.24, '#65a30d');                                                         // trepadeira na grade
+        sebe(S.murta.e[0], S.murta.e[1], S.murta.n - 0.30, S.murta.n + 0.30, '#3f6b2a');
+        sebe(S.podocarpo.e[0], S.podocarpo.e[1], S.jardN[0], S.jardN[1], '#2f5a24');
+        sebe(S.camJard.e[0], S.camJard.e[1], S.jardN[0], S.jardN[1], '#52803a');
+        sebe(S.camChao.e[0], S.camChao.e[1], S.camChao.n - 0.32, S.camChao.n + 0.32, '#52803a');
+        // Quintal: varal giratório e pisantes
+        lys.push(circ(EXT31.varal.n, X(EXT31.varal.e), EXT31.varal.r, '#e5e7eb', { color: '#6b7280', weight: 1, fillOpacity: 0.25, dashArray: '3 3', no3d: true }));
+        EXT31.pisantes.forEach(([n, e]) => lys.push(rect(n - 0.20, X(e) - 0.25, 0.40, 0.50, '#b8b2a6', { color: '#57534e', weight: 0.6, no3d: true })));
+        lys.push(roomLabel(11.05, X(21.0), 'Terraço', '0,00 · aberto', ''));
+        lys.push(roomLabel(8.95, X(28.4), 'Gourmet', '−0,30 · coberto', ''));
+        return lys;
+    }
+
     // Degraus externos da porta dos fundos (leste, mE=31,5 → quintal).
-    function backStairs2D() {
+    function backStairs2D(v) {
+        if (v === 'v31') return Array.from({ length: 4 }, (_, i) => rect(ESCADAS.fundos.ini, FACE.L - OE + i * 0.32, ESCADAS.fundos.larg, 0.32, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));   // V3.1: 4 degraus até o gourmet (−0,30)
         return pisos2D(ESCADAS.fundos).map((_, i) => rect(ESCADAS.fundos.ini, FACE.L - OE + i * ESCADAS.fundos.p, ESCADAS.fundos.larg, ESCADAS.fundos.p, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));
     }
 
@@ -3144,8 +3715,7 @@
             else                 win(w.s, w.line - 0.10, w.e - w.s, 0.20, 'E', o).forEach(l => lys.push(l));
         });
         lys.push(roomLabel(4.40, 15.05, 'Escritório',  '3,10 × 4,75 m', '14,7 m²'));
-        lys.push(roomLabel(3.25, 17.90, 'Banheiro',    '2,65 × 2,45 m', '6,5 m²'));
-        lys.push(roomLabel(5.10, 17.90, 'Rouparia',    '2,65 × 1,30 m', ''));
+        lys.push(roomLabel(3.80, 17.90, 'Banheiro',    '2,65 × 3,15 m', '8,3 m²'));
         lys.push(roomLabel(6.25, 18.20, 'Corredor',    '', ''));
         lys.push(roomLabel(8.70, 15.50, 'Quarto 1',    '4,00 × 3,75 m', '15,0 m²'));
         lys.push(roomLabel(9.20, 19.40, 'Quarto 2',    'em L', '16,1 m²'));
@@ -3185,15 +3755,15 @@
             const map = maps[v];
             if (!map || !map._overlay) return;
             map.removeLayer(map._overlay);
-            map._overlay = L.layerGroup(v === 'v3' ? v3Layers() : buildLayers(v)).addTo(map);
+            map._overlay = L.layerGroup(isV3(v) ? v3Layers(v) : buildLayers(v)).addTo(map);
         });
     }
 
     // Alternância de pavimento no mapa 2D do V3 (térreo ↔ 2º piso)
     let v3floor = 1;
-    function v3Layers() {
+    function v3Layers(v = 'v3') {
         if (v3floor === 2) return buildFloor2Layers();
-        return buildLayers('v3');
+        return buildLayers(v);
     }
     function setV3Floor(btn) {
         v3floor = v3floor === 1 ? 2 : 1;
@@ -3202,7 +3772,7 @@
         const map = maps[ver];
         if (map && map._overlay) {
             map.removeLayer(map._overlay);
-            map._overlay = L.layerGroup(v3Layers()).addTo(map);
+            map._overlay = L.layerGroup(v3Layers(ver)).addTo(map);
         }
     }
 
@@ -3297,6 +3867,14 @@
         }, 128));
     }
     // Porcelanato off-white fosco 60 × 120 (banho da suíte): 1 peça por repetição, rejunte fino quase da mesma cor
+    // Piso externo da varanda (V3): porcelanato cimentício 60 × 60 greige, fosco, rejunte fino. 1 peça por repetição.
+    function texPisoExt() {
+        return TEX3D.pisoExt || (TEX3D.pisoExt = canvasTex((ctx, w) => {
+            ctx.fillStyle = '#c9bfb1'; ctx.fillRect(0, 0, w, w);
+            noise2d(ctx, w, 0, 0, 0, 14, 0.6);
+            ctx.strokeStyle = '#9d9284'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, w - 3, w - 3);
+        }));
+    }
     function texPorcelanato() {
         return TEX3D.porcelanato || (TEX3D.porcelanato = canvasTex((ctx, w) => {
             ctx.fillStyle = '#ebe5dc'; ctx.fillRect(0, 0, w, w);
@@ -3588,6 +4166,38 @@
         },
         // TV — painel fino na parede oeste (de=profundidade leste, dn=largura N-S)
         // Altura 16:9 a partir da largura (dn); base em z3d (padrão 0,80). 55" = 1,23 m de largura.
+        // 2 monitores de 27" lado a lado num pedestal duplo, tela p/ NORTE (quem senta fica ao norte da mesa), + teclado e
+        // mouse. Rect = área sobre a mesa: s.n = fundo (sul), s.de = largura total, base em z3d (tampo).
+        monitores(g, s) {
+            const z = s.z || 0.76, cx = s.e + s.de / 2, w = (s.de - 0.02) / 2, P = '#1c1d21', M = { roughness: 0.5, metalness: 0.3 };
+            fbox(g, s.n + 0.04, cx - 0.13, 0.22, 0.26, z, z + 0.012, P, M);                                       // base do pedestal
+            fbox(g, s.n + 0.07, cx - 0.025, 0.04, 0.05, z, z + 0.32, P, M);                                       // haste
+            fbox(g, s.n + 0.09, cx - w + 0.05, 0.03, 2 * w - 0.10, z + 0.27, z + 0.31, P, M);                      // barra dos 2 braços
+            [s.e, s.e + w + 0.02].forEach(e0 => {
+                fbox(g, s.n + 0.12, e0, 0.03, w, z + 0.12, z + 0.48, P, M);                                       // corpo
+                fbox(g, s.n + 0.15, e0 + 0.01, 0.003, w - 0.02, z + 0.13, z + 0.47, '#0e1116', { roughness: 0.12, metalness: 0.4 });   // tela
+            });
+            fbox(g, s.n + 0.36, cx - 0.22, 0.14, 0.44, z, z + 0.02, '#2f3136', { roughness: 0.6 });               // teclado
+            fbox(g, s.n + 0.38, cx + 0.32, 0.10, 0.06, z, z + 0.03, '#2f3136', { roughness: 0.6 });               // mouse
+        },
+        // Cadeira de escritório (usar com circ): base estrela de 5 rodízios, coluna a gás, assento e encosto estofados no lado
+        // NORTE (quem senta olha p/ o sul, para a mesa). Cor em s.color.
+        cadeiraEscr(g, s) {
+            const R = s.r, P = '#1f2023', C = s.color || '#2b2f36', T = { roughness: 0.85 };
+            for (let i = 0; i < 5; i++) {
+                const a = i * 2 * Math.PI / 5, dn = Math.sin(a) * R * 0.9, de = Math.cos(a) * R * 0.9;
+                fcyl(g, s.n + dn, s.e + de, 0.025, 0, 0.05, P);                                                    // rodízio
+                fbox(g, s.n + Math.min(0, dn) - 0.015, s.e + Math.min(0, de) - 0.015, Math.abs(dn) + 0.03, Math.abs(de) + 0.03, 0.05, 0.08, P);   // pé (aprox.)
+            }
+            fcyl(g, s.n, s.e, 0.025, 0.08, 0.44, '#9ca3af', { roughness: 0.3, metalness: 0.7 });                  // coluna a gás
+            fbox(g, s.n - 0.24, s.e - 0.24, 0.48, 0.48, 0.44, 0.52, C, T);                                        // assento
+            fbox(g, s.n + 0.20, s.e - 0.23, 0.06, 0.46, 0.58, 1.08, C, T);                                        // encosto
+            fbox(g, s.n + 0.22, s.e - 0.03, 0.03, 0.06, 0.44, 0.60, P);                                           // apoio do encosto
+            [-0.25, 0.22].forEach(d => {
+                fbox(g, s.n - 0.02, s.e + d, 0.04, 0.03, 0.52, 0.70, P);                                           // braço
+                fbox(g, s.n - 0.14, s.e + d - 0.01, 0.26, 0.05, 0.70, 0.73, P);                                    // apoio do braço
+            });
+        },
         tv(g, s) {
             const z0 = s.z || 0.80, h = s.dn * 0.575, B = 0.012, f = s.e + 0.02 + 0.035;
             fbox(g, s.n, s.e + 0.02, s.dn, 0.035, z0, z0 + h, '#0b0b0d', { roughness: 0.4, metalness: 0.3 });
@@ -3714,8 +4324,49 @@
         // embaixo sapateira ABERTA e ripada (0 → 0,60: uso diário, o sapato respira), 4 gavetas (0,60 → 1,00),
         // nicho ABERTO de casacos (1,00 → 2,10) com 5 ganchos de latão no fundo (0,40 de fundo não comporta cabide)
         // e maleiro fechado no topo (2,10 → teto). Puxadores redondos de latão.
+        // Módulo de sofá modular (sofá de módulos soltos que se reorganizam): base recuada escura, estrado e assento
+        // estofados baixos e fundos; acab3d = lados com encosto ('N', 'S', 'L', 'O', combinados) ou '' = pufe sem encosto.
+        moduloSofa(g, s) {
+            const C = s.color || COR_INT.sofa, A = { roughness: 0.92 }, cod = s.acab3d || '', B = 0.20, H = s.h || 0.78;
+            const tec = m => { m.material.userData.foto = 'tecido'; return m; };
+            fbox(g, s.n + 0.04, s.e + 0.04, s.dn - 0.08, s.de - 0.08, 0, 0.08, '#3f3a33');                         // base recuada
+            tec(fbox(g, s.n, s.e, s.dn, s.de, 0.08, 0.28, C, A));                                                    // estrado
+            const n0 = s.n + (cod.includes('S') ? B : 0), n1 = s.n + s.dn - (cod.includes('N') ? B : 0);
+            const e0 = s.e + (cod.includes('O') ? B : 0), e1 = s.e + s.de - (cod.includes('L') ? B : 0);
+            tec(fbox(g, n0 + 0.01, e0 + 0.01, n1 - n0 - 0.02, e1 - e0 - 0.02, 0.28, 0.42, C, A));                   // assento
+            if (cod.includes('N')) tec(fbox(g, s.n + s.dn - B, s.e, B, s.de, 0.28, H, C, A));
+            if (cod.includes('S')) tec(fbox(g, s.n, s.e, B, s.de, 0.28, H, C, A));
+            if (cod.includes('L')) tec(fbox(g, s.n, s.e + s.de - B, s.dn, B, 0.28, H, C, A));
+            if (cod.includes('O')) tec(fbox(g, s.n, s.e, s.dn, B, 0.28, H, C, A));
+        },
         // Banco do closet: costas na parede NORTE, frente p/ sul. Caixa na cor do armário, assento estofado de linho areia e
         // sapateira aberta ripada embaixo (2 prateleiras; o sapato respira). h3d = altura do assento.
+        // Criado-mudo de madeira mel sobre 4 pés, costas na parede SUL (frente p/ norte): gaveta em cima e porta fechada
+        // embaixo (sem nicho aberto: não junta poeira), puxadores redondos de latão. h3d = altura do tampo.
+        criado(g, s) {
+            const H = s.h || 0.55, P = 0.12, T = 0.018, G = 0.003, F = s.n + s.dn, mad = fmat(COR_INT.madeira, { roughness: 0.55 });
+            mad.userData.foto = 'madeira';
+            [[0.04, 0.04], [s.dn - 0.04, 0.04], [0.04, s.de - 0.04], [s.dn - 0.04, s.de - 0.04]]
+                .forEach(([dn, de]) => fcyl(g, s.n + dn, s.e + de, 0.015, 0, P, mad));                      // pés
+            fbox(g, s.n, s.e, s.dn - T, s.de, P, H - T, mad);                                               // caixa
+            fbox(g, s.n, s.e - 0.005, s.dn + 0.005, s.de + 0.01, H - T, H, mad);                            // tampo
+            const zg = H - 0.15;
+            [[P + 0.01, zg - G], [zg + G, H - T - G]].forEach(([z0, z1]) => {
+                fbox(g, F - T, s.e + G, T, s.de - 2 * G, z0, z1, mad);                                      // porta / frente da gaveta
+                fcyl(g, F + 0.012, s.e + s.de / 2, 0.012, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, COR_INT.latao, LATAO());
+            });
+        },
+        // Cabeceira estofada de parede, costas na parede SUL (frente p/ norte): painel de linho areia em gomos verticais de
+        // ~0,20 sobre uma base fina. Abafa o barulho do banho e do closet atrás e aquece a parede fria do sul.
+        // z3d = base, h3d = altura, dn = espessura (~0,06).
+        cabeceiraEst(g, s) {
+            const z0 = s.z || 0.20, z1 = z0 + (s.h || 1.20), tec = fmat('#c9b897', { roughness: 0.95, metalness: 0 });
+            tec.userData.foto = 'tecido';
+            fbox(g, s.n, s.e, 0.02, s.de, z0, z1, '#a8977a', { roughness: 0.9 });                           // base
+            const nG = Math.max(1, Math.round(s.de / 0.20)), L = s.de / nG;
+            for (let i = 0; i < nG; i++)
+                fbox(g, s.n + 0.02, s.e + i * L + 0.006, s.dn - 0.02, L - 0.012, z0 + 0.01, z1 - 0.01, tec);  // gomos
+        },
         bancoSapateira(g, s) {
             const H = s.h || 0.46, T = 0.02, cor = fmat(s.color || '#efece6', { roughness: 0.6 }), tec = fmat('#b9a98c', { roughness: 0.95 });
             tec.userData.foto = 'tecido';
@@ -3889,6 +4540,172 @@
         },
         // Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. acab3d = lado da
         // frente ('N', 'S', 'O', 'L'). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra.
+        // Touceira de bananeira (quintal, faixa permeável; usar com circ: centro, r = abertura das folhas; base no terreno
+        // via extZ3d). 4 pseudocaules de 2,2 a 3,4 m, folhas largas arqueadas (as velhas secas penduradas) e um cacho com o "coração".
+        bananeira(g, s) {
+            let sd = Math.round(s.n * 97 + s.e * 13) || 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            const caules = [], verdes = [], secas = [];
+            const folha = (L, W, ang, x0, y0, z0, sobe, cai, lista) => {
+                const geo = new THREE.PlaneGeometry(L, W, 8, 1); geo.rotateX(-Math.PI / 2); geo.translate(L / 2, 0, 0);
+                const p = geo.attributes.position;
+                for (let i = 0; i < p.count; i++) {
+                    const x = p.getX(i), t = x / L;
+                    p.setY(i, x * sobe - x * x * cai);
+                    p.setZ(i, p.getZ(i) * (t < 0.12 ? 0.2 + 6.5 * t : 1 - 0.55 * t * t));
+                }
+                geo.rotateY(ang); geo.translate(x0, y0, z0); lista.push(geo);
+            };
+            for (let k = 0; k < 4; k++) {
+                const H = 2.2 + k * 0.4 + rnd() * 0.2, r = 0.12 - k * 0.012;
+                const x = s.e + (rnd() - 0.5) * 0.6, z = -(s.n + (rnd() - 0.5) * 0.6);
+                const c = new THREE.CylinderGeometry(r * 0.75, r, H, 10); c.translate(x, H / 2, z); caules.push(c);
+                const nf = 6 + Math.floor(rnd() * 3), a0 = rnd() * 6.28;
+                for (let f = 0; f < nf; f++) {
+                    const L = 1.5 + rnd() * 0.7;
+                    folha(L, 0.55 + rnd() * 0.15, a0 + f * 6.28 / nf + rnd() * 0.4, x, H - 0.05, z, 0.9 + rnd() * 0.4, 0.42 / L * 1.6, verdes);
+                }
+                folha(1.1, 0.30, a0 + 1, x, H * 0.55, z, -0.9, 0.1, secas);                                    // folha velha seca, pendurada
+                if (k === 3) {                                                                               // cacho + coração
+                    const cx = x + 0.18, cz = z;
+                    const cacho = fmat('#8aa23a', { roughness: 0.6 });
+                    for (let j = 0; j < 7; j++) {
+                        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11 - j * 0.008, 0.11 - j * 0.008, 0.07, 12), cacho);
+                        m.position.set(cx, H - 0.55 - j * 0.09, cz); m.castShadow = true; g.add(m);
+                    }
+                    const cor = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 10), fmat('#5b2140', { roughness: 0.5 }));
+                    cor.rotation.x = Math.PI; cor.position.set(cx, H - 1.30, cz); cor.castShadow = true; g.add(cor);
+                }
+            }
+            const mesh = (geos, mat) => { const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(geos), mat);
+                geos.forEach(x => x.dispose()); m.castShadow = m.receiveShadow = true; g.add(m); };
+            mesh(caules, fmat('#6f7d3a', { roughness: 0.8 }));
+            mesh(verdes, fmat('#4f8a2a', { roughness: 0.7, side: THREE.DoubleSide }));
+            mesh(secas, fmat('#9a8a4a', { roughness: 0.9, side: THREE.DoubleSide }));
+        },
+        // ── Varanda (V3) ──
+        // Piso externo: porcelanato cimentício antiderrapante 60 × 60 (fosco, greige), placa fina sobre a plataforma.
+        pisoExt(g, s) {
+            const mat = new THREE.MeshStandardMaterial({ map: texPisoExt(), roughness: 0.9, metalness: 0, envMapIntensity: 0.25 });
+            const m = box3d(s.n, s.e, s.dn, s.de, 0, s.h || 0.012, mat), uv = m.geometry.attributes.uv, L = Math.max(s.dn, s.de);
+            for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L / 0.60, uv.getY(i) * L / 0.60);
+            m.castShadow = false; g.add(m);
+        },
+        // Cadeira de área externa: estrutura de madeira (teca), assento e encosto estofados em tecido náutico cru.
+        // Encosto na ponta SUL (s.n): olha p/ o norte (jardim e sol).
+        cadeiraExt(g, s) {
+            const mad = fmat('#8a5a32', { roughness: 0.7 }), tec = fmat('#ddd3c0', { roughness: 0.95 }), N1 = s.n + s.dn, E1 = s.e + s.de;
+            [[s.n, 0.85], [N1 - 0.05, 0.60]].forEach(([n, h]) => [s.e, E1 - 0.05].forEach(e => fbox(g, n, e, 0.05, 0.05, 0, h, mad)));   // pés (traseiros sobem no encosto)
+            [s.e, E1 - 0.05].forEach(e => fbox(g, s.n, e, s.dn, 0.05, 0.58, 0.62, mad));                                              // braços
+            fbox(g, s.n + 0.05, s.e + 0.05, s.dn - 0.10, s.de - 0.10, 0.30, 0.34, mad);                                                // quadro do assento
+            fbox(g, s.n + 0.16, s.e + 0.06, s.dn - 0.18, s.de - 0.12, 0.34, 0.43, tec);                                                // almofada do assento
+            fbox(g, s.n + 0.01, s.e + 0.05, 0.04, s.de - 0.10, 0.36, 0.84, mad);                                                       // encosto
+            fbox(g, s.n + 0.05, s.e + 0.07, 0.11, s.de - 0.14, 0.43, 0.80, tec);                                                       // almofada do encosto
+        },
+        // Mesinha redonda de área externa (usar com circ): tampo de madeira sobre 3 pés. h3d = altura do tampo.
+        mesaExt(g, s) {
+            const H = s.h || 0.50, mad = fmat('#8a5a32', { roughness: 0.7 });
+            fcyl(g, s.n, s.e, s.r, H - 0.03, H, mad);
+            [0, 2.094, 4.189].forEach(a => fbox(g, s.n + Math.sin(a) * s.r * 0.6 - 0.02, s.e + Math.cos(a) * s.r * 0.6 - 0.02, 0.04, 0.04, 0, H - 0.03, mad));
+        },
+        // Vaso grande de cerâmica grafite com uma oliveira pequena (usar com circ: r = raio da boca, h3d = altura do vaso).
+        vasoExt(g, s) {
+            const H = s.h || 0.55, cer = fmat('#4a4643', { roughness: 0.6 });
+            const vaso = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r * 0.72, H, 28), cer);
+            vaso.position.set(s.e, H / 2, -s.n); vaso.castShadow = vaso.receiveShadow = true; g.add(vaso);
+            fcyl(g, s.n, s.e, s.r - 0.02, H - 0.05, H - 0.03, '#3b2a1e', { roughness: 1 });                         // terra
+            fcyl(g, s.n, s.e, 0.03, H - 0.04, H + 0.75, '#6e5a44', { roughness: 0.95 });                            // tronco
+            let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            const folha = fmat('#7d8f62', { roughness: 0.85 });
+            for (let k = 0; k < 9; k++) {                                                                            // copa prateada
+                const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13 + rnd() * 0.08, 0), folha);
+                m.position.set(s.e + (rnd() - 0.5) * 0.45, H + 0.85 + rnd() * 0.40, -(s.n + (rnd() - 0.5) * 0.40));
+                m.scale.set(1, 0.75, 1); m.castShadow = true; g.add(m);
+            }
+        },
+        // Arandela externa (luz quente 2700 K): lanterna de metal preto com vidro jateado, costas na parede SUL (s.n), luz p/ o norte.
+        arandelaExt(g, s) {
+            const z0 = s.z || 1.85, H = s.h || 0.26, pre = fmat('#1f1f1f', { roughness: 0.5, metalness: 0.4 });
+            fbox(g, s.n, s.e + s.de / 2 - 0.05, 0.015, 0.10, z0 + 0.04, z0 + H - 0.04, pre);                        // espelho na parede
+            fbox(g, s.n + 0.015, s.e, s.dn - 0.015, s.de, z0, z0 + 0.02, pre);                                        // base
+            fbox(g, s.n + 0.015, s.e, s.dn - 0.015, s.de, z0 + H - 0.03, z0 + H, pre);                                // chapéu
+            fbox(g, s.n + 0.025, s.e + 0.01, s.dn - 0.035, s.de - 0.02, z0 + 0.02, z0 + H - 0.03, '#fff1d6',
+                 { emissive: col3d(LUZ.quente), emissiveIntensity: 0.6, roughness: 0.4, transparent: true, opacity: 0.92 });   // vidro jateado aceso
+        },
+        // Bicicletas penduradas DEITADAS na parede SUL da garagem (frente p/ norte): 2 bicicletas em alturas e posições
+        // desencontradas, presas pelo quadro em 2 ganchos cada, ~0,50 de fundo com o guidão. s.n = face da parede.
+        bicicletas(g, s) {
+            const tube = (a, b, r, mat) => {                                   // a/b = [n, e, z]
+                const A = new THREE.Vector3(a[1], a[2], -a[0]), B = new THREE.Vector3(b[1], b[2], -b[0]), d = B.clone().sub(A);
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), mat);
+                m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+                m.position.copy(A.add(B).multiplyScalar(0.5)); m.castShadow = true; g.add(m);
+            };
+            const pneu = fmat('#1c1c1e', { roughness: 0.9, metalness: 0 }), aro = fmat('#b9bec4', { metalness: 0.7, roughness: 0.3 });
+            const preto = fmat('#26282b', { roughness: 0.5, metalness: 0.2 }), gancho = fmat('#3f4348', { metalness: 0.6, roughness: 0.4 });
+            const roda = (n, e, z) => {
+                [[0.31, 0.022, pneu], [0.285, 0.008, aro]].forEach(([R, r, m]) => {
+                    const t = new THREE.Mesh(new THREE.TorusGeometry(R, r, 8, 40), m); t.position.set(e, z, -n); t.castShadow = true; g.add(t);
+                });
+                tube([n - 0.05, e, z], [n + 0.05, e, z], 0.02, aro);              // cubo
+            };
+            const N = s.n + 0.25;                                                  // plano do quadro
+            [[s.e + 0.10, 1.72, '#355a4b'], [s.e + 0.85, 0.80, '#8a2f2a']].forEach(([e0, zc, cor]) => {
+                const q = fmat(cor, { roughness: 0.35, metalness: 0.4 });
+                const R = [N, e0, zc], F = [N, e0 + 1.05, zc], BB = [N, e0 + 0.45, zc - 0.05], SE = [N, e0 + 0.34, zc + 0.50],
+                      HT = [N, e0 + 0.90, zc + 0.52], HB = [N, e0 + 0.95, zc + 0.36];
+                roda(N, e0, zc); roda(N, e0 + 1.05, zc);
+                [[R, BB], [R, SE], [BB, SE], [SE, HT], [BB, HB], [HT, HB]].forEach(([a, b]) => tube(a, b, 0.017, q));   // quadro
+                tube(HB, F, 0.013, q);                                             // garfo
+                tube(HT, [N, e0 + 0.88, zc + 0.62], 0.014, preto);                 // mesa do guidão
+                tube([s.n + 0.04, e0 + 0.86, zc + 0.62], [s.n + 0.46, e0 + 0.86, zc + 0.62], 0.012, preto);   // guidão
+                tube(SE, [N, e0 + 0.31, zc + 0.58], 0.012, aro);                   // canote
+                fbox(g, N - 0.07, e0 + 0.20, 0.14, 0.24, zc + 0.58, zc + 0.63, '#1f1f22', { roughness: 0.8 });   // selim
+                fbox(g, N - 0.02, e0 + 0.38, 0.04, 0.12, zc - 0.10, zc + 0.01, '#2b2d31', { metalness: 0.5 });  // coroa
+                fbox(g, s.n, e0 + 0.40, 0.02, 0.50, zc + 0.40, zc + 0.48, gancho);  // trilho na parede
+                [e0 + 0.45, e0 + 0.80].forEach(e => fbox(g, s.n + 0.02, e - 0.015, N - s.n + 0.02, 0.03, zc + 0.44, zc + 0.47, gancho));   // ganchos sob o quadro
+            });
+        },
+        // Carregador de carro elétrico (wallbox) na parede, frente por acab3d ('O' padrão = p/ oeste): caixa branca de 0,22 × 0,32
+        // com frente escura e anel de LED verde, cabo enrolado num suporte ao lado (s.dn inclui o suporte). s.z = base (1,10).
+        wallbox(g, s) {
+            const z0 = s.z || 1.10, W = s.e + s.de, F = s.e;                        // costas em W (parede a leste), frente em F
+            fbox(g, s.n, W - 0.11, 0.22, 0.11, z0, z0 + 0.32, '#ecebe7', { roughness: 0.4 });                  // corpo
+            fbox(g, s.n + 0.02, W - 0.115, 0.18, 0.006, z0 + 0.03, z0 + 0.29, '#1f2328', { roughness: 0.15, metalness: 0.3 });   // frente
+            const led = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.005, 8, 32), fmat('#34d399', { emissive: col3d('#34d399'), emissiveIntensity: 0.9 }));
+            led.rotation.y = Math.PI / 2; led.position.set(W - 0.12, z0 + 0.20, -(s.n + 0.11)); g.add(led);
+            fbox(g, s.n + 0.08, W - 0.13, 0.06, 0.02, z0 - 0.02, z0 + 0.04, '#26282b');                          // conector
+            const H = s.n + s.dn - 0.10, cabo = fmat('#1c1c1e', { roughness: 0.7 });
+            fbox(g, H - 0.03, W - 0.10, 0.06, 0.10, z0 + 0.10, z0 + 0.13, '#3f4348', { metalness: 0.5 });       // suporte
+            [0, 0.03, 0.06].forEach(d => {
+                const t = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32), cabo);
+                t.rotation.y = Math.PI / 2; t.position.set(W - 0.06 - d, z0 - 0.02, -H); t.castShadow = true; g.add(t);
+            });
+            fbox(g, s.n + 0.10, W - 0.025, 0.02, 0.02, 0.05, z0, '#9ca3af');                                   // eletroduto aparente até o piso
+        },
+        // Balizador de escada embutido na parede: espelho retangular 0,12 × 0,07 com luz quente rebatida p/ baixo.
+        // acab3d = lado p/ onde a luz olha ('L', 'O', 'N', 'S'); o rect é a fina faixa da parede onde ele fica. s.z = base.
+        balizador(g, s) {
+            const z0 = s.z || 0.30, f = s.acab3d || 'L', cor = LUZ.quente;
+            const luz = fmat(cor, { emissive: col3d(cor), emissiveIntensity: 1.0, roughness: 0.6 });
+            if (f === 'L' || f === 'O') {
+                const P = f === 'L' ? s.e + s.de : s.e, d = f === 'L' ? 0 : -0.006;
+                fbox(g, s.n, P + d, s.dn, 0.006, z0, z0 + 0.07, '#d9d6cf', { roughness: 0.5 });
+                fbox(g, s.n + 0.01, P + (f === 'L' ? 0.006 : -0.009), s.dn - 0.02, 0.003, z0 + 0.008, z0 + 0.03, luz);
+            } else {
+                const P = f === 'N' ? s.n + s.dn : s.n, d = f === 'N' ? 0 : -0.006;
+                fbox(g, P + d, s.e, 0.006, s.de, z0, z0 + 0.07, '#d9d6cf', { roughness: 0.5 });
+                fbox(g, P + (f === 'N' ? 0.006 : -0.009), s.e + 0.01, 0.003, s.de - 0.02, z0 + 0.008, z0 + 0.03, luz);
+            }
+        },
+        // Estante de aço aberta (depósito), costas na parede LESTE (frente p/ oeste): 4 montantes de cantoneira e prateleiras
+        // de chapa a cada ~0,40 a partir de 0,05 até s.h. Cinza claro.
+        estanteMetal(g, s) {
+            const H = s.h || 1.80, aco = fmat('#c4c7ca', { metalness: 0.5, roughness: 0.45 });
+            [[0, 0], [s.dn - 0.03, 0], [0, s.de - 0.03], [s.dn - 0.03, s.de - 0.03]]
+                .forEach(([dn, de]) => fbox(g, s.n + dn, s.e + de, 0.03, 0.03, 0, H, aco));
+            for (let z = 0.05; z <= H - 0.02; z += 0.40) fbox(g, s.n, s.e, s.dn, s.de, z, z + 0.02, aco);
+            fbox(g, s.n, s.e, s.dn, s.de, H - 0.02, H, aco);
+        },
         movel(g, s) {
             const f = s.acab3d || 'S', z0 = s.z || 0, H = z0 + (s.h || 0.90), NS = f === 'N' || f === 'S';
             const A0 = NS ? s.e : s.n, W = NS ? s.de : s.dn;                       // trecho ao longo da frente
@@ -4089,7 +4906,7 @@
         // Luz de teto de embutir (usar com circ: centro, r = raio): aro branco rente ao forro + difusor liso. acab3d = 'fria'
         // (limpeza, 6500 K, padrão) ou 'neutra' (banheiros e closet, 4000 K). Base no forro (2,69 acima do piso).
         luzTeto(g, s) {
-            const F = CEIL3D - 0.01, cor = LUZ[s.acab3d || 'fria'] || LUZ.fria;
+            const F = s.z || CEIL3D - 0.01, cor = LUZ[s.acab3d || 'fria'] || LUZ.fria;   // s.z = forro mais baixo (ex.: sob a escada)
             fcyl(g, s.n, s.e, s.r, F - 0.008, F, '#f4f4f2', { roughness: 0.5 });                                  // aro
             fcyl(g, s.n, s.e, s.r * 0.86, F - 0.012, F - 0.008, cor, { emissive: col3d(cor), emissiveIntensity: 0.9, roughness: 0.6 });   // difusor
         },
@@ -4445,6 +5262,164 @@
     };
 
     // Constrói o grupo 3D do prédio a partir do modelo (paredes c/ vãos + móveis + lajes)
+    // V3.1 · área externa no 3D (manual; tabela EXT31, coordenadas do lote). Pisos que descem com o terreno, degraus,
+    // telhado do gourmet sobre pilares de madeira, churrasqueira com chaminé, pia na bancada e a rede. Chamado dentro do
+    // bloco da varanda (V2/V3) de buildBuilding3D, com o _ph do sobrado pronto.
+    function ext31Build3D(g) {
+        const T = EXT31.terraco, G = EXT31.gourmet, C = EXT31.churras, B = EXT31.bancada, EL = EXT31.escadaLeste, TT = EXT31.teto;
+        const base = fmat('#bdb6ac', { roughness: 0.95 });                                    // concreto do contrapiso (borda aparente)
+        const piso = new THREE.MeshStandardMaterial({ map: texPisoExt(), roughness: 0.9, metalness: 0, envMapIntensity: 0.25 });
+        const laje = (n0, e0, n1, e1, z) => {                                                   // contrapiso até o solo + placa de 60 × 60
+            g.add(box3d(n0, e0, n1 - n0, e1 - e0, grade(e1) - 0.08, z - 0.012, base));
+            const m = box3d(n0, e0, n1 - n0, e1 - e0, z - 0.012, z, piso), uv = m.geometry.attributes.uv;
+            for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (e1 - e0) / 0.60, uv.getY(i) * (n1 - n0) / 0.60);
+            m.castShadow = false; g.add(m);
+        };
+        laje(T.n0, T.e0, T.n1, T.e1, T.z);                                                      // terraço 0,00
+        laje(G.n0, G.e0, G.n1, G.e1, G.z);                                                      // gourmet −0,30
+        laje(T.n0, G.e0, T.n1, G.e0 + EXT31.degrau / 2, (T.z + G.z) / 2);                       // degrau intermediário (−0,15)
+        laje(EL.n0, G.e1, EL.n0 + EL.larg, G.e1 + 0.30, G.z - 0.15);                            // degrau p/ a grama
+        // Telhado: pilares de madeira, vigas, forro de madeira e telha sanduíche cinza (beiral de 0,15)
+        const mad = fmat('#6b4a2b', { roughness: 0.85 }), forro = fmat('#a8794a', { roughness: 0.8 });
+        const telha = fmat('#5b5853', { roughness: 0.55, metalness: 0.35 });
+        const VB = TT.fundo - 0.18;
+        EXT31.pilares.forEach(([n, e]) => g.add(box3d(n - 0.06, e - 0.06, 0.12, 0.12, G.z, TT.fundo, mad)));
+        g.add(box3d(G.tn1 - 0.21, G.e0, 0.12, G.e1 - G.e0, VB, TT.fundo, mad));                // viga norte
+        g.add(box3d(G.n0, G.e1 - 0.21, G.tn1 - G.n0, 0.12, VB, TT.fundo, mad));                // viga leste
+        g.add(box3d(G.n0, G.e0, G.tn1 - G.n0, 0.10, VB, TT.fundo, mad));                       // viga oeste (na parede da casa e no pilar NO)
+        g.add(box3d(G.n0, G.e0, 0.10, G.e1 - G.e0, VB, TT.fundo, mad));                        // viga sul
+        g.add(box3d(G.n0 - 0.15, G.e0, G.tn1 - G.n0 + 0.30, G.e1 - G.e0 + 0.15, TT.fundo, TT.fundo + 0.03, forro));
+        g.add(box3d(G.n0 - 0.15, G.e0, G.tn1 - G.n0 + 0.30, G.e1 - G.e0 + 0.15, TT.fundo + 0.03, TT.topo, telha));
+        // Churrasqueira de alvenaria (boca p/ oeste, p/ a mesa), grelha e chaminé que passa o telhado
+        const alv = fmat('#e4ddd2', { roughness: 0.9 }), escuro = fmat('#26221f', { roughness: 0.9 }), tijolo = fmat('#a5583a', { roughness: 0.9 });
+        const z0 = G.z, zB = z0 + 0.90, zT = z0 + 1.75, dn = C.n1 - C.n0;
+        g.add(box3d(C.n0, C.e0, dn, C.e1 - C.e0, z0, zB, alv));                                 // base (lenha embaixo)
+        g.add(box3d(C.n0 + 0.10, C.e0 - 0.005, dn - 0.20, 0.02, z0 + 0.12, zB - 0.12, escuro));  // vão da lenha
+        g.add(box3d(C.n0, C.e1 - 0.12, dn, 0.12, zB, zT, alv));                                 // fundo
+        [C.n0, C.n1 - 0.12].forEach(n => g.add(box3d(n, C.e0, 0.12, C.e1 - C.e0, zB, zT, alv)));   // laterais
+        g.add(box3d(C.n0 + 0.12, C.e0 + 0.02, dn - 0.24, C.e1 - C.e0 - 0.14, zB, zB + 0.02, tijolo));   // piso de tijolo refratário
+        g.add(box3d(C.n0 + 0.14, C.e0 + 0.04, dn - 0.28, C.e1 - C.e0 - 0.18, zB + 0.30, zB + 0.315, fmat('#9ca3af', { metalness: 0.7, roughness: 0.35 })));   // grelha
+        g.add(box3d(C.n0, C.e0, dn, C.e1 - C.e0, zT, zT + 0.25, alv));                          // coifa
+        const cm = (C.n0 + C.n1) / 2, ce = (C.e0 + C.e1) / 2;
+        g.add(box3d(cm - 0.20, ce - 0.20, 0.40, 0.40, zT + 0.25, TT.topo + 0.90, alv));        // chaminé, 0,90 acima do telhado
+        g.add(box3d(cm - 0.25, ce - 0.25, 0.50, 0.50, TT.topo + 0.90, TT.topo + 0.95, escuro)); // chapéu
+        // Pia na bancada: cuba de inox e torneira
+        const zP = z0 + 0.90, inox = fmat('#c7ccd1', { metalness: 0.8, roughness: 0.3 });
+        g.add(box3d(7.20, B.e0 + 0.08, 0.55, 0.38, zP - 0.002, zP + 0.002, fmat('#71767b', { metalness: 0.7, roughness: 0.35 })));
+        fcyl(g, 7.475, B.e1 - 0.06, 0.015, zP, zP + 0.30, inox);
+        g.add(box3d(7.46, B.e1 - 0.28, 0.03, 0.22, zP + 0.27, zP + 0.30, inox));
+        // Rede: pano curvo entre os pilares do norte, presa por cordas a 1,75 do piso
+        const [pa, pb] = [EXT31.pilares[3], EXT31.pilares[2]], nR = pa[0] - 0.25, e0 = 25.80, e1 = 29.45, L = e1 - e0, W = 1.10;
+        const geo = new THREE.PlaneGeometry(L, W, 28, 8), P = geo.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+            const x = P.getX(i), t = 2 * x / L, curva = 1 - t * t;
+            const y = P.getY(i) * (0.18 + 0.82 * curva), u = 2 * y / W;
+            P.setXYZ(i, x, (z0 + 1.20) - 0.72 * curva + 0.22 * u * u * curva, y);
+        }
+        geo.computeVertexNormals();
+        const pano = new THREE.Mesh(geo, fmat('#d97a2b', { roughness: 0.95, side: THREE.DoubleSide }));
+        pano.position.set(e0 + L / 2, 0, -nR); pano.castShadow = true; g.add(pano);
+        const corda = fmat('#e7dcc6', { roughness: 1 });
+        [[pa[1] + 0.06, e0], [pb[1] - 0.06, e1]].forEach(([ep, er]) => {
+            const A = new THREE.Vector3(ep, z0 + 1.75, -pa[0]), Bv = new THREE.Vector3(er, z0 + 1.20, -nR), d = Bv.clone().sub(A);
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, d.length(), 6), corda);
+            m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m);
+        });
+        // Canteiro elevado ao pé do muro norte (0,45 acima de cada piso) + parede verde e ripado
+        const M = EXT31.muroN, topoMuro = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5)) + M.h;
+        const alvC = fmat('#d9d2c5', { roughness: 0.92 }), terra = fmat('#4a3526', { roughness: 1 });
+        const folhas = [fmat('#3f6b2a', { roughness: 0.95 }), fmat('#52803a', { roughness: 0.95 }), fmat('#2f5a24', { roughness: 0.95 })];
+        let semente = 7; const rnd = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
+        // Tufos fundidos por tipo e cor (poucas malhas). No modo foto (applyFotoPlantas) os 'arbusto' (canteiro) dão
+        // lugar a plantas reais instanciadas nos slots; 'sebe' (cerca viva) e 'parede' (trepadeiras) viram cartões de folha.
+        const plantas = new THREE.Group(); plantas.name = 'plantasExt'; plantas.userData.slots = []; g.add(plantas);
+        const lotes = {};
+        const tufo = (n, e, z, r, ach, tipo) => {
+            const i = Math.floor(rnd() * 3), L = lotes[tipo + i] || (lotes[tipo + i] = { tipo, i, geos: [], centros: [] });
+            const geo = new THREE.IcosahedronGeometry(r, 1); geo.scale(1, ach, 0.45); geo.translate(e, z, -n);
+            L.geos.push(geo); L.centros.push([e, z, -n, r]);
+        };
+        const slot = (id, n, e, z0, h, w) => plantas.userData.slots.push({ id, n, e, z0, h, w, giro: rnd() * 6.28, v: rnd() });
+        [[M.verde[0], M.verde[1], T.z], [M.ripado[0], M.ripado[1], G.z]].forEach(([e0, e1, z]) => {
+            const zt = z + M.alt;
+            g.add(box3d(M.n0, e0, 0.10, e1 - e0, grade(e1) - 0.08, zt, alvC));                 // borda do canteiro
+            g.add(box3d(M.n0 + 0.10, e0, M.n1 - M.n0 - 0.10, e1 - e0, grade(e1) - 0.08, zt - 0.06, terra));
+            for (let e = e0 + 0.25; e < e1 - 0.1; e += 0.45) {                                // forração (vinca) e arbustos baixos
+                const ee = e + rnd() * 0.15;
+                tufo(M.n0 + 0.32, ee, zt + 0.02, 0.20 + rnd() * 0.08, 0.9, 'arbusto');
+                slot(rnd() < 0.65 ? 'periwinkle_plant' : 'shrub_03', M.n0 + 0.32, ee, zt - 0.05, 0.32 + rnd() * 0.12, 0.50);
+            }
+        });
+        // Parede verde: trepadeira (jasmim-estrela) em cabos de aço, densa embaixo e rareando no topo
+        for (let e = M.verde[0] + 0.12; e < M.verde[1] - 0.08; e += 0.19) {
+            const zt = topoMuro(e) - 0.05, z0 = T.z + M.alt;
+            for (let z = z0 + 0.10; z < zt; z += 0.17) {
+                if (rnd() < (z - z0) / (zt - z0) * 0.35) continue;
+                tufo(M.n1 - 0.05, e + (rnd() - 0.5) * 0.10, z, 0.10 + rnd() * 0.04, 1.0, 'parede');
+            }
+        }
+        // Ripado vertical de madeira na face do muro atrás do gourmet
+        const ripa = fmat('#9a6a3e', { roughness: 0.8 });
+        for (let e = M.ripado[0] + 0.02; e + 0.07 <= M.ripado[1]; e += 0.11)
+            g.add(box3d(M.n1 - 0.05, e, 0.04, 0.07, G.z + M.alt, topoMuro(e), ripa));
+        // ── Divisa sul: cerca viva (o muro baixo e a grade ficam no bloco dos muros) ──
+        const S = EXT31.sul, botS = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5));
+        const cerca = (e0, e1, n, h, passo, larg) => {                                  // sebe: tufos empilhados até h
+            for (let e = e0 + passo / 2; e < e1; e += passo) {
+                const z0 = (n < S.jardN[1] + 0.05 ? botS(e) + S.jardH : grade(e));
+                for (let z = z0 + 0.25; z < z0 + h - 0.1; z += 0.28)
+                    tufo(n + (rnd() - 0.5) * 0.08, e + (rnd() - 0.5) * 0.10, z, larg * (0.8 + rnd() * 0.3) * (z > z0 + h - 0.5 ? 0.8 : 1), 1.2, 'sebe');
+                fcyl(g, n, e, 0.03, z0, z0 + 0.35, fmat('#5b4630', { roughness: 1 }));          // tronco
+            }
+        };
+        const jard = (e0, e1) => {                                                              // jardineira de alvenaria junto do muro
+            g.add(box3d(S.jardN[0], e0, S.jardN[1] - S.jardN[0], e1 - e0, grade(e1) - 0.08, botS(e0) + S.jardH, alvC));
+            g.add(box3d(S.jardN[0] + 0.05, e0 + 0.05, S.jardN[1] - S.jardN[0] - 0.10, e1 - e0 - 0.10, botS(e0) + S.jardH - 0.05, botS(e0) + S.jardH + 0.005, terra));
+        };
+        cerca(S.murta.e[0], S.murta.e[1], S.murta.n, S.murta.h, 0.45, 0.30);
+        jard(S.podocarpo.e[0], S.podocarpo.e[1]);
+        cerca(S.podocarpo.e[0], S.podocarpo.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.podocarpo.h, 0.60, 0.22);
+        jard(S.camJard.e[0], S.camJard.e[1]);
+        cerca(S.camJard.e[0], S.camJard.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.camJard.h - S.jardH, 0.70, 0.30);
+        cerca(S.camChao.e[0], S.camChao.e[1], S.camChao.n, S.camChao.h, 0.70, 0.32);
+        const flor = fmat('#d9415e', { roughness: 0.8 });                                      // camélias floridas (inverno)
+        for (let e = S.camJard.e[0] + 0.2; e < S.camChao.e[1]; e += 0.33) {
+            if (e > S.camJard.e[1] && e < S.camChao.e[0]) continue;
+            const chao = e > S.camChao.e[0], z0 = chao ? grade(e) : botS(e) + S.jardH, nn = chao ? S.camChao.n : 0.35;
+            const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), flor);
+            m.position.set(e, z0 + 0.5 + rnd() * 1.4, -(nn + 0.22 + rnd() * 0.05)); g.add(m);
+        }
+        // Trepadeira na grade (folhagem rala, deixa a grade aparecer aqui e ali)
+        for (let e = 0.6; e < 39.6; e += 0.32) {
+            if (rnd() < 0.25) continue;
+            const b0 = botS(e) + S.muro;
+            tufo(0.09, e, b0 + 0.15 + rnd() * (S.grade - 0.2), 0.12 + rnd() * 0.05, 1.0, 'parede');
+        }
+        // ── Quintal: varal giratório (mastro + 4 braços + fios) e pisantes ──
+        const V = EXT31.varal, zv = grade(V.e), alum = fmat('#c9ced3', { metalness: 0.7, roughness: 0.35 });
+        fcyl(g, V.n, V.e, 0.025, zv - 0.3, zv + V.h, alum);
+        for (let k = 0; k < 4; k++) {
+            const a = k * Math.PI / 2 + Math.PI / 4, bE = V.e + Math.cos(a) * V.r, bN = V.n + Math.sin(a) * V.r;
+            const A = new THREE.Vector3(V.e, zv + V.h - 0.02, -V.n), Bv = new THREE.Vector3(bE, zv + V.h - 0.12, -bN), d = Bv.clone().sub(A);
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, d.length(), 6), alum);
+            m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.add(m);
+        }
+        const fio = fmat('#e5e7eb', { roughness: 0.6 });
+        [0.35, 0.65, 0.95].forEach(f => {                                                       // 3 anéis de fio (quadrados entre os braços)
+            const r = V.r * f / Math.SQRT2 * Math.SQRT2, z = zv + V.h - 0.02 - 0.10 * f;
+            const geo = new THREE.TorusGeometry(r, 0.004, 4, 4); geo.rotateX(Math.PI / 2);
+            const m = new THREE.Mesh(geo, fio); m.position.set(V.e, z, -V.n); g.add(m);
+        });
+        const pedra = fmat('#b8b2a6', { roughness: 0.95 });
+        EXT31.pisantes.forEach(([n, e]) => g.add(box3d(n - 0.20, e - 0.25, 0.40, 0.50, grade(e) - 0.04, grade(e) + 0.02, pedra)));
+        Object.values(lotes).forEach(L => {
+            const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(L.geos), folhas[L.i]);
+            L.geos.forEach(x => x.dispose());
+            m.castShadow = true; m.receiveShadow = true;
+            m.userData.fotoPlanta = L.tipo; m.userData.centros = L.centros; plantas.add(m);
+        });
+    }
+
     function buildBuilding3D(v) {
         _fmatCache = new Map();   // dedup de materiais de móveis dentro deste build (ver fmat)
         const bv = v === 'v11' ? 'v1' : v; // v11 herda comportamento de v1
@@ -4666,7 +5641,66 @@
             // Laje da plataforma
             g.add(box3d(pN0, pE0, pN1-pN0, pE1-pE0, grade(pE1) - 0.02, GCPA_V2, matEmbase));
             // Escada leste — desce p/ o quintal via extStairs (e/p calculados pelo rise)
-            extStairs(pN0, pE1, pN1-pN0, 'E');
+            if (rv === 'v31') extStairs(pN0, pE1, pN1-pN0, 'E', EXT31.terraco.z);   // V3.1: desce p/ o terraço (0,00)
+            else extStairs(pN0, pE1, pN1-pN0, 'E');
+            // V3: varanda com pergolado de madeira + parreira (uva) — bioclimático: folhas no verão fazem sombra,
+            // galhos nus no inverno deixam o sol baixo entrar na sala. Folhagem segue o mês do slider (parreiraEstacao).
+            if (isV3(rv)) {
+                _ph = PH.acabS;
+                const mad = fmat('#6b4a2b', { roughness: 0.85 });
+                const VB = 2.60, VT = 2.75, CT = 2.90, nP = pN1 - 0.20;      // viga (fundo/topo), topo dos caibros, face sul dos pilares
+                [pE0 + 0.05, pE1 - 0.17].forEach(e => g.add(box3d(nP, e, 0.12, 0.12, GCPA_V2, VT, mad)));     // 2 pilares 12 × 12
+                g.add(box3d(nP, pE0 - 0.05, 0.12, pE1 - pE0 + 0.10, VB, VT, mad));                             // viga norte
+                g.add(box3d(pN0, pE0, 0.08, pE1 - pE0, VB, VT, mad));                                          // viga de apoio na parede
+                for (let i = 0; i <= 6; i++)                                                                    // 7 caibros, balanço de 0,20 ao norte
+                    g.add(box3d(pN0 + 0.08, pE0 + 0.03 + i * (pE1 - pE0 - 0.11) / 6, pN1 + 0.20 - pN0 - 0.08, 0.05, VT, CT, mad));
+                const par = new THREE.Group(); par.name = 'parreira';
+                const tronco = fmat('#5a4030', { roughness: 0.95 });
+                const ramo = (pts, r0, r1) => pts.slice(1).forEach((b, i) => {          // pts = [n, e, y]; afina de r0 a r1
+                    const a = pts[i], A = new THREE.Vector3(a[1], a[2], -a[0]), B = new THREE.Vector3(b[1], b[2], -b[0]);
+                    const d = B.clone().sub(A), t0 = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1);
+                    const m = new THREE.Mesh(new THREE.CylinderGeometry(r0 + (r1 - r0) * t1, r0 + (r1 - r0) * t0, d.length() + 0.01, 8), tronco);
+                    m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+                    m.castShadow = true; par.add(m);
+                });
+                const eT = pE1 - 0.06, yR = CT + 0.035;
+                ramo([[pN1 + 0.10, eT, grade(eT) - 0.05], [pN1 + 0.08, eT + 0.03, 0.9], [pN1 + 0.10, eT - 0.02, 1.8], [pN1 + 0.04, eT, VT - 0.1], [nP + 0.06, eT - 0.08, yR]], 0.045, 0.03);
+                ramo([[nP + 0.06, eT - 0.08, yR], [nP + 0.12, pE1 - 1.0, yR], [nP + 0.02, pE0 + 1.2, yR], [nP + 0.10, pE0 + 0.15, yR]], 0.03, 0.015);   // braço ao longo da viga
+                [[pE1 - 0.55, 0.15], [pE0 + 1.60, -0.10], [pE0 + 0.55, 0.12]].forEach(([e, w]) =>                                                // braços p/ o sul
+                    ramo([[nP + 0.06, e, yR], [nP - 0.70, e + w, yR], [pN0 + 1.30, e - w, yR], [pN0 + 0.95, e, yR]], 0.022, 0.01));
+                // Folhagem: tufos achatados em 4 lotes (o mês decide quantos aparecem). Começa fora do beiral da laje (mN ≥ +1,0).
+                let sd = 29; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+                const lotes = [[], [], [], []], centros = [[], [], [], []];   // centros: cartões de folha do modo foto
+                for (let n = pN0 + 1.0; n < pN1 + 0.20; n += 0.19) for (let e = pE0 - 0.05; e < pE1 + 0.08; e += 0.19) {
+                    const geo = new THREE.IcosahedronGeometry(0.11 + rnd() * 0.10, 0);
+                    geo.scale(1, 0.35 + rnd() * 0.2, 1); geo.rotateY(rnd() * 3);
+                    const c = [e + (rnd() - 0.5) * 0.16, CT + 0.06 + rnd() * 0.10, -(n + (rnd() - 0.5) * 0.14)];
+                    geo.translate(...c);
+                    const k = Math.floor(rnd() * 4); lotes[k].push(geo); centros[k].push([...c, 0.16]);
+                }
+                par.userData.folhas = lotes.map((l, i) => {
+                    const verde = ['#3f6a22', '#4a7a28', '#365f1d', '#55852f'][i];
+                    const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(l),
+                        new THREE.MeshStandardMaterial({ color: col3d(verde), roughness: 0.8, metalness: 0, envMapIntensity: 0.3 }));
+                    l.forEach(x => x.dispose());
+                    m.userData.verde = verde; m.userData.fotoPlanta = 'teto'; m.userData.centros = centros[i]; m.castShadow = true; m.receiveShadow = true; par.add(m); return m;
+                });
+                // Cachos de uva (jan–fev): bolinhas em cone pendurado sob os caibros
+                const bagos = [];
+                for (let k = 0; k < 12; k++) {
+                    const cn = pN0 + 1.2 + rnd() * 1.8, ce = pE0 + 0.2 + rnd() * 2.6;
+                    for (let j = 0; j < 14; j++) {
+                        const t = j / 14, ang = j * 2.4, rr = 0.045 * (1 - t);
+                        const b = new THREE.SphereGeometry(0.017, 6, 5);
+                        b.translate(ce + Math.cos(ang) * rr, VT - 0.04 - t * 0.20, -(cn + Math.sin(ang) * rr)); bagos.push(b);
+                    }
+                }
+                const uvas = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(bagos), fmat('#4a2346', { roughness: 0.35 }));
+                bagos.forEach(x => x.dispose());
+                uvas.castShadow = true; par.add(uvas); par.userData.uvas = uvas;
+                g.add(par);
+            }
+            if (rv === 'v31') ext31Build3D(g);
             _ph = PH.found;   // restaura p/ as seções seguintes da casa
         }
         // ── Colunas estruturais da casa — 15×15 cm, matEmbase (V1+V2+V3) ──────
@@ -4689,7 +5723,8 @@
 
         // Porta dos fundos (leste) — 6 degraus descendo p/ o quintal (mE cresce, terreno desce 2,5%)
         _ph = PH.found; // escada dos fundos = fundação
-        extStairs(ESCADAS.fundos.ini, FACE.L, ESCADAS.fundos.larg, 'E', undefined, ESCADAS.fundos); // nova parede leste mE=31,5 (face exterior 31,6)
+        if (rv === 'v31') extStairs(ESCADAS.fundos.ini, FACE.L, ESCADAS.fundos.larg, 'E', EXT31.gourmet.z);   // V3.1: 4 degraus até o gourmet
+        else extStairs(ESCADAS.fundos.ini, FACE.L, ESCADAS.fundos.larg, 'E', undefined, ESCADAS.fundos); // nova parede leste mE=31,5 (face exterior 31,6)
         _ph = 0; // contorno do lote = entorno (sempre visível)
 
         // Contorno do lote (âmbar) acompanhando o declive — frente em y≈0,02,
@@ -4758,7 +5793,17 @@
         _ph = PH.acab; // ── acabamento (mobiliário, louças, bancadas) ──
         solids.forEach(s => {
             const base = (s.extZ3d != null ? s.extZ3d : (s.ext3d ? 0 : CPA));
-            _ph = s.m3d === 'car' ? PH.gPronto : PH.acab;   // carros (V2): só com a garagem pronta
+            _ph = (s.m3d === 'car' || s.fase3d === 'gar') ? PH.gPronto : PH.acab;   // carros (V2) e móveis da garagem/núcleo: só com a garagem pronta
+            if (s.m3d && FURN3D[s.m3d] && s.rot3d) {      // girado: monta no centro e gira (mesma regra do 2º piso)
+                const rot = ((s.rot3d % 360) + 360) % 360, c0 = s.shape === 'circ';
+                const cn = c0 ? s.n : s.n + s.dn / 2, ce = c0 ? s.e : s.e + s.de / 2;
+                const v2 = (!c0 && (rot === 90 || rot === 270)) ? Object.assign({}, s, { n: cn - s.de / 2, e: ce - s.dn / 2, dn: s.de, de: s.dn }) : s;
+                const dentro = new THREE.Group(), fora = new THREE.Group();
+                FURN3D[s.m3d](dentro, v2, model);
+                fora.position.set(ce, base, -cn); fora.rotation.y = rot * Math.PI / 180;
+                dentro.position.set(-ce, 0, cn); fora.add(dentro); g.add(fora);
+                return;
+            }
             if (s.m3d && FURN3D[s.m3d]) {                 // móvel realista por tipo
                 const fg = new THREE.Group();
                 FURN3D[s.m3d](fg, s, model);
@@ -4982,7 +6027,7 @@
         //   painéis FV deitam rentes. Inclinação ~12° (realista p/ telha metálica,
         //   ~21%; o 28° "ótimo solar" ficaria surreal numa casa, e 12° colhe ~92–95%
         //   e auto-limpa com a chuva). Telha metálica termoacústica (galvalume claro).
-        const SOLAR = (rv === 'v3');
+        const SOLAR = (isV3(rv));
         const PITCH = 12 * Math.PI / 180;   // inclinação realista de telha metálica (~21%)
         const tanP = Math.tan(PITCH);
         const matMetalRoof = new THREE.MeshStandardMaterial({ color: 0x6b7177, roughness: 0.55, metalness: 0.5, envMapIntensity: 0.35, side: THREE.DoubleSide,
@@ -5088,7 +6133,7 @@
             // SÓ no V1 standalone: quando a garagem está anexada (V2+), o oeste deixa de
             // ser borda exposta — a laje da casa encontra a laje da garagem na junta e as
             // duas devem ler como uma superfície CONTÍNUA (sem mureta entre elas).
-            const hasGarage = (rv === 'v2' || rv === 'v3');
+            const hasGarage = (rv === 'v2' || isV3(rv));
             roof.add(box3d(FACE.S, FACE.O, FACE.N - FACE.S, tt, pb, pbTop, lajeMat)); // oeste: construída no V1, continua no V2
 
             // ── Telhado embutido (caimento p/ o SUL) ────────────────────────────
@@ -5212,7 +6257,7 @@
         // caixa/ligação pública; o coletor norte novo termina nela). A prumada/aba SW e o
         // dreno sul acima ficam SÓ no V1/V2 (obsoletos no V3: o telhado cai p/ o norte, sem
         // telha sul p/ drenar aqui). Sempre visível no V3 (ph=7); no V1 segue o acabamento.
-        if (bv === 'v1' || bv === 'v2' || rv === 'v3') {
+        if (bv === 'v1' || bv === 'v2' || isV3(rv)) {
             _ph = PH.acab;
             // Aba de concreto (ressalto de reboco no canto SW da FACHADA SUL) que embute o cano
             // da prumada do V1. Estrutura JÁ CONSTRUÍDA → persiste no V3 (não se demole concreto):
@@ -5241,17 +6286,18 @@
         // pública + a caixa do V1; só o trecho novo (telhado→caixa) é redimensionado.
         // Grupo próprio ancorado ao solo em cota ABSOLUTA (o telhado sobe p/ o sobrado):
         // aparece junto com o telhado (set3DRoof / set3DFloor2).
-        if (rv === 'v3') {
+        if (isV3(rv)) {
             _ph = PH.acab;
             const drain = new THREE.Group();
             drain.name = 'drainV3';
             drain.visible = false;
             // Beiral norte na cota do sobrado (roof.position.y = CEIL3D+0,16 quando visível)
             const EAVE_Y = TOPO_LAJE + (CEIL3D + COB.laje);   // ~6,02
-            // mE de cena (com OE) das águas: garagem 7,5→16,87(junta) · casa 16,5→26,5
-            const G_e0 = (13.5 - 0.5) + OE,  G_e1 = GE1J + OE;
+            // Bordas das águas = as mesmas do addShed: garagem gn0..gn1 (beiral COB.beiral) de
+            // ge0 até o beiral leste sobre a junta; casa e0..e1 (beirais BN_*).
+            const G_e0 = 13.5 - COB.beiral + OE,  G_e1 = GE1J + OE + BN_EW;
             const H_e0 = EIXO.O - BN_EW + OE,  H_e1 = EIXO.L + OE + BN_EW;   // beirais do telhado da casa
-            const G_eaveN = 10.5 + 0.90, H_eaveN = EIXO.N + BN_N;       // mN 11,4 / 8,4
+            const G_eaveN = 10.5 + COB.beiral, H_eaveN = EIXO.N + BN_N;     // mN 11,1 / 8,6 (borda norte da água)
             const gutMat   = new THREE.MeshStandardMaterial({ color: 0xb9bfc4, roughness: 0.5, metalness: 0.35 });
             const pipeMat3 = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.55, metalness: 0.1 });
             // Calha (U raso) pendurada sob o beiral norte, straddling a pingadeira
@@ -5268,22 +6314,28 @@
             };
             const RP = 0.05, RC = 0.075;   // prumada Ø100 / coletor Ø150
             const jball = (p, r) => { const j = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pipeMat3); j.position.copy(p); drain.add(j); };
-            // Prumada vertical do beiral (topo) até o pé (perto do solo), com joelho no pé
-            const prumada = (e, n, footY) => {
-                const top = new THREE.Vector3(e, EAVE_Y - 0.08, -n);
+            // Prumada: bocal no fundo da calha (eaveN), desvio a 45° até a parede (n) e
+            // descida vertical até o pé (perto do solo), com joelhos nas dobras.
+            const CALHA_FUNDO = EAVE_Y - 0.14;
+            const prumada = (e, n, footY, eaveN) => {
+                const nOut = eaveN + 0.045;                       // eixo da calha
+                const yb = CALHA_FUNDO - 0.10, ya = yb - (nOut - n);
+                const pOut = new THREE.Vector3(e, CALHA_FUNDO + 0.01, -nOut);
+                const pB = new THREE.Vector3(e, yb, -nOut), pA = new THREE.Vector3(e, ya, -n);
                 const bot = new THREE.Vector3(e, footY, -n);
-                drain.add(mkPipe3(top, bot, RP)); jball(bot, 0.07);
+                [[pOut, pB], [pB, pA], [pA, bot]].forEach(([a, b]) => drain.add(mkPipe3(a, b, RP)));
+                jball(pB, 0.055); jball(pA, 0.055); jball(bot, 0.07);
                 return bot;
             };
             // Prumadas da garagem: uma em CADA coluna de canto NORTE (NW + NE), descendo
             // COLADAS à coluna (mN 10,55 = face norte das colunas). A coluna do MEIO não leva
             // cano. Ambos os cantos caem em pilar cego (fora das janelas norte) e no recuo.
             const gColN = 10.5 + RP;   // face norte das colunas de canto da garagem (encosta o cano)
-            const g1 = prumada(13.60 + OE, gColN,   -0.45);   // garagem Ø100 — coluna de canto NW (mE 13,60)
-            const g2 = prumada(GE1J - 0.10 + OE, gColN,   -0.50);   // garagem Ø100 — coluna de canto NE / junta (mE 22,27)
+            const g1 = prumada(13.60 + OE, gColN,   -0.45, G_eaveN);   // garagem Ø100 — coluna de canto NW (mE 13,60)
+            const g2 = prumada(GE1J - 0.10 + OE, gColN,   -0.50, G_eaveN);   // garagem Ø100 — coluna de canto NE / junta (mE 22,27)
             // Casa: encosta na coluna de canto NW (junta), na face norte da parede (mN 7,65)
             // em vez de flutuar em mN 8,4 (0,9 m à frente, cruzando a janela do acesso e a entrada).
-            const h1 = prumada(G_e1 + 0.03, FACE.N + 0.05, -0.55);   // casa Ø100 — coluna de canto NW / junta (colada, mN 7,65)
+            const h1 = prumada(GE1J + OE + 0.03, FACE.N + 0.05, -0.55, H_eaveN);   // casa Ø100 — coluna de canto NW / junta (colada, mN 7,65)
             // Coletor Ø150 rente à divisa norte (mN 11,9); invert descendo p/ a frente/caixa.
             const DZ = -11.9;
             const N_h  = new THREE.Vector3(h1.x, -0.58, DZ);    // casa entra (leste/mais alto)
@@ -5305,7 +6357,7 @@
         // Footprint = união casa + garagem (L), sobre a laje do térreo (= piso do
         // 2º). NÃO extrapola o terreno. Começa oculto; a laje de cobertura (roof)
         // sobe sobre ele quando visível (set3DFloor2). Sem paredes internas (etapa 1).
-        if (rv === 'v3') {
+        if (isV3(rv)) {
             // 2º pavimento = DUAS estruturas independentes, como no térreo: garagem e
             // casa separadas pela MESMA junta de dilatação do V2 (GE1j, isopor 3 cm).
             const F2 = new THREE.Group();
@@ -5533,7 +6585,7 @@
         }
 
         // ── Garagem — V2/V3: colunas + vigas + laje ────────────────────────
-        if (rv === 'v2' || rv === 'v3') {
+        if (rv === 'v2' || isV3(rv)) {
             const GN0 = 2.0, GN1 = 10.5, GE0 = 13.5 + OE, GE1 = FACE.O;
             const GAP  = 0.03;            // junta estrutural: 3 cm de isopor
             const GE1j = GE1J + OE;        // face leste da garagem (junta)
@@ -5736,7 +6788,7 @@
         //  que sombrearia o PH das fases se o acesso fosse feito aqui dentro)
         // Muro frontal + portão + cercas = V1.1 → só aparecem DEPOIS do V1 pronto.
         _ph = PH.muro;
-        if (rv === 'v11' || rv === 'v2' || rv === 'v3') {
+        if (rv === 'v11' || rv === 'v2' || isV3(rv)) {
             // ═══ Muro frontal em 3 módulos (esboço Rev. B) — norte à esquerda ═══
             // Detalhes da fachada (jardineira, medidores, correios, frisos) ficam na
             // face OESTE = rua (mE<0). O poste trifásico fica no interior do lote (esboço).
@@ -5788,16 +6840,17 @@
             const matNMuro  = fmat(0x64748b, { roughness: 0.85, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
             const matPilar  = fmat(0x8c8478, { roughness: 0.88, metalness: 0.02 });
             const CS = 0.22;  // seção quadrada da coluna
+            const MURO_N_H = rv === 'v31' ? EXT31.muroN.h : 2.0;   // V3.1: muro norte mais baixo (1,80)
             for (let i = 0; i < 8; i++) {
                 const e0 = i * 5, e1 = e0 + 5;
                 const bot = grade(e1);
-                g.add(box3d(12.35, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro));
+                g.add(box3d(12.35, e0, 0.15, 5, bot - 0.02, bot + MURO_N_H, matNMuro));
             }
             // Colunas: face norte = mN 12,50 (alinhada ao muro); saliente p/ dentro do lote
             for (let i = 0; i <= 8; i++) {
                 const ce  = i * 5;
                 const bot = grade(ce) - 0.02;
-                g.add(box3d(12.5 - CS, ce - CS/2, CS, CS, bot, bot + 2.15, matPilar));
+                g.add(box3d(12.5 - CS, ce - CS/2, CS, CS, bot, bot + MURO_N_H + 0.15, matPilar));
             }
             // ── Cerca de madeira nos fundos: mourões + ripados ──────────────
             const matMourao = fmat(0x7B3E28, { roughness: 0.92, metalness: 0 });
@@ -5829,13 +6882,18 @@
             for (let i = 0; i < 8; i++) {
                 const e0 = i * 5, e1 = e0 + 5;
                 const bot = grade(e1);
-                g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro));
+                if (rv !== 'v31') { g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + 2.0, matNMuro)); continue; }
+                // V3.1: a divisa real (muro baixo de 1,10 + grade de 0,80); quem tapa a vista é a vegetação
+                const S = EXT31.sul, grd = fmat('#2b2f33', { metalness: 0.5, roughness: 0.5 });
+                g.add(box3d(0, e0, 0.15, 5, bot - 0.02, bot + S.muro, matNMuro));
+                g.add(box3d(0.05, e0, 0.05, 5, bot + S.muro + S.grade - 0.04, bot + S.muro + S.grade, grd));   // banzo superior
+                for (let e = e0 + 0.06; e < e1 - 0.02; e += 0.12) g.add(box3d(0.065, e, 0.02, 0.02, bot + S.muro, bot + S.muro + S.grade, grd));
             }
             // Colunas: face sul = mN 0 (divisa); salientes p/ dentro do lote (norte)
             for (let i = 0; i <= 8; i++) {
                 const ce  = i * 5;
                 const bot = grade(ce) - 0.02;
-                g.add(box3d(0, ce - CS/2, CS, CS, bot, bot + 2.15, matPilar));
+                g.add(box3d(0, ce - CS/2, CS, CS, bot, bot + (rv === 'v31' ? EXT31.sul.muro + EXT31.sul.grade + 0.10 : 2.15), matPilar));
             }
         }
 
@@ -5929,7 +6987,7 @@
 
     function buildDims3D(g, v) {
         const rv = v;
-        const hasGarage = (rv === 'v2' || rv === 'v3');
+        const hasGarage = (rv === 'v2' || isV3(rv));
         // Afastamentos — branco (mesmas cotas do 2D, seguem o OE)
         const eFrente = hasGarage ? 13.5 + OE : FACE.O;
         _dimLine3D(g,  4.5,  0,        4.5,  eFrente,   fmtM(eFrente) + ' m — frente');
@@ -5995,6 +7053,21 @@
         return true;
     }
 
+    // Parreira do pergolado (V3): fração de folhagem por mês (jan → dez) — uva no RS brota em set/out e perde as folhas
+    // em abr/mai; galhos nus de jun a ago. Cores: broto verde-claro, verão verde, outono amarelado. Uva madura em jan/fev.
+    const PARREIRA_FOLHA = [1, 1, 1, 0.75, 0.25, 0, 0, 0, 0.25, 0.75, 1, 1];
+    function parreiraEstacao(S) {
+        const par = S && S.group && S.group.getObjectByName('parreira');
+        if (!par) return;
+        const m = S.month != null ? S.month : 4, n = Math.round(PARREIRA_FOLHA[m] * 4);
+        par.userData.folhas.forEach((f, i) => {
+            f.visible = i < n;
+            f.material.color.set(m === 3 || m === 4 ? ['#b8962e', '#a8842a', '#c4a43c', '#9c7a28'][i]
+                               : m === 8 || m === 9 ? '#7da23e' : f.userData.verde);
+        });
+        par.userData.uvas.visible = m === 0 || m === 1;
+        S._dirty = true;
+    }
     function setSun3D(S, hour, month) {
         if (month == null) month = (S.month != null ? S.month : 4);
         const N    = DOY[month];
@@ -6020,6 +7093,7 @@
         if (!skyBackground(S, E, U, -Nn) && S.scene && S.scene.background && S.scene.background.isColor)
             S.scene.background.setHSL(0.58, 0.5, 0.10 + 0.45 * day);   // sem Sky: cor lisa noite→dia
         S.hour = hour; S.month = month;
+        parreiraEstacao(S);   // folhagem da parreira do V3 acompanha o mês
         S.elevDeg = Math.asin(Math.max(-1, Math.min(1, U))) * 180/Math.PI;
         nightLights(S);    // luzes internas quando escurece
         S._dirty = true;   // sol/céu mudaram → redesenhar
@@ -6035,9 +7109,10 @@
         if (!root) return;
         const keepMat = new Set();
         if (satGroundMat) keepMat.add(satGroundMat);
-        const keepTex = new Set([TEX3D.grass, TEX3D.floor, TEX3D.wall, TEX3D.telha, TEX3D.azulejo, TEX3D.pastilha, TEX3D.granito, TEX3D.porcelanato, TEX3D.gouache, TEX3D.rattan, TEX3D.palhinha, TEX3D.la].filter(Boolean));
+        const keepTex = new Set([TEX3D.grass, TEX3D.floor, TEX3D.wall, TEX3D.telha, TEX3D.azulejo, TEX3D.pastilha, TEX3D.granito, TEX3D.porcelanato, TEX3D.pisoExt, TEX3D.gouache, TEX3D.rattan, TEX3D.palhinha, TEX3D.la].filter(Boolean));
         if (satGroundMat && satGroundMat.map) keepTex.add(satGroundMat.map);
         if (_fotoTexMap) Object.values(_fotoTexMap).forEach(t => keepTex.add(t));
+        Object.values(_texFolha).forEach(t => keepTex.add(t));   // folhas do modo foto (singletons)
         root.traverse(obj => {
             if (obj.userData && obj.userData.semDispose) return;   // decoração do modo foto: compartilha o modelo em cache
             if (obj.geometry && obj.geometry.dispose) obj.geometry.dispose();   // sempre único
@@ -6153,9 +7228,10 @@
         }
         if (S.group) { S.scene.remove(S.group); disposeObject3D(S.group); }
         S.group = buildBuilding3D(v);
-        if (S.foto) { applyFotoQuinas(S, true); if (_fotoTexMap) applyFotoTex(S, true); applyFotoDecor(S, v, true); }   // modo foto: quinas, texturas e decoração no prédio novo
+        if (S.foto) { applyFotoQuinas(S, true); if (_fotoTexMap) applyFotoTex(S, true); applyFotoDecor(S, v, true); applyFotoPlantas(S, true); }   // modo foto: quinas, texturas e decoração no prédio novo
         S.scene.add(S.group);
         applyBuildPhase(v);
+        parreiraEstacao(S);   // prédio novo: folhagem da parreira no mês atual
         resize3D(v);
         S._dirty = true;   // reconstruiu → precisa desenhar
     }
@@ -6470,6 +7546,116 @@
         S._dirty = true;
     }
 
+    // ── Plantas do modo foto ─────────────────────────────────────────────────
+    // Arbustos reais (Poly Haven, CC0, texturas de 512 com recorte): a cerca viva e os canteiros guardam
+    // slots (plantasExt.userData.slots: id, n, e, base z0, altura h, largura w) e no modo foto cada slot vira
+    // uma instância do modelo (1 InstancedMesh por variante). Trepadeiras e parreira ('parede'/'teto') trocam
+    // os tufos por cartões de folha recortada; a cor do material original continua (a parreira muda com o mês).
+    const _texFolha = {};
+    function texFolha(tipo) {
+        if (_texFolha[tipo]) return _texFolha[tipo];
+        const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+        const c = cv.getContext('2d'); let sd = tipo === 'uva' ? 5 : 3;
+        const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        const folha = (x, y, a, L, W) => {                     // folha clara (o material tinge), nervura um pouco mais escura
+            c.save(); c.translate(x, y); c.rotate(a);
+            const l = 0.78 + rnd() * 0.22; c.fillStyle = `rgb(${235 * l | 0},${245 * l | 0},${225 * l | 0})`;
+            c.beginPath();
+            if (tipo === 'uva') {                                // folha de videira: 5 lóbulos
+                for (let k = 0; k < 5; k++) { const t = -Math.PI / 2 + (k - 2) * 0.62; c.moveTo(0, 0);
+                    c.ellipse(Math.cos(t) * W * 0.45, Math.sin(t) * W * 0.45, W * 0.42, W * 0.30, t, 0, 7); }
+            } else {
+                c.moveTo(0, 0); c.quadraticCurveTo(W, -L * 0.45, 0, -L); c.quadraticCurveTo(-W, -L * 0.45, 0, 0);
+            }
+            c.fill();
+            c.strokeStyle = `rgba(60,80,40,0.35)`; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, tipo === 'uva' ? -W * 0.8 : -L * 0.9); c.stroke();
+            c.restore();
+        };
+        const n = tipo === 'uva' ? 9 : tipo === 'sebe' ? 80 : 46;
+        for (let i = 0; i < n; i++) {
+            const r = Math.sqrt(rnd()) * 96, t = rnd() * 6.28;
+            if (tipo === 'uva') folha(128 + Math.cos(t) * r * 0.8, 128 + Math.sin(t) * r * 0.8 + 30, rnd() * 6.28, 0, 46 + rnd() * 18);
+            else if (tipo === 'sebe') folha(128 + Math.cos(t) * r * 1.15, 128 + Math.sin(t) * r * 1.15, rnd() * 6.28, 20 + rnd() * 10, 7 + rnd() * 4);
+            else folha(128 + Math.cos(t) * r, 128 + Math.sin(t) * r, rnd() * 6.28, 26 + rnd() * 14, 9 + rnd() * 5);
+        }
+        const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+        return (_texFolha[tipo] = tx);
+    }
+    function cartoesFolha(centros, plano) {
+        let sd = 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        const geos = [];
+        centros.forEach(([x, y, z, r]) => {
+            const cfg = { teto: [2, 2.2], parede: [7, 2.5], sebe: [8, 1.7] }[plano];        // cartões por tufo, tamanho / raio
+            for (let k = 0; k < cfg[0]; k++) {
+                const s = r * cfg[1] * (0.8 + rnd() * 0.4), p = new THREE.PlaneGeometry(s, s);
+                if (plano === 'teto') { p.rotateX(-Math.PI / 2 + (rnd() - 0.5) * 0.8); p.rotateY(rnd() * 6.28); }
+                else if (plano === 'parede') { p.rotateZ(rnd() * 6.28); p.rotateX((rnd() - 0.5) * 0.9); p.rotateY((rnd() - 0.5) * 0.9); }
+                else { p.rotateZ(rnd() * 6.28); p.rotateX(rnd() * 6.28); p.rotateY(rnd() * 6.28); }   // sebe: folhas em todas as direções
+                const dz = plano === 'teto' ? 1 : plano === 'parede' ? 0.4 : 0.6;
+                p.translate(x + (rnd() - 0.5) * r * 1.3, y + (rnd() - 0.5) * r * (plano === 'teto' ? 0.5 : 1.2), z + (rnd() - 0.5) * r * dz);
+                geos.push(p);
+            }
+        });
+        const geo = THREE.BufferGeometryUtils.mergeBufferGeometries(geos); geos.forEach(x => x.dispose());
+        return geo;
+    }
+    async function applyFotoPlantas(S, on) {
+        if (!S.group) return;
+        const velho = S.group.getObjectByName('plantasFoto');
+        if (velho) velho.parent.remove(velho);
+        S.group.traverse(m => {
+            const t = m.userData.fotoPlanta;
+            if (!t || !m.isMesh) return;
+            if (t === 'arbusto') { m.visible = !on; return; }
+            if (on && !m.userData.geoOrig) {
+                const tex = texFolha(t === 'teto' ? 'uva' : t === 'sebe' ? 'sebe' : 'miuda');
+                m.userData.geoOrig = m.geometry; m.userData.matOrig = m.material;
+                m.geometry = cartoesFolha(m.userData.centros, t);
+                m.material = new THREE.MeshStandardMaterial({ map: tex, color: m.material.color.clone(), alphaTest: 0.5,
+                                                              side: THREE.DoubleSide, roughness: 0.65, metalness: 0, envMapIntensity: 0.3 });
+                m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+            } else if (!on && m.userData.geoOrig) {
+                m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose(); m.customDepthMaterial = undefined;
+                m.geometry = m.userData.geoOrig; m.material = m.userData.matOrig;
+                delete m.userData.geoOrig; delete m.userData.matOrig;
+            }
+        });
+        parreiraEstacao(S);   // cor do mês no material ativo (cartões ou tufos)
+        S._dirty = true;
+        const ext = S.group.getObjectByName('plantasExt');
+        if (!on || !ext || !THREE.GLTFLoader) return;
+        const alvo = S.group, porVar = new Map();
+        const ids = [...new Set(ext.userData.slots.map(sl => sl.id))];
+        const modelos = {};
+        await Promise.all(ids.map(async id => { try { modelos[id] = await loadDecor(id); } catch (e) { console.warn('Planta indisponível:', e.message); } }));
+        if (S.group !== alvo || !S.foto) return;
+        const tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+        ext.userData.slots.forEach(sl => {
+            const md = modelos[sl.id]; if (!md) return;
+            const vars = []; md.traverse(o => { if (o.isMesh) vars.push(o); });
+            const vm = vars[Math.floor(sl.v * vars.length) % vars.length];
+            if (!vm.geometry.boundingBox) vm.geometry.computeBoundingBox();
+            const b = vm.geometry.boundingBox, t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+            const mtx = new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z);
+            mtx.premultiply(tmp.makeScale(sl.w / Math.max(t.x, t.z), sl.h / t.y, sl.w / Math.max(t.x, t.z)));
+            mtx.premultiply(tmp.makeRotationFromQuaternion(q.setFromAxisAngle(Y, sl.giro)));
+            mtx.premultiply(tmp.makeTranslation(sl.e, sl.z0, -sl.n));
+            if (!porVar.has(vm)) porVar.set(vm, []);
+            porVar.get(vm).push(mtx);
+        });
+        const grupo = new THREE.Group(); grupo.name = 'plantasFoto';
+        porVar.forEach((ms, vm) => {
+            const im = new THREE.InstancedMesh(vm.geometry, vm.material, ms.length);
+            ms.forEach((m, i) => im.setMatrixAt(i, m));
+            im.castShadow = true; im.receiveShadow = true;
+            if (vm.material.map) im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: vm.material.map, alphaTest: 0.5 });
+            im.userData.semDispose = true; im.userData.noWalk = true;
+            grupo.add(im);
+        });
+        S.group.add(grupo);
+        S._dirty = true;
+    }
+
     function buildFoto3D(v, host, S) {
         const bar = host.querySelector('.scene3d-toolbar');
         if (!bar) return;
@@ -6486,6 +7672,7 @@
         if (S.foto) {
             S.foto.dispose(); S.foto = null;
             applyFotoDecor(S, v, false);
+            applyFotoPlantas(S, false);
             applyFotoTex(S, false);
             applyFotoQuinas(S, false);
             btn.textContent = 'Modo foto: desligado';
@@ -6500,6 +7687,7 @@
             try { await loadFotoTex(); applyFotoTex(S, true); }
             catch (e) { console.warn('Texturas do modo foto indisponíveis:', e.message); }
             applyFotoDecor(S, v, true);   // assíncrono: os modelos aparecem quando terminam de carregar
+            applyFotoPlantas(S, true);    // idem: arbustos reais e cartões de folha
             btn.textContent = 'Modo foto: ligado';
         } catch (e) {
             console.warn('Modo foto indisponível:', e.message);
@@ -6536,12 +7724,12 @@
         const f2 = S.group.getObjectByName('floor2');
         const laje2 = S.group.getObjectByName('laje2');
         const drain = S.group.getObjectByName('drainV3');
-        const noun = (v === 'v3') ? 'Telhado' : 'Laje';
+        const noun = (isV3(v)) ? 'Telhado' : 'Laje';
         if (roof) {
             filtra(roof, () => false);
             // Etapa: laje à mostra da laje da casa (fase 4) até a garagem pronta; o telhado do V3
             // só vem com o sobrado. Versão completa: começa oculta (botão) — também ao voltar de uma etapa.
-            if (parcial) roof.visible = (v !== 'v3') && ph >= 4;
+            if (parcial) roof.visible = (!isV3(v)) && ph >= 4;
             else if (v === 'v1' || S._etapaParcial) roof.visible = false;
             if (parcial || S._etapaParcial) botao(/set3DRoof/, noun + ': ' + (roof.visible ? 'visível' : 'oculto'));
         }
@@ -6595,10 +7783,10 @@
         if (!roof) return;
         S._dirty = true;
         const ph = faseDe(v);
-        const noun = (v === 'v3') ? 'Telhado' : 'Laje';
+        const noun = (isV3(v)) ? 'Telhado' : 'Laje';
         // V3: o telhado é EXCLUSIVO do 2º pavimento — não pode ser revelado com o 2º piso
         // oculto (senão apareceria "solto" sobre o térreo). Mostre o 2º piso primeiro.
-        if (v === 'v3') {
+        if (isV3(v)) {
             const f2 = S.group.getObjectByName('floor2');
             if (f2 && !f2.visible && !roof.visible) {
                 btn.textContent = noun + ': oculto (mostre o 2º piso)';
@@ -6645,7 +7833,7 @@
                 if (drain) drain.visible = false;   // dreno some com o telhado
                 const laje2 = S.group.getObjectByName('laje2');
                 if (laje2) laje2.visible = false;   // laje 2 também
-                const noun = (v === 'v3') ? 'Telhado' : 'Laje';
+                const noun = (isV3(v)) ? 'Telhado' : 'Laje';
                 const host = document.getElementById('scene3d-' + v);
                 const rbtn = host && [...host.querySelectorAll('.scene3d-toolbar button')]
                     .find(b => /set3DRoof/.test(b.getAttribute('onclick') || ''));
@@ -6669,16 +7857,16 @@
             { nome: 'Entrada', n: 3.42, e: FACE.O - 1.5, yaw: 0 },
             { nome: 'Estar', n: 6.30, e: FACE.O + 0.9, yaw: -10 },
             { nome: 'Cozinha', n: 5.40, e: 22.40, yaw: 55 },
-            { nome: v === 'v3' ? 'Despensa' : 'Dormitório', n: 3.30, e: 23.70, yaw: 165 },
+            { nome: isV3(v) ? 'Despensa' : 'Dormitório', n: 3.30, e: 23.70, yaw: 165 },
             { nome: 'Lavanderia', n: 4.10, e: 20.55, yaw: -90 },
             { nome: 'Banho', n: 4.10, e: 19.10, yaw: -90 },
             { nome: 'Quintal', n: 4.80, e: 30.0, yaw: 180 },
         ];
-        if (v === 'v2' || v === 'v3') {
+        if (v === 'v2' || isV3(v)) {
             P.push({ nome: 'Garagem', n: 6.50, e: 10.0, yaw: 0 });
             P.push({ nome: 'Pé da escada', n: 2.80, e: 21.80 + OE, yaw: 90 });   // no vestíbulo, olhando o 1º lance (norte)
         }
-        if (v === 'v3') {
+        if (isV3(v)) {
             P.push(
                 { nome: '2º · Estar', n: 3.40, e: 20.20 + OE, yaw: 0, nivel: 1 },
                 { nome: '2º · Cinema', n: 6.40, e: 24.80 + OE, yaw: 180, nivel: 1 },
@@ -6698,8 +7886,8 @@
             { n: 6.20, e: 18.90 }, { n: 6.20, e: 23.10 }, { n: 3.40, e: 23.15 },
             { n: 3.40, e: 19.10 }, { n: 3.40, e: 20.55 }, { n: 3.40, e: 17.70 },
         ];
-        if (v === 'v2' || v === 'v3') R.push({ n: 6.50, e: 12.40 });
-        if (v === 'v3') R.push(...[
+        if (v === 'v2' || isV3(v)) R.push({ n: 6.50, e: 12.40 });
+        if (isV3(v)) R.push(...[
             [3.40, 21.00], [6.20, 23.90], [6.20, 27.90], [3.40, 26.70], [3.40, 29.30], [4.40, 15.10],
             [3.30, 17.90], [5.10, 17.90], [6.25, 18.50], [8.60, 15.50], [9.20, 19.40],
         ].map(([n, e]) => ({ n, e: e + OE, nivel: 1 })));
@@ -6837,7 +8025,7 @@
             w.salvo = { pos: cam.position.clone(), alvo: S.controls.target.clone(), fov: cam.fov, near: cam.near,
                         vis: [roof, f2, drain, telha, laje2].map(o => o && o.visible), roofY: roof && roof.position.y };
             if (f2) f2.visible = true;
-            if (roof) { roof.visible = true; if (v === 'v3') roof.position.y = CEIL3D + COB.laje; }
+            if (roof) { roof.visible = true; if (isV3(v)) roof.position.y = CEIL3D + COB.laje; }
             if (drain) drain.visible = true;
             if (laje2) laje2.visible = true;
             if (telha) telha.visible = !(espB && espB.visible);
@@ -7209,7 +8397,7 @@
             maxNativeZoom: 18, maxZoom: 25
         }).addTo(map);
 
-        const overlay = L.layerGroup((v === 'v3') ? v3Layers() : buildLayers(v)).addTo(map);
+        const overlay = L.layerGroup(isV3(v) ? v3Layers(v) : buildLayers(v)).addTo(map);
         maps[v] = map;
         map._overlay = overlay;
 

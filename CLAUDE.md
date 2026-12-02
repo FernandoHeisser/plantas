@@ -377,13 +377,16 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `z3d: n` | Base acima do piso em metros (padrão 0) |
 | `no3d: true` | Não gerar volume 3D |
 | `m3d: 'tipo'` | Usa builder dedicado em `FURN3D` |
-| `rot3d: graus` | Gira o modelo 3D do móvel (anti-horário visto de cima; 180 = cabeceira ao sul). Hoje só o 2º piso (`f2Moveis`) aplica. |
+| `fase3d: 'gar'` | Móvel da garagem/núcleo: no 3D só aparece com a garagem pronta (`PH.gPronto`), não nas etapas da obra. `rect` e `circ` repassam |
+| `rot3d: graus` | Gira o modelo 3D do móvel (anti-horário visto de cima; 180 = cabeceira ao sul). Hoje só o 2º piso (`f2Moveis`) aplica. `rect` e `circ` repassam `rot3d` e `acab3d` ao GEO |
 
 ### Tipos de móveis (`FURN3D`)
 
 | Tipo | Móvel |
 |---|---|
 | `rug` | Tapete plano fosco (respeita `z3d`); `acab3d: 'la'` = lã de trama grossa (`texLa`) com borda |
+| `monitores` | 2 monitores de 27" num pedestal duplo, tela p/ **norte**, + teclado e mouse. Rect = área sobre a mesa (`s.n` = fundo), base em `z3d` (tampo 0,76) |
+| `cadeiraEscr` | Cadeira de escritório (usar com `circ`): base estrela de 5 rodízios, coluna a gás, assento, encosto no lado **norte** (olha p/ o sul) e braços. Cor em `s.color`; `rot3d` gira (270 = olha p/ oeste) |
 | `tv` | TV fina, tela desligada com reflexo. Altura 16:9 a partir da largura (`dn`), base em `z3d` (padrão 0,80). Sala: 55" (1,23 m) |
 | `cortina` | Cortina de linho aberta (maço franzido): plano ondulado do piso a `h3d`, ondas ao longo de mE, trilho embutido no forro. Marcada `foto: 'tecido'` |
 | `arandela` | Arandela (usar com `circ`: centro da cúpula, `r`, `z3d`, `h3d`): espelho e braço de latão saindo da parede + cúpula de linho com difusor quente. `acab3d` = lado da parede: `'O'` (padrão), `'L'`, `'S'`, `'N'` |
@@ -398,11 +401,24 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `puff` | Puff de apoio dos pés: bloco estofado sobre pés baixos. `h3d` = altura (0,42). Cor em `s.color` |
 | `mesaLateral` | Mesa lateral redonda com abajur de linho (usar com `circ`: `r` = raio do tampo, `h3d` = altura do tampo) |
 | `roupeiro` | Roupeiro de closet até o teto: portas de giro de ~0,50 (rodapé → 2,18) + maleiro (2,20 → teto), puxadores verticais de latão. `acab3d` = lado da frente (`'N'`/`'S'`/`'O'`/`'L'`) + opcional `e<i>` = porta i com espelho de corpo inteiro (ex.: `'O e1'`); `correr` = folhas de correr do rodapé ao teto (~0,95) em 2 trilhos, o espelho ocupa a folha inteira |
+| `moduloSofa` | Módulo de sofá modular (módulos soltos que se reorganizam): base recuada escura, estrado e assento baixos e fundos; `acab3d` = lados com encosto (`'N'`, `'S'`, `'L'`, `'O'`, combinados) ou `''` = pufe. Cor em `s.color` (padrão `COR_INT.sofa`) |
+| `criado` | Criado-mudo de madeira mel sobre 4 pés, costas na parede **sul** (frente p/ norte): gaveta em cima e porta fechada embaixo, puxadores de latão. `h3d` = altura do tampo |
+| `cabeceiraEst` | Cabeceira estofada de parede, costas na parede **sul**: gomos verticais de linho areia (~0,20) sobre base fina. `z3d` = base, `h3d` = altura, `dn` = espessura |
 | `bancoSapateira` | Banco do closet, costas na parede **norte** (frente p/ sul): caixa na cor do armário, assento estofado de linho areia e sapateira aberta ripada embaixo (2 prateleiras). `h3d` = altura do assento |
 | `boxSuite` | Box até o teto encostado na parede sul (com misturador, ducha de mão em barra deslizante e nicho embutido com prateleira de pedra na parede oeste, dentro do box): frente norte (fixo a oeste + folha de correr a leste) + lateral fixa a leste, perfis e ducha no metal do banho (`acab3d: 'cobre'`). `parede` = de parede a parede (sem lateral); `inv` = folha de correr a oeste; `viga` = lateral só até o fundo da viga do teto (2,25) |
 | `revest` | Revestimento de parede: painel de 8 mm em porcelanato off-white fosco 60 × 30 deitado, rejunte aparente (`texPorcelanato`), UV em tamanho real, `polygonOffset` negativo (vence a parede coplanar). **Passar `h3d`** (sem ele o rect vale 0,45); `z3d`/`h3d` para recortes de vãos |
 | `acessVaso` | Porta-papel + ducha higiênica de parede, costas na parede **oeste**, no metal do banho (`acab3d: 'cobre'`) |
 | `rack` | Rack baixo + pés + ranhura |
+| `bicicletas` | 2 bicicletas deitadas na parede **sul** (frente p/ norte), em alturas e posições desencontradas, presas pelo quadro em ganchos; ~0,50 de fundo com o guidão. `s.n` = face da parede |
+| `wallbox` | Carregador de carro elétrico de parede, costas na parede **leste** (frente p/ oeste): caixa branca, frente escura com anel de LED verde, cabo enrolado num suporte ao lado e eletroduto até o piso. `z3d` = base (1,10) |
+| `balizador` | Balizador de escada embutido (0,12 × 0,07), luz quente rebatida p/ baixo. `acab3d` = lado p/ onde a luz olha (`'L'`, `'O'`, `'N'`, `'S'`); `z3d` = base |
+| `estanteMetal` | Estante de aço aberta (depósito): 4 montantes de cantoneira e prateleiras a cada ~0,40 até `h3d` |
+| `pisoExt` | Piso externo da varanda (V3): placa fina de porcelanato cimentício 60 × 60 greige antiderrapante (`texPisoExt`, UV em tamanho real). `h3d` = espessura (0,012) |
+| `cadeiraExt` | Cadeira de área externa: estrutura de teca, assento e encosto estofados em tecido náutico cru; encosto na ponta **sul** (`s.n`, olha p/ o norte) |
+| `mesaExt` | Mesinha redonda de área externa (usar com `circ`): tampo de madeira sobre 3 pés. `h3d` = altura do tampo (0,50) |
+| `vasoExt` | Vaso grande de cerâmica grafite com uma oliveira pequena (usar com `circ`: `r` = boca, `h3d` = altura do vaso) |
+| `arandelaExt` | Arandela externa quente (`LUZ.quente`): lanterna de metal preto com vidro jateado aceso, costas na parede **sul** (`s.n`). `z3d` = base, `h3d` = altura |
+| `bananeira` | Touceira de bananeira (usar com `circ` + `ext3d`/`extZ3d: grade(e)` p/ assentar no terreno em declive): 4 pseudocaules de 2,2 a 3,4 m, folhas largas arqueadas, folhas secas penduradas e um cacho com o coração |
 | `movel` | Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. `acab3d` = lado da frente (`'N'`, `'S'`, `'O'`, `'L'`). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra; aéreo (`z3d` > 1) = puxador embaixo |
 | `fornoBancada` | Forno elétrico de bancada solto, frente p/ **norte**: corpo grafite, porta de vidro escuro com puxador, botões à direita. Base em `z3d` (tampo) |
 | `microondas` | Micro-ondas solto, frente p/ **norte**: corpo claro, visor escuro, painel à direita. Base em `z3d` |
@@ -432,7 +448,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `shelf` | Estante vazada divisória: montantes + 5 prateleiras + livros coloridos + folhagens |
 | `benchcorner` | Canto alemão: banco em **L** (assento 0→0,45 + encosto 0,45→0,85). Driver = **bbox do L** (rect transparente no 2D); encostos na face **N + L** (mN/mE altos). Bancos visíveis no 2D são `rect{no3d:true}` separados. |
 | `plafon` | Plafon de rattan rente ao teto (usar com `circ`: `r`, `z3d` = base, `h3d` = altura): tambor trançado + difusor quente + canopla de latão. **Hoje sem uso** (saiu pela regra de iluminação) |
-| `luzTeto` | Luz de teto de embutir (usar com `circ`: `r`): aro branco rente ao forro + difusor. `acab3d` = `'fria'` (limpeza, padrão) ou `'neutra'` (banheiros e closet); cores em `LUZ` |
+| `luzTeto` | Luz de teto de embutir (usar com `circ`: `r`; `z3d` = forro mais baixo, ex.: sob a escada): aro branco rente ao forro + difusor. `acab3d` = `'fria'` (limpeza, padrão) ou `'neutra'` (banheiros e closet); cores em `LUZ` |
 | `wallcab` | Armário **aéreo**, frente p/ **SUL** (costas na parede norte). Carcaça + porta + fenda central + puxadores na base. Usa `z3d` (base) + `h3d`. |
 | `wallcabW` | Armário **aéreo**, frente p/ **OESTE** (costas na parede leste, mE=s.e+s.de). `wallcab` espelhado — usado na coluna da geladeira. |
 | `wardrobeE` | Guarda-roupa com portas voltadas p/ **LESTE** (costas na parede oeste). Espelho do `wardrobe` — usado no quarto (parede oeste mE=28,5). |
@@ -598,14 +614,18 @@ Como os dois telhados do V3 caem p/ o **NORTE** (oposto ao caimento sul do V1), 
 junta nos **beirais norte** — lado oposto à frente/rede pública (mE 0). Bloco `if (rv === 'v3')`
 em `buildBuilding3D` (logo antes do 2º pavimento) monta o grupo **`drainV3`**:
 
-- **Calhas** (U raso, `box3d`, `gutMat`) sob cada beiral norte: **garagem** mN 11,4 (mE 7,5→16,87,
-  junta) e **casa** mN 8,4 (mE 16,5→26,5). Caem p/ o oeste (esquemático — sem inclinação visível).
+- **Calhas** (U raso, `box3d`, `gutMat`) na borda norte de cada água, com as **mesmas bordas do `addShed`**
+  (não números soltos): **garagem** mN `10,5 + COB.beiral` = 11,1 (mE do beiral oeste até o beiral leste sobre
+  a junta) e **casa** mN `EIXO.N + BN_N` (mE `e0`→`e1`). Topo 3 cm acima da borda de baixo da telha. Caem p/ o
+  oeste (esquemático, sem inclinação visível). Antes a da garagem ficava em mN 11,4 (beiral de 0,90 suposto) e
+  flutuava 0,30 m à frente do telhado.
 - **Prumadas** (`mkPipe3` Ø, cilindro): **garagem 2×Ø100** (`RP=0,05`) — **uma em cada coluna de
   canto NORTE**, descendo coladas à coluna (`gColN=10,5+RP`, face norte): `g1` no canto **NW**
   (lote mE 13,60) e `g2` no canto **NE/junta** (lote mE 22,27). **A coluna do meio NÃO leva cano.**
   Ambos caem em pilar cego (fora das janelas norte da garagem) e no recuo. **casa 1×Ø100** na
   **coluna de canto NW / junta**, **colada na face norte da parede** (`mN 7,65`, não mais flutuando
-  em mN 8,4 à frente da janela do acesso / entrada). Joelho (esfera) no pé de cada uma.
+  em mN 8,4 à frente da janela do acesso / entrada). Cada prumada sai do **bocal no fundo da calha**, faz um
+  **desvio a 45°** até a parede e desce (`prumada(e, n, pé, eaveN)`); joelho (esfera) nas dobras e no pé.
 - **Coletor Ø150** (`RC=0,075`) rente à **divisa norte** (mN 11,9, `DZ=−11,9`): nós `N_h`(mE 16,9)→
   `N_g2`(16,77, junta)→`N_g1`(8,10, canto NW)→`N_c`(0,1, quina frente-norte)→`N_k`(0,1, mN 0,4). Laterais dos pés das
   prumadas sobem até o coletor. Invert **desce monotonicamente** (−0,55 → −0,88) = caimento contínuo
@@ -812,6 +832,19 @@ visível no passeio.
     `parede: 'sul'` encosta a face fina na parede.
   - Os clones compartilham geometria e material com o modelo em cache (`_decorCache`), por isso levam
     `userData.semDispose`, e o `disposeObject3D` os ignora.
+- **Plantas (`applyFotoPlantas`, pedido do cliente: plantas mais realistas)** — só no modo foto; o modo normal continua com os tufos:
+  - Os tufos da área externa do V3.1 são fundidos por tipo e cor no grupo `plantasExt` e marcados `userData.fotoPlanta`
+    com os centros em `userData.centros`. Tipos: `'arbusto'` (canteiro do muro norte), `'sebe'` (cerca viva sul),
+    `'parede'` (trepadeiras do muro norte e da grade sul); a parreira do V3 usa `'teto'`.
+  - `'arbusto'` some e os slots de `plantasExt.userData.slots` viram plantas reais instanciadas (`InstancedMesh` por variante
+    do modelo): vinca `periwinkle_plant` e arbusto baixo `shrub_03` (Poly Haven, CC0, em `modelos/`, texturas de 512 com o
+    recorte do `Alpha` no PNG da cor). Cada arquivo traz várias variantes lado a lado; o slot escolhe uma (`v`).
+  - `'sebe'`, `'parede'` e `'teto'` trocam a geometria por **cartões de folha** (`cartoesFolha`: planos com folhas recortadas
+    desenhadas em canvas, `texFolha`: `'sebe'` miúda e densa, `'miuda'` da trepadeira, `'uva'` lobada da parreira), `alphaTest`
+    + `customDepthMaterial` para a sombra seguir as folhas. A cor do material original continua (a parreira muda com o mês:
+    `parreiraEstacao` é chamada de novo ao ligar e desligar).
+  - Ao desligar, a geometria e o material guardados (`geoOrig`/`matOrig`) voltam. Texturas de folha ficam no keep-set do `disposeObject3D`.
+  - Não há modelo CC0 das espécies exatas (murta, podocarpo, camélia, jasmim); arbustos glTF esticados ficaram ralos, por isso a cerca viva é de cartões.
 - **Tapete da sala** (V1/V2/V3, 2,0 × 1,6 de lã de trama grossa, `rug` com `acab3d: 'la'` → `texLa` + borda, layout
   normal, não só modo foto): do pé do rack até a frente do sofá, delimitando a sala.
 
@@ -963,10 +996,9 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Exceções, luz neutra** (4000 K, `LUZ.neutra`, cor real): spots de preparo sob os aéreos da cozinha (`SPOT_LUZ`), teto e
   espelho dos banheiros, e o closet (ver a cor da roupa).
 - **Luzes quentes já postas:** arandelas da sala (TV), do hall (parede leste, entre o armário e o espelho), da suíte e do
-  quarto 1 (sobre os criados), do quarto 2 (cabeceira a oeste), do estar do 2º (dos dois lados da TV) e do escritório; abajur
+  quarto 1 e do quarto 2 (sobre os criados), do estar do 2º (parede da junta, sobre as pontas do sofá) e do escritório; abajur
   da mesa lateral da suíte. **Neutra:** barra sobre o espelho do banho do térreo (`luzEspelho`).
-- Áreas de serviço (lavanderia, despensa, rouparia, corredor) só têm a luz de teto. Os banheiros do 2º piso ganham a luz do
-  espelho quando forem revisados.
+- Áreas de serviço (lavanderia, despensa, corredor) só têm a luz de teto. Os banheiros têm luz neutra sobre o espelho.
 
 ### Hall de entrada (V1/V2/V3)
 - **Armário de entrada** (`armEntrada`, 1,14 × 0,40, até o teto) no canto sul, atrás da porta aberta (a folha para em mN 2,97;
@@ -977,6 +1009,7 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Luz própria:** luz de limpeza fria de embutir no centro do teto (`luzTeto`; antes era um plafon de rattan).
 - **Porta-chaves** (`portaChaves`, 0,30 × 0,18, base 1,40) na parede oeste, logo ao norte da porta (lado da fechadura).
 - Guarda-chuva fica na garagem (decisão do cliente).
+- **No V3 o armário de entrada, o capacho e o porta-chaves saem do hall e vão para o vestíbulo** (ver abaixo): o hall fica com o espelho e a arandela.
 
 ### Banho do térreo (V1/V2/V3) — revisado (banho social, pouco usado para tomar banho)
 - **Box até o teto** (`shower` com `acab3d: 'teto'`, pedido do cliente: o vapor não passa para o resto do banho), de parede a
@@ -998,6 +1031,43 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Toalheiro de barra cromado simples** (`toalheiro`, 0,60, a 1,20) na parede oeste, na saída do box e de frente para a pia.
   Sem aquecimento: o banho é mais social (decisão do cliente).
 - **Espelho bisotado** (`espelho` com `acab3d: 'bisote'`, 0,80 × 0,70, de 1,25 a 1,95) colado no azulejo sobre a bancada, sem moldura.
+
+### Varanda norte (só V3) e quintal
+- **Varanda (V3):** a plataforma 3 × 3 m da porta de vidro (existe no V2/V3, nível da garagem) ganha, **só no V3** (decisão do cliente),
+  um **pergolado de madeira com parreira de uva** (opção bioclimática escolhida pelo cliente): 2 pilares 12 × 12 na ponta norte,
+  viga norte e viga de apoio na parede (2,60 → 2,75), 7 caibros (2,75 → 2,90) com balanço de 0,20. Fica sob o beiral da laje 1
+  (fundo a 3,00). 3D manual em `buildBuilding3D` (`rv === 'v3'`, `_ph = PH.acabS`); 2D tracejado no bloco da garagem.
+  - **Folhagem pelo mês do slider** (`parreiraEstacao`, chamada por `setSun3D` e pelo `init3D`): grupo `parreira` com 4 lotes de
+    tufos (`userData.folhas`); `PARREIRA_FOLHA` = fração por mês (cheia nov–mar, 3/4 em abr e out, 1/4 em mai e set, galhos nus
+    jun–ago); amarelada em abr/mai, verde-claro em set/out; cachos de uva (`userData.uvas`) em jan/fev. Os filhos do grupo não
+    têm carimbo `ph`, então o `applyBuildPhase` não mexe na estação.
+  - **Móveis** (`fase3d: 'gar'`): piso cimentício (`pisoExt`), oliveira no vaso a oeste da porta (`vasoExt`), 2 cadeiras olhando
+    p/ o norte com mesinha entre elas (`cadeiraExt`, `mesaExt`; 1,80 livre da porta até a escada) e arandela quente entre a porta e
+    a janela da sala (`arandelaExt`). Sem balizador (a escada leste não tem parede; a arandela ilumina).
+- **Quintal (V1/V2/V3):** **3 bananeiras** (`bananeira`) na faixa permeável, a 1,7 m da cerca dos fundos (mE 38,3 do lote;
+  mN 2,2 / 6,25 / 10,3). A sombra cai no próprio lote, longe da casa. Sobre a fossa, o filtro e o sumidouro: só grama (raiz estraga).
+  Faixa entre a casa e a faixa permeável fica livre para a área gourmet (V4).
+
+### V3.1 — área externa (herda o V3; o V3 fica igual)
+Rota `/v3.1`, chave `v31`, `isV3(v)` = v3 ou v31 (tudo do V3 vale no V3.1). Cotas na tabela **`EXT31`** (coordenadas
+renderizadas, com `OE`; `z` = piso acabado em relação à calçada). 2D em `ext31Layers()` (chamado no bloco da varanda),
+3D manual em `ext31Build3D(g)` (fim do bloco da varanda) + muros no bloco dos muros (`rv === 'v31'`).
+- **Pisos seguindo o declive** (decisão do cliente: nada de piso alto com degrau nas bordas): casa/varanda +0,30 →
+  **terraço norte 0,00** (mN 7,75→11,75 × mE 20→25,1, aberto, roda de chimarrão com 5 `cadeiraExt` girados por `rot3d`) →
+  **gourmet −0,30** (mN 4,40→11,75 × mE 25,1→30,2) → grama. Cada salto = 2 degraus de 0,15. Contrapiso desce até `grade`.
+  Escada leste da varanda e dos fundos terminam no nível novo (`extStairs(..., baseY)`).
+- **Gourmet coberto** (só ele; o cliente não quer toldo): pilares e vigas de madeira, forro de madeira, telha sanduíche
+  (2,40 → 2,55), coberto até mN 10,60. Churrasqueira de alvenaria na borda leste (boca p/ oeste, chaminé 0,90 acima do
+  telhado), bancada com pia (`movel`), mesa de 8 (`table` + `chair`), rede entre os pilares do norte. Fica ao norte da janela
+  leste da despensa e fora do sumidouro (o pilar SE foi puxado p/ mE 29,30).
+- **Muro norte 1,80** (`EXT31.muroN`; V1.1–V3 continuam com 2,00): canteiro elevado de 0,45 ao pé (mN 11,75→12,35);
+  trepadeira em cabos atrás do terraço, ripado de madeira atrás do gourmet. Objetivo do cliente: não parecer "pátio de cadeia".
+- **Divisa sul real** (`EXT31.sul`): muro baixo 1,10 + grade 0,80 (existente; o vizinho é levemente mais baixo e tem janelas
+  para o lote). Sem muro novo: **cerca viva** — murta no chão a 0,6 m do muro (mE 8,5→19), podocarpo em jardineira (23→27,2,
+  frente às janelas), camélia em jardineira (27,7→31,2, onde o esgoto passa perto) e no chão (31,8→36,6), trepadeira na grade.
+  **Corredor sul livre** p/ a mangueira do limpa-fossa e a infra. O declive N-S não é modelado (o perfil é só L-O).
+- **Quintal:** varal giratório no gramado (`EXT31.varal`) e pisantes do degrau do gourmet até ele. Faixa permeável e sumidouro
+  ficam sem construção.
 
 ### Lavanderia e despensa
 - **V1/V2:** lavanderia com tanque e máquina; dormitório mobiliado (cama, guarda-roupa).
@@ -1159,6 +1229,7 @@ elas (pedido do cliente; substituiu o antigo slider 🏗 do V1):
 | V2.2 | `/v2.2` | v3 | 13 | + paredes estruturais (alvenaria) |
 | V2.3 | `/v2.3` | v3 | 14 | + drywall |
 | **V3** | `/v3` | v3 | 99 | sobrado completo |
+| **V3.1** | `/v3.1` | v31 | 99 | + área externa (terraços, gourmet, muros, cerca viva) |
 
 - **Fonte única:** tabela `ETAPAS` (chave → `base`, `fase`, `rota`). `ver` = versão base (painéis,
   cenas e mapas são só das 4 versões); `etapa` = chave do menu; `buildPhase` = fase. `faseDe(v)`
@@ -1310,6 +1381,20 @@ telha por dentro).
   do E1, 0,70 × 2,00 por causa do lance de cima; `VEST.dep`); a parede vestíbulo × depósito é cega. 3D manual (`box3d`), 2D `no3d`.
 - Esperas do V2 = pilares com `sobe`.
 
+**Garagem, vestíbulo e depósito — móveis** (revisados em 2026-12-02; bloco da garagem em `buildLayers`, `fase3d: 'gar'`):
+- **Garagem (V2/V3):** 2 vagas, uma de cada lado do G5; sem freezer. Parede sul: **bicicletas deitadas** entre G1 e G2
+  (`bicicletas`, 2,70 × 0,50) e **armário fechado até o teto** de G2 até 0,95 antes da porta do vestíbulo (`movel` `'N'`,
+  2,40 × 0,60; ferramentas, mangueira, produtos do carro, guarda-chuva; a porta do vestíbulo abre p/ a garagem). Parede leste
+  (oeste do núcleo, entre a porta do depósito e o E3): **carregador de carro elétrico** (`wallbox`, base 1,10; circuito próprio).
+  4 luzes frias de teto, uma por painel sobre as vagas.
+- **Vestíbulo:** luz fria no teto (V2/V3). **No V3 é parte da casa** (pedido do cliente: quem desce do 2º piso não pisa na
+  garagem, o lado sujo): tapete do lado de dentro da porta da garagem, **armário de entrada** (`armEntrada`, sai do hall) na
+  parede sul, canto leste, e **porta-chaves** na parede oeste, entre o canto sul e a porta.
+- **Escada:** **balizadores quentes** (`balizador`) a 0,30 do degrau, um a cada 3 degraus: parede entre os lances (face leste
+  no 1º lance, oeste no 2º) e parede norte do patamar.
+- **Depósito:** estantes de aço abertas de 0,30 (`estanteMetal`) na parede entre os lances, 1,80 ao sul e 1,15 onde o lance
+  baixa (corredor de 0,60); fundo sob o patamar (~1,25) livre p/ malas; luz fria sob o degrau mais alto (`luzTeto` com `z3d` 2,33).
+
 **Estrutura do 2º piso (no grupo `floor2`):** **garagem** = pilares `GPIL` com `sobe` (todos: E2 e E4
 substituem o G6 na junta; E1 e E3 apoiam a viga da linha 20,25, onde chega a viga G4–G5 — sem eles
 ela ficaria com 8,30 m sem apoio) + grelha `GVIGA_EO`/`GVIGA_NS` no teto; **casa** = pilares e vigas
@@ -1320,12 +1405,17 @@ Pórticos independentes pela junta. Helpers locais `col2`/`beamEW`/`beamNS`.
 artifact "Segundo piso do sobrado"). Coordenadas de código:
 - **Estar em L (cinema / video game, 25 m²)**: faixa sul mE 19,25→25,3 × mN 2,0→4,75, cruzando a junta
   pela passagem `F2_JUNTA_VAO` (mN 2,2→4,1, entre G3 e E2, 2,25 de altura), + braço norte na casa
-  (mE 22,5→25,3). TV na parede cega da junta, no braço norte. A escada chega aqui.
+  (mE 22,5→25,3). A escada chega aqui. **Layout C (escolha do cliente, depois de comparar ~14 esboços):** TV 75" na parede da
+  suíte (braço norte) sobre painel ripado e rack de palhinha; **sofá modular em L** de módulos soltos (`moduloSofa`; vira um
+  "ninho" para ver filme) encostado na parede da junta, com a ponta sob a janela norte, a ≈2,3 m da TV; **2 poltronas leves juntas
+  no leste** (de costas p/ a parede sul, com mesa lateral), para puxar quando vem mais gente. **Pilar solto P9** (0,25 × 0,15, na
+  linha da parede suíte × banho, que não entra no estar) fica junto da ponta sul do sofá, fora da visão: TV na parede sul foi
+  descartada porque ele tapava a tela. Caminho da escada à suíte: passagem da junta → entre o sofá e o rack → porta da suíte.
 - **Suíte** (casa, norte, 15,6 m²): porta na ponta norte da parede oeste (`EIXO.BANHO`), cama na parede
   sul. **Quarto → closet → banho** (o cliente não quer banheiro abrindo direto no quarto): closet a
   leste (mE 28,1→30,6), banho da suíte a oeste, sobre a lavanderia (aproveita o encanamento).
-- **Garagem:** escritório no canto sudoeste (14,7 m²); banheiro (sul) com a **rouparia como
-  antecâmara** (rouparia sem janela); corredor mN 5,75→6,75 com guarda-corpo no vão; **quarto 1**
+- **Garagem:** escritório no canto sudoeste (14,7 m²); banheiro (sul, 2,55 × 2,90; a rouparia saiu a
+  pedido do cliente: a parede subiu p/ mN 5,15 e o **roupeiro abre direto p/ o corredor**); corredor mN 5,80→6,75 com guarda-corpo no vão; **quarto 1**
   (noroeste, 15 m²) e **quarto 2 em L** (nordeste, 16,1 m², porta no extremo oeste p/ liberar parede).
 - **Paredes:** alvenaria de 0,20 sobre as vigas (mN 6,85; linha 20,25 e mN 7,65 em volta do vão);
   drywall de 0,10 no resto; parede entre os quartos = drywall acústico (sem viga embaixo).
@@ -1334,8 +1424,11 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   só o banho da suíte fica abaixo: 2 janelas no box, 1,20 (entre P8 e P6) e 1,10 (entre P6 e a parede do closet). Os pilares G8/G11/G10 dividem ou deslocam janelas (quarto 2 norte em 2 panos).
   **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo.
 - **Móveis** em `f2Moveis()` (fonte única 2D + 3D, base no piso do 2º; `rot3d` gira o modelo).
-- **Suíte (em revisão):** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
-  banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cortinas blackout** com face de
+- **Suíte:** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
+  banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cabeceira estofada** de linho areia
+  (`cabeceiraEst`, 2,93 × 1,20, de 0,20 a 1,40) de ponta a ponta atrás da cama e dos criados, com as arandelas presas nela (abafa o
+  banho e o closet atrás e aquece a parede sul); **criados-mudos** de madeira mel com gaveta e porta fechada (`criado`); **tapete de lã**
+  2,80 × 1,40 sob os 2/3 de baixo da cama, até o pé. **Sem TV** (o cinema é ao lado; decisão do cliente). **Cortinas blackout** com face de
   linho areia, do forro ao piso, nas 2 janelas (norte e leste), abertas em maços nas pontas (`cortina`; as do leste com `rot3d: 90`).
   **Canto do cuidado** junto da janela leste: **poltrona de braços verde-oliva + puff** na frente para apoiar o pé (cortar as unhas,
   passar creme; pedido do cliente, que preferiu isso à chaise), olhando para o norte com a luz da manhã de lado, ao norte da área de
@@ -1358,6 +1451,26 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   **2 espelhos bisotados**, cada um ocupando todo o trecho de parede de um lado do pilar P5 (1,28 e 1,18 × 0,70; o pilar fica
   aparente entre eles, decisão do cliente) e uma barra de luz
   neutra sobre cada cuba. **Toalheiro** de cobre na parede oeste, na saída do box (barra a 1,20); porta-papel e ducha higiênica na parede leste, ao lado do vaso (`acessVaso`, `rot3d: 180`). Dentro do box: misturador, ducha de mão em barra, nicho embutido e **prateleiras de pedra no canto do pilar P6** (0,19 × 0,09, a 1,10 e 1,40; pedido do cliente). Os pilares P5/P6 avançam 0,10 da parede porque a parede de baixo (lavanderia × despensa) não sobe; ficam aparentes (decisão do cliente).
+- **Escritório de trabalho e de jogo** (garagem, sudoeste, layout E2, escolha do cliente): mesa 1,95 × 0,70 com 2 monitores
+  (`monitores`) e cadeira de escritório (`cadeiraEscr`) sob a janela sul (luz difusa, de frente para o rosto na videochamada);
+  sofá 2,10 encostado na parede oeste olhando p/ leste (`sofa` com `rot3d: 180`), TV de 65" na parede leste sobre rack de
+  palhinha, a ≈2,2 m; armário fechado até o teto na parede norte (console, controles, papelada); **cortina blackout** na janela
+  oeste (o sol da tarde refletiria na TV), maços atrás das pontas do sofá.
+- **Quarto 1** (garagem, noroeste; uso genérico, ainda sem finalidade: filho, hóspede ou escritório extra): cama de casal com a
+  cabeceira na parede sul, criados e arandelas; **guarda-roupa de correr até o teto na parede leste inteira** depois do giro da porta
+  (2,65 × 0,60, `roupeiro` `'O correr'`; antes portas de abrir com só 0,67 livre na frente), com ≈1,0 m livre até a cama;
+  escrivaninha 1,12 × 0,55 no canto noroeste olhando p/ oeste (luz da janela norte de lado); blackout nas 2 janelas (oeste num maço só,
+  ao sul, para não ficar atrás da escrivaninha).
+- **Quarto 2** (garagem, nordeste, em L; também genérico): **guarda-roupa de correr até o teto na parede oeste** (a de drywall com
+  o quarto 1: a roupa ajuda a isolar o som entre os quartos), 2,15 × 0,60, parando antes da janela norte; cama de casal com a
+  **cabeceira na parede sul do braço** (alvenaria sobre a viga), criados dos dois lados e arandelas; escrivaninha 1,20 × 0,55 sob a
+  janela norte oeste com cadeira; cômoda baixa no recanto da entrada; blackout nas 3 janelas (o pano oeste do norte num maço só, a oeste).
+- **Banheiro dos quartos** (atende os 2 quartos, o escritório e as visitas do estar): mesmas regras dos outros banhos (tudo pode
+  molhar), **neutro como o da suíte** (porcelanato off-white até o teto, pedra off-white) mas com **metais cromados** (menos
+  manutenção; banho de filhos e hóspedes). Box até o teto 1,60 × 0,90 no canto sudoeste (`boxSuite` `'inv'`) com a janela sul
+  inteira dentro (janela deslocada p/ mE 16,75→18,25 para terminar na lateral do box); vaso reto no canto sudeste virado p/ o norte;
+  bancada suspensa de 1 cuba (1,20) na parede oeste com espelho bisotado e luz neutra; toalheiro na saída do box; porta no canto
+  nordeste abrindo p/ dentro. **Roupeiro do corredor** 1,70 × 0,60 até o teto, portas de correr, costas na parede do banheiro.
 - Rebaixos: banheiro dos quartos (aparece no teto da garagem) e banho da suíte. Vão para o engenheiro
   junto com a estrutura nova da garagem.
 
