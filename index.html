@@ -5330,22 +5330,32 @@
         const alvC = fmat('#d9d2c5', { roughness: 0.92 }), terra = fmat('#4a3526', { roughness: 1 });
         const folhas = [fmat('#3f6b2a', { roughness: 0.95 }), fmat('#52803a', { roughness: 0.95 }), fmat('#2f5a24', { roughness: 0.95 })];
         let semente = 7; const rnd = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
-        const tufo = (n, e, z, r, ach) => {
-            const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), folhas[Math.floor(rnd() * 3)]);
-            m.scale.set(1, ach, 0.45); m.position.set(e, z, -n); m.castShadow = true; m.receiveShadow = true; g.add(m);
+        // Tufos fundidos por tipo e cor (poucas malhas). No modo foto (applyFotoPlantas) os 'arbusto' (canteiro) dão
+        // lugar a plantas reais instanciadas nos slots; 'sebe' (cerca viva) e 'parede' (trepadeiras) viram cartões de folha.
+        const plantas = new THREE.Group(); plantas.name = 'plantasExt'; plantas.userData.slots = []; g.add(plantas);
+        const lotes = {};
+        const tufo = (n, e, z, r, ach, tipo) => {
+            const i = Math.floor(rnd() * 3), L = lotes[tipo + i] || (lotes[tipo + i] = { tipo, i, geos: [], centros: [] });
+            const geo = new THREE.IcosahedronGeometry(r, 1); geo.scale(1, ach, 0.45); geo.translate(e, z, -n);
+            L.geos.push(geo); L.centros.push([e, z, -n, r]);
         };
+        const slot = (id, n, e, z0, h, w) => plantas.userData.slots.push({ id, n, e, z0, h, w, giro: rnd() * 6.28, v: rnd() });
         [[M.verde[0], M.verde[1], T.z], [M.ripado[0], M.ripado[1], G.z]].forEach(([e0, e1, z]) => {
             const zt = z + M.alt;
             g.add(box3d(M.n0, e0, 0.10, e1 - e0, grade(e1) - 0.08, zt, alvC));                 // borda do canteiro
             g.add(box3d(M.n0 + 0.10, e0, M.n1 - M.n0 - 0.10, e1 - e0, grade(e1) - 0.08, zt - 0.06, terra));
-            for (let e = e0 + 0.25; e < e1 - 0.1; e += 0.45) tufo(M.n0 + 0.32, e + rnd() * 0.15, zt + 0.02, 0.20 + rnd() * 0.08, 0.9);   // forração/arbustos baixos
+            for (let e = e0 + 0.25; e < e1 - 0.1; e += 0.45) {                                // forração (vinca) e arbustos baixos
+                const ee = e + rnd() * 0.15;
+                tufo(M.n0 + 0.32, ee, zt + 0.02, 0.20 + rnd() * 0.08, 0.9, 'arbusto');
+                slot(rnd() < 0.65 ? 'periwinkle_plant' : 'shrub_03', M.n0 + 0.32, ee, zt - 0.05, 0.32 + rnd() * 0.12, 0.50);
+            }
         });
         // Parede verde: trepadeira (jasmim-estrela) em cabos de aço, densa embaixo e rareando no topo
         for (let e = M.verde[0] + 0.12; e < M.verde[1] - 0.08; e += 0.19) {
             const zt = topoMuro(e) - 0.05, z0 = T.z + M.alt;
             for (let z = z0 + 0.10; z < zt; z += 0.17) {
                 if (rnd() < (z - z0) / (zt - z0) * 0.35) continue;
-                tufo(M.n1 - 0.05, e + (rnd() - 0.5) * 0.10, z, 0.10 + rnd() * 0.04, 1.0);
+                tufo(M.n1 - 0.05, e + (rnd() - 0.5) * 0.10, z, 0.10 + rnd() * 0.04, 1.0, 'parede');
             }
         }
         // Ripado vertical de madeira na face do muro atrás do gourmet
@@ -5354,11 +5364,11 @@
             g.add(box3d(M.n1 - 0.05, e, 0.04, 0.07, G.z + M.alt, topoMuro(e), ripa));
         // ── Divisa sul: cerca viva (o muro baixo e a grade ficam no bloco dos muros) ──
         const S = EXT31.sul, botS = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5));
-        const cerca = (e0, e1, n, h, passo, larg, mats) => {                                   // sebe: tufos empilhados até h
+        const cerca = (e0, e1, n, h, passo, larg) => {                                  // sebe: tufos empilhados até h
             for (let e = e0 + passo / 2; e < e1; e += passo) {
                 const z0 = (n < S.jardN[1] + 0.05 ? botS(e) + S.jardH : grade(e));
                 for (let z = z0 + 0.25; z < z0 + h - 0.1; z += 0.28)
-                    tufo(n + (rnd() - 0.5) * 0.08, e + (rnd() - 0.5) * 0.10, z, larg * (0.8 + rnd() * 0.3) * (z > z0 + h - 0.5 ? 0.8 : 1), 1.2);
+                    tufo(n + (rnd() - 0.5) * 0.08, e + (rnd() - 0.5) * 0.10, z, larg * (0.8 + rnd() * 0.3) * (z > z0 + h - 0.5 ? 0.8 : 1), 1.2, 'sebe');
                 fcyl(g, n, e, 0.03, z0, z0 + 0.35, fmat('#5b4630', { roughness: 1 }));          // tronco
             }
         };
@@ -5366,12 +5376,12 @@
             g.add(box3d(S.jardN[0], e0, S.jardN[1] - S.jardN[0], e1 - e0, grade(e1) - 0.08, botS(e0) + S.jardH, alvC));
             g.add(box3d(S.jardN[0] + 0.05, e0 + 0.05, S.jardN[1] - S.jardN[0] - 0.10, e1 - e0 - 0.10, botS(e0) + S.jardH - 0.05, botS(e0) + S.jardH + 0.005, terra));
         };
-        cerca(S.murta.e[0], S.murta.e[1], S.murta.n, S.murta.h, 0.45, 0.30, folhas);
+        cerca(S.murta.e[0], S.murta.e[1], S.murta.n, S.murta.h, 0.45, 0.30);
         jard(S.podocarpo.e[0], S.podocarpo.e[1]);
-        cerca(S.podocarpo.e[0], S.podocarpo.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.podocarpo.h, 0.60, 0.22, folhas);
+        cerca(S.podocarpo.e[0], S.podocarpo.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.podocarpo.h, 0.60, 0.22);
         jard(S.camJard.e[0], S.camJard.e[1]);
-        cerca(S.camJard.e[0], S.camJard.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.camJard.h - S.jardH, 0.70, 0.30, folhas);
-        cerca(S.camChao.e[0], S.camChao.e[1], S.camChao.n, S.camChao.h, 0.70, 0.32, folhas);
+        cerca(S.camJard.e[0], S.camJard.e[1], (S.jardN[0] + S.jardN[1]) / 2, S.camJard.h - S.jardH, 0.70, 0.30);
+        cerca(S.camChao.e[0], S.camChao.e[1], S.camChao.n, S.camChao.h, 0.70, 0.32);
         const flor = fmat('#d9415e', { roughness: 0.8 });                                      // camélias floridas (inverno)
         for (let e = S.camJard.e[0] + 0.2; e < S.camChao.e[1]; e += 0.33) {
             if (e > S.camJard.e[1] && e < S.camChao.e[0]) continue;
@@ -5383,7 +5393,7 @@
         for (let e = 0.6; e < 39.6; e += 0.32) {
             if (rnd() < 0.25) continue;
             const b0 = botS(e) + S.muro;
-            tufo(0.09, e, b0 + 0.15 + rnd() * (S.grade - 0.2), 0.12 + rnd() * 0.05, 1.0);
+            tufo(0.09, e, b0 + 0.15 + rnd() * (S.grade - 0.2), 0.12 + rnd() * 0.05, 1.0, 'parede');
         }
         // ── Quintal: varal giratório (mastro + 4 braços + fios) e pisantes ──
         const V = EXT31.varal, zv = grade(V.e), alum = fmat('#c9ced3', { metalness: 0.7, roughness: 0.35 });
@@ -5402,6 +5412,12 @@
         });
         const pedra = fmat('#b8b2a6', { roughness: 0.95 });
         EXT31.pisantes.forEach(([n, e]) => g.add(box3d(n - 0.20, e - 0.25, 0.40, 0.50, grade(e) - 0.04, grade(e) + 0.02, pedra)));
+        Object.values(lotes).forEach(L => {
+            const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(L.geos), folhas[L.i]);
+            L.geos.forEach(x => x.dispose());
+            m.castShadow = true; m.receiveShadow = true;
+            m.userData.fotoPlanta = L.tipo; m.userData.centros = L.centros; plantas.add(m);
+        });
     }
 
     function buildBuilding3D(v) {
@@ -5654,19 +5670,20 @@
                     ramo([[nP + 0.06, e, yR], [nP - 0.70, e + w, yR], [pN0 + 1.30, e - w, yR], [pN0 + 0.95, e, yR]], 0.022, 0.01));
                 // Folhagem: tufos achatados em 4 lotes (o mês decide quantos aparecem). Começa fora do beiral da laje (mN ≥ +1,0).
                 let sd = 29; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-                const lotes = [[], [], [], []];
+                const lotes = [[], [], [], []], centros = [[], [], [], []];   // centros: cartões de folha do modo foto
                 for (let n = pN0 + 1.0; n < pN1 + 0.20; n += 0.19) for (let e = pE0 - 0.05; e < pE1 + 0.08; e += 0.19) {
                     const geo = new THREE.IcosahedronGeometry(0.11 + rnd() * 0.10, 0);
                     geo.scale(1, 0.35 + rnd() * 0.2, 1); geo.rotateY(rnd() * 3);
-                    geo.translate(e + (rnd() - 0.5) * 0.16, CT + 0.06 + rnd() * 0.10, -(n + (rnd() - 0.5) * 0.14));
-                    lotes[Math.floor(rnd() * 4)].push(geo);
+                    const c = [e + (rnd() - 0.5) * 0.16, CT + 0.06 + rnd() * 0.10, -(n + (rnd() - 0.5) * 0.14)];
+                    geo.translate(...c);
+                    const k = Math.floor(rnd() * 4); lotes[k].push(geo); centros[k].push([...c, 0.16]);
                 }
                 par.userData.folhas = lotes.map((l, i) => {
                     const verde = ['#3f6a22', '#4a7a28', '#365f1d', '#55852f'][i];
                     const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(l),
                         new THREE.MeshStandardMaterial({ color: col3d(verde), roughness: 0.8, metalness: 0, envMapIntensity: 0.3 }));
                     l.forEach(x => x.dispose());
-                    m.userData.verde = verde; m.castShadow = true; m.receiveShadow = true; par.add(m); return m;
+                    m.userData.verde = verde; m.userData.fotoPlanta = 'teto'; m.userData.centros = centros[i]; m.castShadow = true; m.receiveShadow = true; par.add(m); return m;
                 });
                 // Cachos de uva (jan–fev): bolinhas em cone pendurado sob os caibros
                 const bagos = [];
@@ -7088,6 +7105,7 @@
         const keepTex = new Set([TEX3D.grass, TEX3D.floor, TEX3D.wall, TEX3D.telha, TEX3D.azulejo, TEX3D.pastilha, TEX3D.granito, TEX3D.porcelanato, TEX3D.pisoExt, TEX3D.gouache, TEX3D.rattan, TEX3D.palhinha, TEX3D.la].filter(Boolean));
         if (satGroundMat && satGroundMat.map) keepTex.add(satGroundMat.map);
         if (_fotoTexMap) Object.values(_fotoTexMap).forEach(t => keepTex.add(t));
+        Object.values(_texFolha).forEach(t => keepTex.add(t));   // folhas do modo foto (singletons)
         root.traverse(obj => {
             if (obj.userData && obj.userData.semDispose) return;   // decoração do modo foto: compartilha o modelo em cache
             if (obj.geometry && obj.geometry.dispose) obj.geometry.dispose();   // sempre único
@@ -7203,7 +7221,7 @@
         }
         if (S.group) { S.scene.remove(S.group); disposeObject3D(S.group); }
         S.group = buildBuilding3D(v);
-        if (S.foto) { applyFotoQuinas(S, true); if (_fotoTexMap) applyFotoTex(S, true); applyFotoDecor(S, v, true); }   // modo foto: quinas, texturas e decoração no prédio novo
+        if (S.foto) { applyFotoQuinas(S, true); if (_fotoTexMap) applyFotoTex(S, true); applyFotoDecor(S, v, true); applyFotoPlantas(S, true); }   // modo foto: quinas, texturas e decoração no prédio novo
         S.scene.add(S.group);
         applyBuildPhase(v);
         parreiraEstacao(S);   // prédio novo: folhagem da parreira no mês atual
@@ -7521,6 +7539,116 @@
         S._dirty = true;
     }
 
+    // ── Plantas do modo foto ─────────────────────────────────────────────────
+    // Arbustos reais (Poly Haven, CC0, texturas de 512 com recorte): a cerca viva e os canteiros guardam
+    // slots (plantasExt.userData.slots: id, n, e, base z0, altura h, largura w) e no modo foto cada slot vira
+    // uma instância do modelo (1 InstancedMesh por variante). Trepadeiras e parreira ('parede'/'teto') trocam
+    // os tufos por cartões de folha recortada; a cor do material original continua (a parreira muda com o mês).
+    const _texFolha = {};
+    function texFolha(tipo) {
+        if (_texFolha[tipo]) return _texFolha[tipo];
+        const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+        const c = cv.getContext('2d'); let sd = tipo === 'uva' ? 5 : 3;
+        const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        const folha = (x, y, a, L, W) => {                     // folha clara (o material tinge), nervura um pouco mais escura
+            c.save(); c.translate(x, y); c.rotate(a);
+            const l = 0.78 + rnd() * 0.22; c.fillStyle = `rgb(${235 * l | 0},${245 * l | 0},${225 * l | 0})`;
+            c.beginPath();
+            if (tipo === 'uva') {                                // folha de videira: 5 lóbulos
+                for (let k = 0; k < 5; k++) { const t = -Math.PI / 2 + (k - 2) * 0.62; c.moveTo(0, 0);
+                    c.ellipse(Math.cos(t) * W * 0.45, Math.sin(t) * W * 0.45, W * 0.42, W * 0.30, t, 0, 7); }
+            } else {
+                c.moveTo(0, 0); c.quadraticCurveTo(W, -L * 0.45, 0, -L); c.quadraticCurveTo(-W, -L * 0.45, 0, 0);
+            }
+            c.fill();
+            c.strokeStyle = `rgba(60,80,40,0.35)`; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, tipo === 'uva' ? -W * 0.8 : -L * 0.9); c.stroke();
+            c.restore();
+        };
+        const n = tipo === 'uva' ? 9 : tipo === 'sebe' ? 80 : 46;
+        for (let i = 0; i < n; i++) {
+            const r = Math.sqrt(rnd()) * 96, t = rnd() * 6.28;
+            if (tipo === 'uva') folha(128 + Math.cos(t) * r * 0.8, 128 + Math.sin(t) * r * 0.8 + 30, rnd() * 6.28, 0, 46 + rnd() * 18);
+            else if (tipo === 'sebe') folha(128 + Math.cos(t) * r * 1.15, 128 + Math.sin(t) * r * 1.15, rnd() * 6.28, 20 + rnd() * 10, 7 + rnd() * 4);
+            else folha(128 + Math.cos(t) * r, 128 + Math.sin(t) * r, rnd() * 6.28, 26 + rnd() * 14, 9 + rnd() * 5);
+        }
+        const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+        return (_texFolha[tipo] = tx);
+    }
+    function cartoesFolha(centros, plano) {
+        let sd = 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+        const geos = [];
+        centros.forEach(([x, y, z, r]) => {
+            const cfg = { teto: [2, 2.2], parede: [7, 2.5], sebe: [8, 1.7] }[plano];        // cartões por tufo, tamanho / raio
+            for (let k = 0; k < cfg[0]; k++) {
+                const s = r * cfg[1] * (0.8 + rnd() * 0.4), p = new THREE.PlaneGeometry(s, s);
+                if (plano === 'teto') { p.rotateX(-Math.PI / 2 + (rnd() - 0.5) * 0.8); p.rotateY(rnd() * 6.28); }
+                else if (plano === 'parede') { p.rotateZ(rnd() * 6.28); p.rotateX((rnd() - 0.5) * 0.9); p.rotateY((rnd() - 0.5) * 0.9); }
+                else { p.rotateZ(rnd() * 6.28); p.rotateX(rnd() * 6.28); p.rotateY(rnd() * 6.28); }   // sebe: folhas em todas as direções
+                const dz = plano === 'teto' ? 1 : plano === 'parede' ? 0.4 : 0.6;
+                p.translate(x + (rnd() - 0.5) * r * 1.3, y + (rnd() - 0.5) * r * (plano === 'teto' ? 0.5 : 1.2), z + (rnd() - 0.5) * r * dz);
+                geos.push(p);
+            }
+        });
+        const geo = THREE.BufferGeometryUtils.mergeBufferGeometries(geos); geos.forEach(x => x.dispose());
+        return geo;
+    }
+    async function applyFotoPlantas(S, on) {
+        if (!S.group) return;
+        const velho = S.group.getObjectByName('plantasFoto');
+        if (velho) velho.parent.remove(velho);
+        S.group.traverse(m => {
+            const t = m.userData.fotoPlanta;
+            if (!t || !m.isMesh) return;
+            if (t === 'arbusto') { m.visible = !on; return; }
+            if (on && !m.userData.geoOrig) {
+                const tex = texFolha(t === 'teto' ? 'uva' : t === 'sebe' ? 'sebe' : 'miuda');
+                m.userData.geoOrig = m.geometry; m.userData.matOrig = m.material;
+                m.geometry = cartoesFolha(m.userData.centros, t);
+                m.material = new THREE.MeshStandardMaterial({ map: tex, color: m.material.color.clone(), alphaTest: 0.5,
+                                                              side: THREE.DoubleSide, roughness: 0.65, metalness: 0, envMapIntensity: 0.3 });
+                m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+            } else if (!on && m.userData.geoOrig) {
+                m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose(); m.customDepthMaterial = undefined;
+                m.geometry = m.userData.geoOrig; m.material = m.userData.matOrig;
+                delete m.userData.geoOrig; delete m.userData.matOrig;
+            }
+        });
+        parreiraEstacao(S);   // cor do mês no material ativo (cartões ou tufos)
+        S._dirty = true;
+        const ext = S.group.getObjectByName('plantasExt');
+        if (!on || !ext || !THREE.GLTFLoader) return;
+        const alvo = S.group, porVar = new Map();
+        const ids = [...new Set(ext.userData.slots.map(sl => sl.id))];
+        const modelos = {};
+        await Promise.all(ids.map(async id => { try { modelos[id] = await loadDecor(id); } catch (e) { console.warn('Planta indisponível:', e.message); } }));
+        if (S.group !== alvo || !S.foto) return;
+        const tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+        ext.userData.slots.forEach(sl => {
+            const md = modelos[sl.id]; if (!md) return;
+            const vars = []; md.traverse(o => { if (o.isMesh) vars.push(o); });
+            const vm = vars[Math.floor(sl.v * vars.length) % vars.length];
+            if (!vm.geometry.boundingBox) vm.geometry.computeBoundingBox();
+            const b = vm.geometry.boundingBox, t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+            const mtx = new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z);
+            mtx.premultiply(tmp.makeScale(sl.w / Math.max(t.x, t.z), sl.h / t.y, sl.w / Math.max(t.x, t.z)));
+            mtx.premultiply(tmp.makeRotationFromQuaternion(q.setFromAxisAngle(Y, sl.giro)));
+            mtx.premultiply(tmp.makeTranslation(sl.e, sl.z0, -sl.n));
+            if (!porVar.has(vm)) porVar.set(vm, []);
+            porVar.get(vm).push(mtx);
+        });
+        const grupo = new THREE.Group(); grupo.name = 'plantasFoto';
+        porVar.forEach((ms, vm) => {
+            const im = new THREE.InstancedMesh(vm.geometry, vm.material, ms.length);
+            ms.forEach((m, i) => im.setMatrixAt(i, m));
+            im.castShadow = true; im.receiveShadow = true;
+            if (vm.material.map) im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: vm.material.map, alphaTest: 0.5 });
+            im.userData.semDispose = true; im.userData.noWalk = true;
+            grupo.add(im);
+        });
+        S.group.add(grupo);
+        S._dirty = true;
+    }
+
     function buildFoto3D(v, host, S) {
         const bar = host.querySelector('.scene3d-toolbar');
         if (!bar) return;
@@ -7537,6 +7665,7 @@
         if (S.foto) {
             S.foto.dispose(); S.foto = null;
             applyFotoDecor(S, v, false);
+            applyFotoPlantas(S, false);
             applyFotoTex(S, false);
             applyFotoQuinas(S, false);
             btn.textContent = 'Modo foto: desligado';
@@ -7551,6 +7680,7 @@
             try { await loadFotoTex(); applyFotoTex(S, true); }
             catch (e) { console.warn('Texturas do modo foto indisponíveis:', e.message); }
             applyFotoDecor(S, v, true);   // assíncrono: os modelos aparecem quando terminam de carregar
+            applyFotoPlantas(S, true);    // idem: arbustos reais e cartões de folha
             btn.textContent = 'Modo foto: ligado';
         } catch (e) {
             console.warn('Modo foto indisponível:', e.message);

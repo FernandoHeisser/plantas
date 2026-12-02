@@ -828,6 +828,19 @@ visível no passeio.
     `parede: 'sul'` encosta a face fina na parede.
   - Os clones compartilham geometria e material com o modelo em cache (`_decorCache`), por isso levam
     `userData.semDispose`, e o `disposeObject3D` os ignora.
+- **Plantas (`applyFotoPlantas`, pedido do cliente: plantas mais realistas)** — só no modo foto; o modo normal continua com os tufos:
+  - Os tufos da área externa do V3.1 são fundidos por tipo e cor no grupo `plantasExt` e marcados `userData.fotoPlanta`
+    com os centros em `userData.centros`. Tipos: `'arbusto'` (canteiro do muro norte), `'sebe'` (cerca viva sul),
+    `'parede'` (trepadeiras do muro norte e da grade sul); a parreira do V3 usa `'teto'`.
+  - `'arbusto'` some e os slots de `plantasExt.userData.slots` viram plantas reais instanciadas (`InstancedMesh` por variante
+    do modelo): vinca `periwinkle_plant` e arbusto baixo `shrub_03` (Poly Haven, CC0, em `modelos/`, texturas de 512 com o
+    recorte do `Alpha` no PNG da cor). Cada arquivo traz várias variantes lado a lado; o slot escolhe uma (`v`).
+  - `'sebe'`, `'parede'` e `'teto'` trocam a geometria por **cartões de folha** (`cartoesFolha`: planos com folhas recortadas
+    desenhadas em canvas, `texFolha`: `'sebe'` miúda e densa, `'miuda'` da trepadeira, `'uva'` lobada da parreira), `alphaTest`
+    + `customDepthMaterial` para a sombra seguir as folhas. A cor do material original continua (a parreira muda com o mês:
+    `parreiraEstacao` é chamada de novo ao ligar e desligar).
+  - Ao desligar, a geometria e o material guardados (`geoOrig`/`matOrig`) voltam. Texturas de folha ficam no keep-set do `disposeObject3D`.
+  - Não há modelo CC0 das espécies exatas (murta, podocarpo, camélia, jasmim); arbustos glTF esticados ficaram ralos, por isso a cerca viva é de cartões.
 - **Tapete da sala** (V1/V2/V3, 2,0 × 1,6 de lã de trama grossa, `rug` com `acab3d: 'la'` → `texLa` + borda, layout
   normal, não só modo foto): do pé do rack até a frente do sofá, delimitando a sala.
 
