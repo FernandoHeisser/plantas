@@ -2706,6 +2706,14 @@
                 lys.push(rect(FACE.N, pe, 3.20, 3.0, '#65a30d', { color: '#3f6212', weight: 1, dashArray: '4 3', fillOpacity: 0.12, no3d: true }));
                 [pe + 0.05, pe + 2.83].forEach(e => lys.push(rect(FACE.N + 2.80, e, 0.12, 0.12, '#6b4a2b', { color: '#3b2a1a', weight: 0.6, no3d: true })));
                 lys.push(roomLabel(FACE.N + 0.55, pe + 1.5, 'Varanda', '3,00 × 3,00 m', 'pergolado com parreira'));
+                // Móveis (só no sobrado pronto): piso cimentício, oliveira no vaso a oeste da porta, 2 cadeiras olhando p/ o norte
+                // com mesinha entre elas (1,80 livre da porta até a escada) e arandela quente entre a porta e a janela da sala.
+                const VAR = { fase3d: 'gar' }, madV = { color: '#5c3a1e', weight: 0.6 };
+                lys.push(rect(FACE.N, pe, 3.0, 3.0, '#e2e8f0', Object.assign({ weight: 0, fillOpacity: 0, h3d: 0.012, m3d: 'pisoExt' }, VAR)));
+                lys.push(circ(FACE.N + 0.30, pe + 0.30, 0.25, '#4a4643', Object.assign({ color: '#27272a', weight: 0.6, h3d: 0.55, m3d: 'vasoExt' }, VAR)));
+                [pe + 0.30, pe + 1.88].forEach(e => lys.push(rect(FACE.N + 2.00, e, 0.70, 0.62, '#ddd3c0', Object.assign({}, madV, { h3d: 0.85, m3d: 'cadeiraExt' }, VAR))));
+                lys.push(circ(FACE.N + 2.35, pe + 1.50, 0.24, '#8a5a32', Object.assign({}, madV, { h3d: 0.50, m3d: 'mesaExt' }, VAR)));
+                lys.push(rect(FACE.N, VAOS.vidro.ini + VAOS.vidro.larg + 0.23, 0.12, 0.14, '#fcd34d', Object.assign({ color: '#1f1f1f', weight: 0.6, z3d: 1.85, h3d: 0.26, m3d: 'arandelaExt' }, VAR)));
             }
 
             // Núcleo da escada (V2/V3): vestíbulo + escada em U + depósito, fechado por paredes
@@ -3411,6 +3419,14 @@
         }, 128));
     }
     // Porcelanato off-white fosco 60 × 120 (banho da suíte): 1 peça por repetição, rejunte fino quase da mesma cor
+    // Piso externo da varanda (V3): porcelanato cimentício 60 × 60 greige, fosco, rejunte fino. 1 peça por repetição.
+    function texPisoExt() {
+        return TEX3D.pisoExt || (TEX3D.pisoExt = canvasTex((ctx, w) => {
+            ctx.fillStyle = '#c9bfb1'; ctx.fillRect(0, 0, w, w);
+            noise2d(ctx, w, 0, 0, 0, 14, 0.6);
+            ctx.strokeStyle = '#9d9284'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, w - 3, w - 3);
+        }));
+    }
     function texPorcelanato() {
         return TEX3D.porcelanato || (TEX3D.porcelanato = canvasTex((ctx, w) => {
             ctx.fillStyle = '#ebe5dc'; ctx.fillRect(0, 0, w, w);
@@ -4076,6 +4092,55 @@
         },
         // Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. acab3d = lado da
         // frente ('N', 'S', 'O', 'L'). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra.
+        // ── Varanda (V3) ──
+        // Piso externo: porcelanato cimentício antiderrapante 60 × 60 (fosco, greige), placa fina sobre a plataforma.
+        pisoExt(g, s) {
+            const mat = new THREE.MeshStandardMaterial({ map: texPisoExt(), roughness: 0.9, metalness: 0, envMapIntensity: 0.25 });
+            const m = box3d(s.n, s.e, s.dn, s.de, 0, s.h || 0.012, mat), uv = m.geometry.attributes.uv, L = Math.max(s.dn, s.de);
+            for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L / 0.60, uv.getY(i) * L / 0.60);
+            m.castShadow = false; g.add(m);
+        },
+        // Cadeira de área externa: estrutura de madeira (teca), assento e encosto estofados em tecido náutico cru.
+        // Encosto na ponta SUL (s.n): olha p/ o norte (jardim e sol).
+        cadeiraExt(g, s) {
+            const mad = fmat('#8a5a32', { roughness: 0.7 }), tec = fmat('#ddd3c0', { roughness: 0.95 }), N1 = s.n + s.dn, E1 = s.e + s.de;
+            [[s.n, 0.85], [N1 - 0.05, 0.60]].forEach(([n, h]) => [s.e, E1 - 0.05].forEach(e => fbox(g, n, e, 0.05, 0.05, 0, h, mad)));   // pés (traseiros sobem no encosto)
+            [s.e, E1 - 0.05].forEach(e => fbox(g, s.n, e, s.dn, 0.05, 0.58, 0.62, mad));                                              // braços
+            fbox(g, s.n + 0.05, s.e + 0.05, s.dn - 0.10, s.de - 0.10, 0.30, 0.34, mad);                                                // quadro do assento
+            fbox(g, s.n + 0.16, s.e + 0.06, s.dn - 0.18, s.de - 0.12, 0.34, 0.43, tec);                                                // almofada do assento
+            fbox(g, s.n + 0.01, s.e + 0.05, 0.04, s.de - 0.10, 0.36, 0.84, mad);                                                       // encosto
+            fbox(g, s.n + 0.05, s.e + 0.07, 0.11, s.de - 0.14, 0.43, 0.80, tec);                                                       // almofada do encosto
+        },
+        // Mesinha redonda de área externa (usar com circ): tampo de madeira sobre 3 pés. h3d = altura do tampo.
+        mesaExt(g, s) {
+            const H = s.h || 0.50, mad = fmat('#8a5a32', { roughness: 0.7 });
+            fcyl(g, s.n, s.e, s.r, H - 0.03, H, mad);
+            [0, 2.094, 4.189].forEach(a => fbox(g, s.n + Math.sin(a) * s.r * 0.6 - 0.02, s.e + Math.cos(a) * s.r * 0.6 - 0.02, 0.04, 0.04, 0, H - 0.03, mad));
+        },
+        // Vaso grande de cerâmica grafite com uma oliveira pequena (usar com circ: r = raio da boca, h3d = altura do vaso).
+        vasoExt(g, s) {
+            const H = s.h || 0.55, cer = fmat('#4a4643', { roughness: 0.6 });
+            const vaso = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r * 0.72, H, 28), cer);
+            vaso.position.set(s.e, H / 2, -s.n); vaso.castShadow = vaso.receiveShadow = true; g.add(vaso);
+            fcyl(g, s.n, s.e, s.r - 0.02, H - 0.05, H - 0.03, '#3b2a1e', { roughness: 1 });                         // terra
+            fcyl(g, s.n, s.e, 0.03, H - 0.04, H + 0.75, '#6e5a44', { roughness: 0.95 });                            // tronco
+            let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            const folha = fmat('#7d8f62', { roughness: 0.85 });
+            for (let k = 0; k < 9; k++) {                                                                            // copa prateada
+                const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13 + rnd() * 0.08, 0), folha);
+                m.position.set(s.e + (rnd() - 0.5) * 0.45, H + 0.85 + rnd() * 0.40, -(s.n + (rnd() - 0.5) * 0.40));
+                m.scale.set(1, 0.75, 1); m.castShadow = true; g.add(m);
+            }
+        },
+        // Arandela externa (luz quente 2700 K): lanterna de metal preto com vidro jateado, costas na parede SUL (s.n), luz p/ o norte.
+        arandelaExt(g, s) {
+            const z0 = s.z || 1.85, H = s.h || 0.26, pre = fmat('#1f1f1f', { roughness: 0.5, metalness: 0.4 });
+            fbox(g, s.n, s.e + s.de / 2 - 0.05, 0.015, 0.10, z0 + 0.04, z0 + H - 0.04, pre);                        // espelho na parede
+            fbox(g, s.n + 0.015, s.e, s.dn - 0.015, s.de, z0, z0 + 0.02, pre);                                        // base
+            fbox(g, s.n + 0.015, s.e, s.dn - 0.015, s.de, z0 + H - 0.03, z0 + H, pre);                                // chapéu
+            fbox(g, s.n + 0.025, s.e + 0.01, s.dn - 0.035, s.de - 0.02, z0 + 0.02, z0 + H - 0.03, '#fff1d6',
+                 { emissive: col3d(LUZ.quente), emissiveIntensity: 0.6, roughness: 0.4, transparent: true, opacity: 0.92 });   // vidro jateado aceso
+        },
         // Bicicletas penduradas DEITADAS na parede SUL da garagem (frente p/ norte): 2 bicicletas em alturas e posições
         // desencontradas, presas pelo quadro em 2 ganchos cada, ~0,50 de fundo com o guidão. s.n = face da parede.
         bicicletas(g, s) {
@@ -6369,7 +6434,7 @@
         if (!root) return;
         const keepMat = new Set();
         if (satGroundMat) keepMat.add(satGroundMat);
-        const keepTex = new Set([TEX3D.grass, TEX3D.floor, TEX3D.wall, TEX3D.telha, TEX3D.azulejo, TEX3D.pastilha, TEX3D.granito, TEX3D.porcelanato, TEX3D.gouache, TEX3D.rattan, TEX3D.palhinha, TEX3D.la].filter(Boolean));
+        const keepTex = new Set([TEX3D.grass, TEX3D.floor, TEX3D.wall, TEX3D.telha, TEX3D.azulejo, TEX3D.pastilha, TEX3D.granito, TEX3D.porcelanato, TEX3D.pisoExt, TEX3D.gouache, TEX3D.rattan, TEX3D.palhinha, TEX3D.la].filter(Boolean));
         if (satGroundMat && satGroundMat.map) keepTex.add(satGroundMat.map);
         if (_fotoTexMap) Object.values(_fotoTexMap).forEach(t => keepTex.add(t));
         root.traverse(obj => {
