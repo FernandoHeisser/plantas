@@ -7026,6 +7026,29 @@
                 return a.some(m => m !== int) ? a : null;
             };
             const p2 = o => o.geometry.parameters.height / 2;   // meia altura da caixa (base = y − p2)
+            // Parede que atravessa o limite entre 2 cômodos (ex.: trecho da parede sul da lavanderia ao dormitório)
+            // é cortada nos eixos das zonas: senão a face interna inteira pega a cor do cômodo do centro.
+            {
+                const parts = [];
+                g.traverse(o => { if (o.isMesh && o.material === matWall && o.geometry.parameters && o.geometry.parameters.depth != null) parts.push(o); });
+                parts.forEach(o => {
+                    const p = o.geometry.parameters, y = o.position.y + (o.parent ? o.parent.position.y : 0);
+                    const Z = y > TOPO_LAJE ? Zs : Zt, aoE = p.width >= p.depth;
+                    const c0 = aoE ? o.position.x : -o.position.z, L = aoE ? p.width : p.depth;
+                    const cs = [...new Set(Z.flatMap(z => aoE ? [z[1] + OE, z[2] + OE] : [z[3], z[4]]))]
+                        .filter(c => c > c0 - L / 2 + 0.05 && c < c0 + L / 2 - 0.05).sort((a, b) => a - b);
+                    if (!cs.length) return;
+                    const lim = [c0 - L / 2, ...cs, c0 + L / 2];
+                    for (let i = 0; i < lim.length - 1; i++) {
+                        const l = lim[i + 1] - lim[i], c = (lim[i] + lim[i + 1]) / 2;
+                        const m = o.clone();
+                        m.geometry = new THREE.BoxGeometry(aoE ? l : p.width, p.height, aoE ? p.depth : l);
+                        if (aoE) m.position.x = c; else m.position.z = -c;
+                        THREE.Object3D.prototype.add.call(o.parent, m);   // sem carimbo: mantém o ph do original
+                    }
+                    o.parent.remove(o); o.geometry.dispose();
+                });
+            }
             g.traverse(o => {
                 if (!o.isMesh || Array.isArray(o.material)) return;
                 if (o.material === matWall) {
