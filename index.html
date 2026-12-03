@@ -3286,7 +3286,7 @@
     const F2_WINDOWS = [
         { side:'N', s:22.90, e:24.90, sill:0.40, head:2.25 },               // estar — norte
         { side:'N', s:27.05, e:30.25, sill:0.40, head:2.25 },               // suíte — norte (entre P4 e P1)
-        { side:'L', s:5.40,  e:7.20,  sill:0.40, head:2.25 },               // suíte — leste
+        { side:'L', s:5.00,  e:7.40,  sill:0.40, head:2.25, folhas:4 },     // suíte — leste: 2,40 entre P2 e P1 (brisa de leste p/ a rede); 4 folhas de correr com tela e veneziana integrada
         { side:'S', s:25.45, e:26.65, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, oeste do P6 (máx. entre P8 e P6)
         { side:'S', s:26.90, e:28.00, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, leste do P6: 2ª janela no box (ventilação cruzada contra a umidade, pedido do cliente)
     ];
@@ -3340,8 +3340,8 @@
             const fN = F2_LINHA.N - F2_T_CASA / 2, fL = F2_LINHA.L - F2_T_CASA / 2;   // faces internas norte e leste
             p(rect(fN - 0.14, 26.85, 0.12, 0.45, BLK, sC));                              // norte, maço oeste
             p(rect(fN - 0.14, 29.83, 0.12, 0.45, BLK, sC));                              // norte, maço leste
-            p(rect(7.06, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço norte
-            p(rect(4.95, fL - 0.14, 0.45, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço sul
+            p(rect(7.18, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço norte (junto do P1)
+            p(rect(4.82, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço sul (junto do P2)
         }
         // Closet (2,30 × 2,50, sem janela): roupeiros fechados até o teto em L, nas paredes sul e leste inteiras, com módulo de
         // canto de porta em L (abre o canto todo; sem canto morto). Espelho de corpo inteiro numa porta do roupeiro leste (pedido
