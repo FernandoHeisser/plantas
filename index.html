@@ -3330,7 +3330,16 @@
         // Rede junto da janela leste (pedido do cliente: deitar e sentir a brisa de leste do 2º piso; substituiu a poltrona e o
         // puff): ganchos em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos, concreto = ancoragem segura),
         // a 1,85; a rede fica paralela à janela de 2,40. A mesa lateral com abajur fica a oeste, no meio da rede.
-        p(rect(4.725, 29.45, 2.95, 0.90, '#e8dcc4', o(sMad, { z3d: 1.85, m3d: 'rede' })));
+        p(rect(4.725, 29.45, 2.95, 0.90, '#e8dcc4', o(sMad, { z3d: 1.85, m3d: 'rede', opacity: 0, fillOpacity: 0 })));   // só o 3D
+        {   // 2D da rede: pano em fuso (listras terracota e mostarda) + punhos de corda em leque até os ganchos
+            const n0 = 4.725, n1 = n0 + 2.95, eC = 30.35 - 0.45 + OE, a = n0 + 0.50, b = n1 - 0.50;
+            const meia = u => 0.14 + 0.24 * Math.sin(Math.PI * u), U = [...Array(13).keys()].map(i => i / 12);
+            const borda = k => U.map(u => rot(a + (b - a) * u, eC + k * meia(u)));
+            p(L.polygon([...borda(1), ...borda(-1).reverse()], { color: '#78350f', weight: 0.8, fillColor: '#e8dcc4', fillOpacity: 1, interactive: false }));
+            [[0.55, '#b45a3c'], [-0.55, '#d4a03a']].forEach(([k, c]) => p(L.polyline(borda(k), { color: c, weight: 1.5, interactive: false })));
+            [[n0, a], [n1, b]].forEach(([g, f]) => [-1, -0.5, 0, 0.5, 1].forEach(k =>
+                p(L.polyline([rot(g, eC), rot(f, eC + k * 0.14)], { color: '#a8a29e', weight: 0.6, interactive: false }))));
+        }
         p(circ(6.05, 29.17, 0.20, COR_INT.madeira, o(sMad, { h3d: 0.55, m3d: 'mesaLateral' })));
         // Cortinas blackout com face de linho areia, do forro ao piso, nas 2 janelas da suíte (norte grande + leste, sol da
         // manhã), abertas em maços nas pontas, num trilho embutido no forro. As do leste giram 90° (plano ao longo de mN).
