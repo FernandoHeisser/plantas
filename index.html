@@ -2213,8 +2213,25 @@
 
     // Cor única do terreno — usada tanto no 2D (Leaflet) quanto no 3D (Three.js)
     // Paleta dos acabamentos internos (sala, cozinha e hall; referência do cliente: Suvinil, Duratex, Portobello)
+    // Cor das paredes internas por cômodo (decisão do cliente, 2026-12-03): tudo claro, teto branco, tons que ficam bem
+    // na luz quente (2700 K). Banheiros (azulejo/porcelanato), garagem e depósito ficam fora (branco).
+    // Aplicada em pintaFachada (faces internas das paredes e pilares, por zona) e nos painéis de tinta da sala.
+    const COR_COMODO = {
+        sala:   '#ede4d3',   // linho: sala, cozinha e hall (deixa o azulejo sálvia e o sofá caramelo aparecerem)
+        lav:    '#dfe7da',   // menta (uso de dia)
+        dorm:   '#ead6cc',   // rosa-chá: dormitório do V1/V2
+        desp:   '#f2ede4',   // off-white quente: despensa do V3
+        vest:   '#f2ede4',   // off-white quente: vestíbulo e escada
+        estar:  '#ddd3c5',   // greige: estar/cinema do 2º (reflete menos na tela)
+        suite:  '#e7d1c3',   // rosa-argila
+        closet: '#f2ede4',   // off-white quente (cor fiel da roupa)
+        escr:   '#dce0cc',   // sálvia (uso de dia)
+        q1:     '#ead6cc',   // rosa-chá
+        q2:     '#efe3c6',   // palha
+        corr:   '#f2ede4',   // off-white quente
+    };
     const COR_INT = {
-        parede: '#d3bd9d',     // tinta Areia do Deserto (Suvinil)
+        parede: COR_COMODO.sala,   // painéis de tinta da sala, cozinha e hall (antes Areia do Deserto #d3bd9d)
         teto: '#f3efe7',       // tetos e vigas internas: branco fosco (reflete a luz)
         mint: '#a3baa3',       // MDF Mint (Duratex): armários de baixo da cozinha
         aereo: '#eee7da',      // aéreos claros (não competem com o azulejo)
@@ -5860,12 +5877,12 @@
             parede(false, eL, -1, nS, nN);
         }
 
-        // ── Pintura interna (Areia do Deserto) e faixa de azulejo da cozinha (Gouache Mer) ──
+        // ── Pintura interna (COR_COMODO.sala) e faixa de azulejo da cozinha (Gouache Mer) ──
         // Painéis finos sobre a face interna das paredes da sala, cozinha e hall (a fachada tem a sua cor, COR_EXT).
         // Os vãos (portas e janelas) vêm do próprio modelo, então cada versão recorta os seus.
         {
             const T = 0.006;
-            const matTinta = new THREE.MeshStandardMaterial({ color: col3d(COR_INT.parede), roughness: 0.9, metalness: 0, envMapIntensity: 0.3 });
+            const matTinta = new THREE.MeshStandardMaterial({ color: col3d(COR_INT.parede).convertSRGBToLinear(), roughness: 0.9, metalness: 0, envMapIntensity: 0.3 });
             matTinta.userData.foto = 'parede';
             const matGouache = new THREE.MeshStandardMaterial({ map: texGouache(), roughness: 0.18, metalness: 0, envMapIntensity: 0.9 });
             // vãos que cortam a face (emE: parede corre em mE, face em mN = pos)
@@ -6919,25 +6936,43 @@
             const alto = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
             if (isV3(rv)) alto.push(R(13.5 + OE, FACE.O, 2.0, 10.5));
             const fora = (e, n, sup) => !(sup ? alto : terreo).some(([e0, e1, n0, n1]) => e > e0 && e < e1 && n > n0 && n < n1);
+            // Cor interna por cômodo (COR_COMODO): zonas em coordenadas de código (sem OE); a 1ª que contém o ponto vence.
+            // k = null → fica branco (banheiros, depósito).
+            const Zt = [['banho', EIXO.HALL, EIXO.BANHO, EIXO.S, EIXO.LONG], ['lav', EIXO.BANHO, EIXO.SERV, EIXO.S, EIXO.LONG],
+                [isV3(rv) ? 'desp' : 'dorm', EIXO.SERV, EIXO.L, EIXO.S, EIXO.LONG], ['sala', EIXO.O, EIXO.L, EIXO.S, EIXO.N]];
+            if (comGar) Zt.push(['dep', VEST.e, ESC.eM0 + 0.05, ESC.n0, VEST.nN], ['dep', VEST.e, GE1J, ESC.nPat, VEST.nN],
+                ['vest', VEST.e, GE1J, 2.0, VEST.nN]);
+            const Zs = [['banho', 16.60, 19.25, 2.0, 5.15], ['escr', 13.5, 16.60, 2.0, 6.85], ['corr', 16.60, 20.35, 5.15, 6.85],
+                ['q1', 13.5, 17.50, 6.85, 10.5], ['q2', 17.50, 20.25, 6.85, 10.5], ['q2', 20.25, GE1J, 7.65, 10.5],
+                ['banho', EIXO.BANHO, 28.10, EIXO.S, EIXO.LONG], ['closet', 28.10, EIXO.L, EIXO.S, EIXO.LONG],
+                ['suite', EIXO.BANHO, EIXO.L, EIXO.LONG, EIXO.N], ['estar', 19.25, EIXO.BANHO, 2.0, EIXO.N]];
+            const _cmat = {};
+            const pinta = (e, n, sup, base) => {
+                const z = (sup ? Zs : Zt).find(([, e0, e1, n0, n1]) => e > e0 + OE && e < e1 + OE && n > n0 && n < n1);
+                const cor = z && COR_COMODO[z[0]]; if (!cor) return base;
+                const ch = base.uuid + z[0];
+                if (!_cmat[ch]) { _cmat[ch] = base.clone(); _cmat[ch].color.set(cor).convertSRGBToLinear(); }
+                return _cmat[ch];
+            };
             // BoxGeometry: grupos +x, −x, +y, −y, +z (sul), −z (norte)
             // todas = peça acima da laje (platibanda, volume da caixa d'água): as 4 faces laterais ficam à vista
-            const faces = (m, ext, int, todas) => {
+            const faces = (m, ext, int, todas, comodo) => {
                 const p = m.geometry.parameters;
                 if (!p || p.width == null || p.depth == null) return null;
                 const x = m.position.x, n = -m.position.z, y = m.position.y + (m.parent ? m.parent.position.y : 0), d = 0.12;
                 const sup = y > TOPO_LAJE;
-                const f = todas ? [true, true, false, false, true, true]
-                    : [fora(x + p.width / 2 + d, n, sup), fora(x - p.width / 2 - d, n, sup), false, false,
-                       fora(x, n - p.depth / 2 - d, sup), fora(x, n + p.depth / 2 + d, sup)];
-                return f.some(Boolean) ? f.map(b => b ? ext : int) : null;
+                if (todas) return [ext, ext, int, int, ext, ext];
+                const pts = [[x + p.width / 2 + d, n], [x - p.width / 2 - d, n], null, null, [x, n - p.depth / 2 - d], [x, n + p.depth / 2 + d]];
+                const a = pts.map(pt => !pt ? int : fora(pt[0], pt[1], sup) ? ext : (comodo ? pinta(pt[0], pt[1], sup, int) : int));
+                return a.some(m => m !== int) ? a : null;
             };
             const p2 = o => o.geometry.parameters.height / 2;   // meia altura da caixa (base = y − p2)
             g.traverse(o => {
                 if (!o.isMesh || Array.isArray(o.material)) return;
                 if (o.material === matWall) {
-                    const a = faces(o, matWallExt, matWall); if (a) o.material = a;
+                    const a = faces(o, matWallExt, matWall, false, true); if (a) o.material = a;
                 } else if (o.userData.pilar && o.userData.pilar.pronto === matPilar) {
-                    const a = faces(o, matPilarExt, matPilar);
+                    const a = faces(o, matPilarExt, matPilar, false, true);
                     if (a) { o.userData.pilar = { obra: o.userData.pilar.obra, pronto: a }; if (o.material === matPilar) o.material = a; }
                 } else if (o.material === lajeMat && o.parent && o.parent.name === 'roof' && !o.userData.pilar) {
                     const a = faces(o, lajeExt, lajeMat, o.position.y - p2(o) >= TOPO_LAJE - 0.01); if (a) { o.userData.pilar = { obra: lajeMat, pronto: a }; o.material = a; }
@@ -8217,7 +8252,7 @@
             `Fotografia realista de arquitetura de interiores de uma casa contemporânea no sul do Brasil (Charqueadas, RS). Ambiente: ${amb}${nivel ? ' (2º pavimento)' : ''}.`,
             'Mantenha EXATAMENTE a geometria da imagem de referência: posição e tamanho das paredes, portas, janelas, vigas, pilares e móveis. Não acrescente, não remova e não mova móveis nem aberturas.',
             `Iluminação: ${luz}. Sombras suaves e coerentes com a direção da luz.`,
-            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca bege-areia (Suvinil Areia do Deserto); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), com as paredes internas dos demais ambientes em branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
+            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca linho (off-white quente); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), paredes internas claras por ambiente (linho na sala e cozinha, rosa-argila na suíte, greige no estar do 2º piso, sálvia no escritório, menta na lavanderia, rosa-chá e palha nos quartos) e teto branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
             `Câmera ${olho}, lente equivalente a ${lente} mm, linhas verticais retas, alta resolução, sem pessoas, sem texto.`,
         ].join('\n\n');
     }

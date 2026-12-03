@@ -961,9 +961,16 @@ Planta da arquiteta (prancha A01), migrada em camadas — estado e itens provis�
 
 ### Acabamentos da sala, cozinha e hall (V1/V2/V3) — paleta do cliente
 Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa). Cores em `COR_INT` (topo do script).
-- **Paredes internas:** Suvinil **Areia do Deserto** (`COR_INT.parede`), em painéis finos de 6 mm sobre a face
-  interna das paredes da sala, cozinha e hall (mesma técnica do azulejo do banho). A fachada tem cor própria (ver "Fachada").
-  Os vãos saem do próprio modelo (`openings`), então cada versão recorta as suas portas e janelas. Marcados `foto: 'parede'`.
+- **Paredes internas:** cor por cômodo em `COR_COMODO` (decisão do cliente, 2026-12-03: tudo claro, teto branco, tons que ficam bem
+  na luz quente). Sala, cozinha e hall = **linho** `#ede4d3` (`COR_INT.parede`, antes Areia do Deserto), em painéis finos de 6 mm sobre a face
+  interna (mesma técnica do azulejo do banho; os vãos saem do próprio modelo, `openings`; marcados `foto: 'parede'`).
+  Nos outros cômodos a cor vai na própria face interna das paredes e pilares, no bloco da fachada (`pinta`): zonas `Zt` (térreo) e
+  `Zs` (2º piso) em coordenadas de código; a 1ª zona que contém o ponto a 12 cm da face vence.
+  - Lavanderia **menta** `#dfe7da` · dormitório V1/V2 **rosa-chá** `#ead6cc` · despensa V3, vestíbulo, closet e corredor **off-white quente** `#f2ede4`
+  - Estar/cinema do 2º **greige** `#ddd3c5` · suíte **rosa-argila** `#e7d1c3` · escritório **sálvia** `#dce0cc` · quarto 1 **rosa-chá** · quarto 2 **palha** `#efe3c6`
+  - Banheiros (azulejo/porcelanato), garagem e depósito ficam brancos. Verde fora da sala (brigaria com o azulejo sálvia e a base mint;
+    sob 2700 K o verde amarela, por isso só onde se usa de dia). As cores passam por `convertSRGBToLinear` (render ≈ amostra de tinta).
+  - Cômodo novo ou parede que mudou de lugar: ajustar as zonas `Zt`/`Zs`.
 - **Faixa de azulejo Portobello Gouache Mer** (`texGouache`, verde-sálvia artesanal, peças de 10 cm, brilhante) de
   0,95 a 1,65 m: parede norte do pilar à leste (por baixo da janela da cozinha) e parede leste sobre o balcão em L.
 - **Marcenaria** (`acab3d` nos `opts` do `rect`: `'coz'` = base mint + quartzo; `'pen'` = base mint + tampo de madeira):
