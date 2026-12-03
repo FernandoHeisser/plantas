@@ -2224,6 +2224,10 @@
         sofa: '#6b3d1d',       // sofá caramelo/conhaque, tecido impermeável
         manta: '#e3d5bd',      // manta waffle areia
     };
+    // Fachada (decisão do cliente, 2026-12-03, entre os esboços A/B/C): areia quente, tom terroso claro que tira a casa
+    // do cinza e deixa a esquadria de alumínio branco aparecer; absortância ~0,35 (fresca no sol de oeste/norte).
+    // Só as faces EXTERNAS das paredes, pilares, empenas e platibanda (pintaFachada, fim do buildBuilding3D); dentro segue branco.
+    const COR_EXT = { fachada: '#e3d5bf' };
     // Acabamento por peça (opts.acab3d): 'coz' = base mint + pedra creme; 'pen' = base mint + tampo de madeira
     const acabCoz = s => s.acab3d === 'coz' || s.acab3d === 'pen' || s.acab3d === 'cozSpot';   // cozSpot = coz + spots sob o aéreo
     const LATAO = () => ({ metalness: 0.85, roughness: 0.32 });
@@ -5857,7 +5861,7 @@
         }
 
         // ── Pintura interna (Areia do Deserto) e faixa de azulejo da cozinha (Gouache Mer) ──
-        // Painéis finos sobre a face interna das paredes da sala, cozinha e hall: a fachada continua branca.
+        // Painéis finos sobre a face interna das paredes da sala, cozinha e hall (a fachada tem a sua cor, COR_EXT).
         // Os vãos (portas e janelas) vêm do próprio modelo, então cada versão recorta os seus.
         {
             const T = 0.006;
@@ -6897,6 +6901,50 @@
             }
         }
 
+        // ── Fachada (COR_EXT): pinta só as faces externas ────────────────────
+        // Paredes e pilares são caixas com o mesmo material dos dois lados; aqui cada face vira externa ou
+        // interna testando um ponto 12 cm à frente dela contra o volume fechado do pavimento: térreo = casa
+        // (+ núcleo do vestíbulo/escada com a garagem); 2º piso = casa + garagem. A garagem aberta (pilotis)
+        // conta como fora. Empenas do telhado solar: inteiras. Platibanda e bordas da laje (V1/V2, lajeMat no
+        // roof): faces externas pintadas só na casa pronta (userData.pilar, trocado na fase 5).
+        {
+            const tinta = m0 => { const m = m0.clone(); m.color.set(COR_EXT.fachada).convertSRGBToLinear(); return m; };
+            const matWallExt = tinta(matWall), matPilarExt = tinta(matPilar);
+            const lajeExt = matWallExt.clone(); lajeExt.polygonOffsetFactor = 2; lajeExt.polygonOffsetUnits = 8;
+            matGable.color.set(COR_EXT.fachada).convertSRGBToLinear();
+            const comGar = rv === 'v2' || isV3(rv);
+            const R = (e0, e1, n0, n1) => [e0, e1, n0, n1];
+            const terreo = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
+            if (comGar) terreo.push(R(VEST.e + OE - 0.10, FACE.O, 2.0, VEST.nN + 0.10));
+            const alto = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
+            if (isV3(rv)) alto.push(R(13.5 + OE, FACE.O, 2.0, 10.5));
+            const fora = (e, n, sup) => !(sup ? alto : terreo).some(([e0, e1, n0, n1]) => e > e0 && e < e1 && n > n0 && n < n1);
+            // BoxGeometry: grupos +x, −x, +y, −y, +z (sul), −z (norte)
+            // todas = peça acima da laje (platibanda, volume da caixa d'água): as 4 faces laterais ficam à vista
+            const faces = (m, ext, int, todas) => {
+                const p = m.geometry.parameters;
+                if (!p || p.width == null || p.depth == null) return null;
+                const x = m.position.x, n = -m.position.z, y = m.position.y + (m.parent ? m.parent.position.y : 0), d = 0.12;
+                const sup = y > TOPO_LAJE;
+                const f = todas ? [true, true, false, false, true, true]
+                    : [fora(x + p.width / 2 + d, n, sup), fora(x - p.width / 2 - d, n, sup), false, false,
+                       fora(x, n - p.depth / 2 - d, sup), fora(x, n + p.depth / 2 + d, sup)];
+                return f.some(Boolean) ? f.map(b => b ? ext : int) : null;
+            };
+            const p2 = o => o.geometry.parameters.height / 2;   // meia altura da caixa (base = y − p2)
+            g.traverse(o => {
+                if (!o.isMesh || Array.isArray(o.material)) return;
+                if (o.material === matWall) {
+                    const a = faces(o, matWallExt, matWall); if (a) o.material = a;
+                } else if (o.userData.pilar && o.userData.pilar.pronto === matPilar) {
+                    const a = faces(o, matPilarExt, matPilar);
+                    if (a) { o.userData.pilar = { obra: o.userData.pilar.obra, pronto: a }; if (o.material === matPilar) o.material = a; }
+                } else if (o.material === lajeMat && o.parent && o.parent.name === 'roof' && !o.userData.pilar) {
+                    const a = faces(o, lajeExt, lajeMat, o.position.y - p2(o) >= TOPO_LAJE - 0.01); if (a) { o.userData.pilar = { obra: lajeMat, pronto: a }; o.material = a; }
+                }
+            });
+        }
+
         g.add = _origAdd; // cotas (buildDims3D) e qualquer add posterior sem carimbo → sempre visíveis
 
         buildDims3D(g, v);
@@ -7368,12 +7416,17 @@
         if (!S.group || (on && !_fotoTexMap)) return;
         const T = _fotoTexMap;
         S.group.traverse(o => {
-            const m = o.isMesh && o.material;
-            const cfg = m && !Array.isArray(m) && m.userData && FOTO_TEX[m.userData.foto];
-            if (!cfg) return;
+            if (!o.isMesh || !o.material) return;
+            const mats = [].concat(o.material);   // paredes da fachada: um material por face (pintaFachada)
+            const cfg0 = mats.map(m => m.userData && FOTO_TEX[m.userData.foto]).find(Boolean);
+            if (!cfg0) return;
             const g = o.geometry;
+            if (on && !cfg0.manterUV) uvMundo(o, cfg0.tam);
+            if (!on && g && g.userData.uvOrig) { g.setAttribute('uv', g.userData.uvOrig); delete g.userData.uvOrig; }
+            mats.forEach(m => {
+            const cfg = m.userData && FOTO_TEX[m.userData.foto];
+            if (!cfg) return;
             if (on) {
-                if (!cfg.manterUV) uvMundo(o, cfg.tam);
                 if (m.userData.orig) return;   // material compartilhado: já trocado
                 if (cfg.vidro) {
                     m.userData.orig = { vidro: true, color: m.color.getHex(), opacity: m.opacity, roughness: m.roughness,
@@ -7394,7 +7447,6 @@
                 if (cfg.rug) m.roughnessMap = T[cfg.rug];
                 m.needsUpdate = true;
             } else {
-                if (g && g.userData.uvOrig) { g.setAttribute('uv', g.userData.uvOrig); delete g.userData.uvOrig; }
                 const o0 = m.userData.orig;
                 if (!o0) return;
                 if (o0.vidro) {
@@ -7408,6 +7460,7 @@
                 m.color.setHex(o0.color); m.normalScale.copy(o0.normalScale);
                 delete m.userData.orig; m.needsUpdate = true;
             }
+            });
         });
         S._dirty = true;
     }
@@ -8164,7 +8217,7 @@
             `Fotografia realista de arquitetura de interiores de uma casa contemporânea no sul do Brasil (Charqueadas, RS). Ambiente: ${amb}${nivel ? ' (2º pavimento)' : ''}.`,
             'Mantenha EXATAMENTE a geometria da imagem de referência: posição e tamanho das paredes, portas, janelas, vigas, pilares e móveis. Não acrescente, não remova e não mova móveis nem aberturas.',
             `Iluminação: ${luz}. Sombras suaves e coerentes com a direção da luz.`,
-            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca bege-areia (Suvinil Areia do Deserto); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
+            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca bege-areia (Suvinil Areia do Deserto); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), com as paredes internas dos demais ambientes em branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
             `Câmera ${olho}, lente equivalente a ${lente} mm, linhas verticais retas, alta resolução, sem pessoas, sem texto.`,
         ].join('\n\n');
     }

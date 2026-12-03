@@ -962,7 +962,7 @@ Planta da arquiteta (prancha A01), migrada em camadas — estado e itens provis�
 ### Acabamentos da sala, cozinha e hall (V1/V2/V3) — paleta do cliente
 Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa). Cores em `COR_INT` (topo do script).
 - **Paredes internas:** Suvinil **Areia do Deserto** (`COR_INT.parede`), em painéis finos de 6 mm sobre a face
-  interna das paredes da sala, cozinha e hall (mesma técnica do azulejo do banho). A **fachada continua branca**.
+  interna das paredes da sala, cozinha e hall (mesma técnica do azulejo do banho). A fachada tem cor própria (ver "Fachada").
   Os vãos saem do próprio modelo (`openings`), então cada versão recorta as suas portas e janelas. Marcados `foto: 'parede'`.
 - **Faixa de azulejo Portobello Gouache Mer** (`texGouache`, verde-sálvia artesanal, peças de 10 cm, brilhante) de
   0,95 a 1,65 m: parede norte do pilar à leste (por baixo da janela da cozinha) e parede leste sobre o balcão em L.
@@ -988,6 +988,19 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Cortinas de linho cru** do forro ao piso na parede norte da sala (porta de vidro e janela), num trilho embutido, abertas
   em 3 maços: oeste da porta, entre a porta e a janela, leste da janela. A luminária de tripé saiu (o canto noroeste é da cortina).
 - Fora por decisão do cliente: prateleira aberta com potes e estante de livros (juntam poeira).
+
+### Fachada (V1/V2/V3, todas as etapas) — areia quente
+- **Cor `COR_EXT.fachada` = `#e3d5bf`** (areia quente, escolha do cliente em 2026-12-03 entre areia / argila clara / terracota,
+  depois de ver os esboços no 3D). Motivo: o cliente não quer casa cinza "sem graça" e as esquadrias são de alumínio branco,
+  que precisam de uma parede um pouco mais escura que o branco para aparecer. Absortância ~0,35: fresca no sol de oeste e norte.
+- **Só as faces externas** (`pintaFachada`, bloco no fim do `buildBuilding3D`): paredes (`matWall`) e pilares (`matPilar`) são
+  caixas com um material por face (+x, −x, +y, −y, +z, −z). Cada face lateral testa um ponto 12 cm à frente contra o volume
+  fechado do pavimento: térreo = casa + núcleo do vestíbulo/escada (no V2/V3); 2º piso = casa + garagem. A garagem aberta
+  (pilotis) conta como fora. Dentro continua branco; topos das paredes também.
+- Empenas do telhado solar (`matGable`): inteiras. Platibanda, volume da caixa d'água e bordas da laje (V1/V2, `lajeMat` no
+  `roof`): pintadas só na casa pronta, pelo mesmo `userData.pilar` dos pilares (concreto nas etapas da obra).
+- `applyFotoTex` aceita malhas com material por face (o relevo de reboco do modo foto vale nas duas cores).
+- A cor sai convertida de sRGB para linear (`convertSRGBToLinear`), para o render ficar perto da amostra de tinta.
 
 ### Iluminação — regra do cliente (todos os ambientes, V1/V2/V3)
 - **Limpeza:** luz de teto **direta, forte e fria** (6500 K, `LUZ.fria`), uma luminária lisa de embutir no forro por ambiente
