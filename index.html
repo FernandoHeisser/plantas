@@ -2213,8 +2213,25 @@
 
     // Cor única do terreno — usada tanto no 2D (Leaflet) quanto no 3D (Three.js)
     // Paleta dos acabamentos internos (sala, cozinha e hall; referência do cliente: Suvinil, Duratex, Portobello)
+    // Cor das paredes internas por cômodo (decisão do cliente, 2026-12-03): tudo claro, teto branco, tons que ficam bem
+    // na luz quente (2700 K). Banheiros (azulejo/porcelanato), garagem e depósito ficam fora (branco).
+    // Aplicada em pintaFachada (faces internas das paredes e pilares, por zona) e nos painéis de tinta da sala.
+    const COR_COMODO = {
+        sala:   '#ede4d3',   // linho: sala, cozinha e hall (deixa o azulejo sálvia e o sofá caramelo aparecerem)
+        lav:    '#dfe7da',   // menta (uso de dia)
+        dorm:   '#ead6cc',   // rosa-chá: dormitório do V1/V2
+        desp:   '#f2ede4',   // off-white quente: despensa do V3
+        vest:   '#f2ede4',   // off-white quente: vestíbulo e escada
+        estar:  '#ddd3c5',   // greige: estar/cinema do 2º (reflete menos na tela)
+        suite:  '#e7d1c3',   // rosa-argila
+        closet: '#f2ede4',   // off-white quente (cor fiel da roupa)
+        escr:   '#dce0cc',   // sálvia (uso de dia)
+        q1:     '#ead6cc',   // rosa-chá
+        q2:     '#efe3c6',   // palha
+        corr:   '#f2ede4',   // off-white quente
+    };
     const COR_INT = {
-        parede: '#d3bd9d',     // tinta Areia do Deserto (Suvinil)
+        parede: COR_COMODO.sala,   // painéis de tinta da sala, cozinha e hall (antes Areia do Deserto #d3bd9d)
         teto: '#f3efe7',       // tetos e vigas internas: branco fosco (reflete a luz)
         mint: '#a3baa3',       // MDF Mint (Duratex): armários de baixo da cozinha
         aereo: '#eee7da',      // aéreos claros (não competem com o azulejo)
@@ -2224,6 +2241,10 @@
         sofa: '#6b3d1d',       // sofá caramelo/conhaque, tecido impermeável
         manta: '#e3d5bd',      // manta waffle areia
     };
+    // Fachada (decisão do cliente, 2026-12-03, entre os esboços A/B/C): areia quente, tom terroso claro que tira a casa
+    // do cinza e deixa a esquadria de alumínio branco aparecer; absortância ~0,35 (fresca no sol de oeste/norte).
+    // Só as faces EXTERNAS das paredes, pilares, empenas e platibanda (pintaFachada, fim do buildBuilding3D); dentro segue branco.
+    const COR_EXT = { fachada: '#e3d5bf' };
     // Acabamento por peça (opts.acab3d): 'coz' = base mint + pedra creme; 'pen' = base mint + tampo de madeira
     const acabCoz = s => s.acab3d === 'coz' || s.acab3d === 'pen' || s.acab3d === 'cozSpot';   // cozSpot = coz + spots sob o aéreo
     const LATAO = () => ({ metalness: 0.85, roughness: 0.32 });
@@ -3265,7 +3286,7 @@
     const F2_WINDOWS = [
         { side:'N', s:22.90, e:24.90, sill:0.40, head:2.25 },               // estar — norte
         { side:'N', s:27.05, e:30.25, sill:0.40, head:2.25 },               // suíte — norte (entre P4 e P1)
-        { side:'L', s:5.40,  e:7.20,  sill:0.40, head:2.25 },               // suíte — leste
+        { side:'L', s:5.00,  e:7.40,  sill:0.40, head:2.25, folhas:4, veneziana:true },     // suíte — leste: 2,40 entre P2 e P1 (brisa de leste p/ a rede); 4 folhas de correr com tela e veneziana integrada
         { side:'S', s:25.45, e:26.65, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, oeste do P6 (máx. entre P8 e P6)
         { side:'S', s:26.90, e:28.00, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, leste do P6: 2ª janela no box (ventilação cruzada contra a umidade, pedido do cliente)
     ];
@@ -3306,11 +3327,19 @@
         p(rect(4.81, 25.90, 2.03, 1.93, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
         p(rect(4.87, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
         p(rect(4.87, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
-        // Canto do cuidado junto da janela leste: poltrona de braços + puff na frente para apoiar o pé (cortar as unhas,
-        // passar creme; pedido do cliente). Quem senta olha para o norte com a luz da manhã de lado. Fica ao norte da
-        // área de acesso à porta do closet; a mesa lateral com abajur fica a oeste da poltrona.
-        p(rect(5.70, 29.45, 0.78, 0.80, '#7a7448', o(sMad, { h3d: 0.88, m3d: 'poltrona' })));
-        p(rect(6.60, 29.62, 0.45, 0.46, '#7a7448', o(sMad, { h3d: 0.42, m3d: 'puff' })));
+        // Rede junto da janela leste (pedido do cliente: deitar e sentir a brisa de leste do 2º piso; substituiu a poltrona e o
+        // puff): ganchos em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos, concreto = ancoragem segura),
+        // a 1,85; a rede fica paralela à janela de 2,40. A mesa lateral com abajur fica a oeste, no meio da rede.
+        p(rect(4.725, 29.45, 2.95, 0.90, '#e8dcc4', o(sMad, { z3d: 1.85, m3d: 'rede', opacity: 0, fillOpacity: 0 })));   // só o 3D
+        {   // 2D da rede: pano em fuso (listras terracota e mostarda) + punhos de corda em leque até os ganchos
+            const n0 = 4.725, n1 = n0 + 2.95, eC = 30.35 - 0.45 + OE, a = n0 + 0.50, b = n1 - 0.50;
+            const meia = u => 0.14 + 0.24 * Math.sin(Math.PI * u), U = [...Array(13).keys()].map(i => i / 12);
+            const borda = k => U.map(u => rot(a + (b - a) * u, eC + k * meia(u)));
+            p(L.polygon([...borda(1), ...borda(-1).reverse()], { color: '#78350f', weight: 0.8, fillColor: '#e8dcc4', fillOpacity: 1, interactive: false }));
+            [[0.55, '#b45a3c'], [-0.55, '#d4a03a']].forEach(([k, c]) => p(L.polyline(borda(k), { color: c, weight: 1.5, interactive: false })));
+            [[n0, a], [n1, b]].forEach(([g, f]) => [-1, -0.5, 0, 0.5, 1].forEach(k =>
+                p(L.polyline([rot(g, eC), rot(f, eC + k * 0.14)], { color: '#a8a29e', weight: 0.6, interactive: false }))));
+        }
         p(circ(6.05, 29.17, 0.20, COR_INT.madeira, o(sMad, { h3d: 0.55, m3d: 'mesaLateral' })));
         // Cortinas blackout com face de linho areia, do forro ao piso, nas 2 janelas da suíte (norte grande + leste, sol da
         // manhã), abertas em maços nas pontas, num trilho embutido no forro. As do leste giram 90° (plano ao longo de mN).
@@ -3319,8 +3348,8 @@
             const fN = F2_LINHA.N - F2_T_CASA / 2, fL = F2_LINHA.L - F2_T_CASA / 2;   // faces internas norte e leste
             p(rect(fN - 0.14, 26.85, 0.12, 0.45, BLK, sC));                              // norte, maço oeste
             p(rect(fN - 0.14, 29.83, 0.12, 0.45, BLK, sC));                              // norte, maço leste
-            p(rect(7.06, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço norte
-            p(rect(4.95, fL - 0.14, 0.45, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço sul
+            p(rect(7.18, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço norte (junto do P1)
+            p(rect(4.82, fL - 0.14, 0.40, 0.12, BLK, o(sC, { rot3d: 90 })));             // leste, maço sul (junto do P2)
         }
         // Closet (2,30 × 2,50, sem janela): roupeiros fechados até o teto em L, nas paredes sul e leste inteiras, com módulo de
         // canto de porta em L (abre o canto todo; sem canto morto). Espelho de corpo inteiro numa porta do roupeiro leste (pedido
@@ -4509,6 +4538,59 @@
                 .forEach(([dn, de]) => fcyl(g, s.n + dn, s.e + de, 0.015, 0, 0.08, '#5a4a36'));
             fbox(g, s.n, s.e, s.dn, s.de, 0.08, (s.h || 0.42) - 0.03, C, A);
             fbox(g, s.n + 0.02, s.e + 0.02, s.dn - 0.04, s.de - 0.04, (s.h || 0.42) - 0.03, s.h || 0.42, C, A);
+        },
+        // Rede de dormir entre 2 ganchos, paralela à parede LESTE (costas da parede em s.e + s.de): rect = de gancho a gancho em
+        // mN (s.n → s.n + s.dn), largura s.de; linha da rede a 0,45 da parede (suportes de parede presos nos pilares).
+        // z3d = altura dos ganchos (1,85). Pano de algodão cru com listras terracota e mostarda, punhos de corda.
+        rede(g, s) {
+            const HK = s.z || 1.85, L = s.dn, eW = s.e + s.de, eC = eW - 0.45;
+            const tex = TEX3D.rede || (TEX3D.rede = canvasTex((ctx, w) => {
+                ctx.fillStyle = '#e8dcc4'; ctx.fillRect(0, 0, w, w);
+                [[0.10, '#b0603c', 0.05], [0.18, '#d1a04a', 0.03], [0.80, '#d1a04a', 0.03], [0.87, '#b0603c', 0.05]]
+                    .forEach(([y, c, h]) => { ctx.fillStyle = c; ctx.fillRect(0, y * w, w, h * w); });
+                ctx.globalAlpha = 0.10; ctx.fillStyle = '#6b5a40';
+                for (let x = 0; x < w; x += 3) ctx.fillRect(x, 0, 1, w);   // trama
+                ctx.globalAlpha = 1;
+            }, 256));
+            const pano = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.2 });
+            pano.userData.foto = 'tecido';
+            const t0 = 0.17, t1 = 0.83, yEnd = 1.12, yLow = 0.46, W = 0.95, D = 0.20, NT = 28, NU = 10;
+            const pos = [], uv = [], idx = [];
+            for (let i = 0; i <= NT; i++) {
+                const t = t0 + (t1 - t0) * i / NT, k = (2 * t - 1) / (t1 - t0);          // k: −1 → 1 ao longo do pano
+                const sp = Math.sin(Math.PI * i / NT);
+                const w = W * (0.18 + 0.82 * Math.pow(sp, 0.7)), yc = yLow + (yEnd - yLow) * k * k;
+                for (let j = 0; j <= NU; j++) {
+                    const u = j / NU, c = 2 * u - 1;
+                    pos.push(eC + c * w / 2, yc + D * sp * c * c, -(s.n + t * L));       // seção em U: bordas sobem
+                    uv.push(i / NT * 3, u);
+                }
+            }
+            for (let i = 0; i < NT; i++) for (let j = 0; j < NU; j++) {
+                const a = i * (NU + 1) + j, b = a + NU + 1;
+                idx.push(a, b, a + 1, b, b + 1, a + 1);
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            geo.setIndex(idx); geo.computeVertexNormals();
+            const m = new THREE.Mesh(geo, pano); m.castShadow = true; m.receiveShadow = true; g.add(m);
+            // punhos: cordas do gancho ao pano, em leque
+            const corda = fmat('#d9cdb4', { roughness: 1 }), ferro = fmat('#3a3a3a', { metalness: 0.6, roughness: 0.4 });
+            const seg = (a, b, r, mat) => {
+                const d = b.clone().sub(a), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), mat);
+                c.position.copy(a).addScaledVector(d, 0.5);
+                c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+                c.castShadow = true; g.add(c);
+            };
+            [[0, t0], [1, t1]].forEach(([tk, tp]) => {
+                const hook = new THREE.Vector3(eC, HK - 0.05, -(s.n + tk * L)), w0 = W * 0.18;
+                for (let j = 0; j <= 6; j++) seg(hook, new THREE.Vector3(eC + (j / 6 - 0.5) * w0, yEnd, -(s.n + tp * L)), 0.005, corda);
+                // suporte de parede: barra do pilar até o gancho + mão-francesa embaixo + gancho
+                seg(new THREE.Vector3(eW, HK, -(s.n + tk * L)), new THREE.Vector3(eC - 0.02, HK, -(s.n + tk * L)), 0.014, ferro);
+                seg(new THREE.Vector3(eW, HK - 0.32, -(s.n + tk * L)), new THREE.Vector3(eC + 0.06, HK - 0.01, -(s.n + tk * L)), 0.011, ferro);
+                seg(new THREE.Vector3(eC, HK, -(s.n + tk * L)), new THREE.Vector3(eC, HK - 0.06, -(s.n + tk * L)), 0.008, ferro);
+            });
         },
         // Mesa lateral redonda com abajur (usar com circ: centro, r = raio do tampo): pé central, tampo de madeira,
         // abajur de cúpula de linho com luz quente para leitura.
@@ -5856,12 +5938,12 @@
             parede(false, eL, -1, nS, nN);
         }
 
-        // ── Pintura interna (Areia do Deserto) e faixa de azulejo da cozinha (Gouache Mer) ──
-        // Painéis finos sobre a face interna das paredes da sala, cozinha e hall: a fachada continua branca.
+        // ── Pintura interna (COR_COMODO.sala) e faixa de azulejo da cozinha (Gouache Mer) ──
+        // Painéis finos sobre a face interna das paredes da sala, cozinha e hall (a fachada tem a sua cor, COR_EXT).
         // Os vãos (portas e janelas) vêm do próprio modelo, então cada versão recorta os seus.
         {
             const T = 0.006;
-            const matTinta = new THREE.MeshStandardMaterial({ color: col3d(COR_INT.parede), roughness: 0.9, metalness: 0, envMapIntensity: 0.3 });
+            const matTinta = new THREE.MeshStandardMaterial({ color: col3d(COR_INT.parede).convertSRGBToLinear(), roughness: 0.9, metalness: 0, envMapIntensity: 0.3 });
             matTinta.userData.foto = 'parede';
             const matGouache = new THREE.MeshStandardMaterial({ map: texGouache(), roughness: 0.18, metalness: 0, envMapIntensity: 0.9 });
             // vãos que cortam a face (emE: parede corre em mE, face em mN = pos)
@@ -6382,7 +6464,9 @@
                 };
                 // Grade do caixilho (montantes + travessas) sobre o vidro — estilo padrão.
                 // Caixilho em alumínio branco (matFrame); barras seção MT, profundidade MD.
-                const winGrid = (s, e, z0, z1, vp) => {
+                // Peitoril baixo (< 0,60) no 2º piso: vidro fixo laminado de proteção até 1,10 (NBR 14718), com travessa;
+                // as folhas de correr ficam acima. w.folhas = nº de folhas (padrão 2).
+                const winGrid = (s, e, z0, z1, vp, w) => {
                     const MT = 0.06, D = t + 0.05;   // atravessa a parede toda (igual ao caixilho do térreo)
                     const bar = (a0, a1, zb0, zb1) => { const mb = (axis === 'EW')
                         ? box3d(line - D/2, a0 + OE, D, a1 - a0, zb0, zb1, matFrame)
@@ -6397,10 +6481,31 @@
                         const mz = (z0 + z1) / 2;
                         bar(s, e, mz - MT/2, mz + MT/2);              // travessa central
                     } else {
-                        // 2 panos horizontais: bordas (i=0,2) + 1 montante central (i=1); só travessas de borda
-                        for (let i = 0; i <= 2; i++) { const a = s + (e - s) * i / 2; bar(a - MT/2, a + MT/2, z0, z1); }
+                        // panos lado a lado: bordas + montantes entre as folhas; só travessas de borda (+ a do vidro fixo)
+                        const nF = (w && w.folhas) || 2, zFixo = (w && w.sill < 0.60) ? fz0 + 1.10 : null;
+                        for (let i = 0; i <= nF; i++) {
+                            const a = s + (e - s) * i / nF, borda = i === 0 || i === nF;
+                            bar(a - MT/2, a + MT/2, borda || zFixo == null ? z0 : zFixo, z1);
+                        }
                         bar(s, e, z0 - MT/2, z0 + MT/2);
                         bar(s, e, z1 - MT/2, z1 + MT/2);
+                        if (zFixo != null) bar(s, e, zFixo - MT/2, zFixo + MT/2);   // travessa do vidro fixo
+                        // Veneziana integrada (w.veneziana): folhas de palheta por fora do vidro, abertas, recolhidas
+                        // sobre os panos das pontas (do vidro fixo ao alto). Mesmo alumínio branco do caixilho.
+                        if (w && w.veneziana) {
+                            const sg = { N: 1, L: 1, S: -1, O: -1 }[w.side] || 1, o0 = t / 2 + 0.03, VD = 0.03;
+                            const pc = (a0, a1, zb0, zb1, d0, d1) => { const m = (axis === 'EW')
+                                ? box3d(line + sg * (o0 + (sg > 0 ? d0 : d1)), a0 + OE, d1 - d0, a1 - a0, zb0, zb1, matFrame)
+                                : box3d(a0, line + OE + sg * (o0 + (sg > 0 ? d0 : d1)), a1 - a0, d1 - d0, zb0, zb1, matFrame);
+                                F2.add(m); m.userData.ph = PH.esquadS; };
+                            const lw = (e - s) / nF, vz0 = zFixo != null ? zFixo : z0;
+                            [[s, s + lw], [e - lw, e]].forEach(([a0, a1]) => {
+                                pc(a0, a0 + 0.05, vz0, z1, 0, VD); pc(a1 - 0.05, a1, vz0, z1, 0, VD);   // montantes
+                                pc(a0, a1, vz0, vz0 + 0.06, 0, VD); pc(a0, a1, z1 - 0.06, z1, 0, VD);   // travessas
+                                for (let zz = vz0 + 0.08; zz < z1 - 0.10; zz += 0.055)
+                                    pc(a0 + 0.05, a1 - 0.05, zz, zz + 0.035, 0.005, VD - 0.005);       // palhetas
+                            });
+                        }
                     }
                 };
                 let cur = a0;
@@ -6412,7 +6517,7 @@
                         seg(w.s, w.e, fz0, fz0 + w.sill, matWall);          // peitoril (abaixo)
                         seg(w.s, w.e, fz0 + w.sill, fz0 + w.head, matGlass);// vidro
                         seg(w.s, w.e, fz0 + w.head, fz1, matWall);          // verga (acima)
-                        winGrid(w.s, w.e, fz0 + w.sill, fz0 + w.head, w.vpanes);  // grade de madeira
+                        winGrid(w.s, w.e, fz0 + w.sill, fz0 + w.head, w.vpanes, w);  // grade de madeira
                     }
                     cur = w.e;
                 });
@@ -6897,6 +7002,91 @@
             }
         }
 
+        // ── Fachada (COR_EXT): pinta só as faces externas ────────────────────
+        // Paredes e pilares são caixas com o mesmo material dos dois lados; aqui cada face vira externa ou
+        // interna testando um ponto 12 cm à frente dela contra o volume fechado do pavimento: térreo = casa
+        // (+ núcleo do vestíbulo/escada com a garagem); 2º piso = casa + garagem. A garagem aberta (pilotis)
+        // conta como fora. Empenas do telhado solar: inteiras. Platibanda e bordas da laje (V1/V2, lajeMat no
+        // roof): faces externas pintadas só na casa pronta (userData.pilar, trocado na fase 5).
+        {
+            const tinta = m0 => { const m = m0.clone(); m.color.set(COR_EXT.fachada).convertSRGBToLinear(); return m; };
+            const matWallExt = tinta(matWall), matPilarExt = tinta(matPilar);
+            const lajeExt = matWallExt.clone(); lajeExt.polygonOffsetFactor = 2; lajeExt.polygonOffsetUnits = 8;
+            matGable.color.set(COR_EXT.fachada).convertSRGBToLinear();
+            const comGar = rv === 'v2' || isV3(rv);
+            const R = (e0, e1, n0, n1) => [e0, e1, n0, n1];
+            const terreo = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
+            if (comGar) terreo.push(R(VEST.e + OE - 0.10, FACE.O, 2.0, VEST.nN + 0.10));
+            const alto = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
+            if (isV3(rv)) alto.push(R(13.5 + OE, FACE.O, 2.0, 10.5));
+            const fora = (e, n, sup) => !(sup ? alto : terreo).some(([e0, e1, n0, n1]) => e > e0 && e < e1 && n > n0 && n < n1);
+            // Cor interna por cômodo (COR_COMODO): zonas em coordenadas de código (sem OE); a 1ª que contém o ponto vence.
+            // k = null → fica branco (banheiros, depósito).
+            const Zt = [['banho', EIXO.HALL, EIXO.BANHO, EIXO.S, EIXO.LONG], ['lav', EIXO.BANHO, EIXO.SERV, EIXO.S, EIXO.LONG],
+                [isV3(rv) ? 'desp' : 'dorm', EIXO.SERV, EIXO.L, EIXO.S, EIXO.LONG], ['sala', EIXO.O, EIXO.L, EIXO.S, EIXO.N]];
+            if (comGar) Zt.push(['dep', VEST.e, ESC.eM0 + 0.05, ESC.n0, VEST.nN], ['dep', VEST.e, GE1J, ESC.nPat, VEST.nN],
+                ['vest', VEST.e, GE1J, 2.0, VEST.nN]);
+            const Zs = [['banho', 16.60, 19.25, 2.0, 5.15], ['escr', 13.5, 16.60, 2.0, 6.85], ['corr', 16.60, 20.35, 5.15, 6.85],
+                ['q1', 13.5, 17.50, 6.85, 10.5], ['q2', 17.50, 20.25, 6.85, 10.5], ['q2', 20.25, GE1J, 7.65, 10.5],
+                ['banho', EIXO.BANHO, 28.10, EIXO.S, EIXO.LONG], ['closet', 28.10, EIXO.L, EIXO.S, EIXO.LONG],
+                ['suite', EIXO.BANHO, EIXO.L, EIXO.LONG, EIXO.N], ['estar', 19.25, EIXO.BANHO, 2.0, EIXO.N]];
+            const _cmat = {};
+            const pinta = (e, n, sup, base) => {
+                const z = (sup ? Zs : Zt).find(([, e0, e1, n0, n1]) => e > e0 + OE && e < e1 + OE && n > n0 && n < n1);
+                const cor = z && COR_COMODO[z[0]]; if (!cor) return base;
+                const ch = base.uuid + z[0];
+                if (!_cmat[ch]) { _cmat[ch] = base.clone(); _cmat[ch].color.set(cor).convertSRGBToLinear(); }
+                return _cmat[ch];
+            };
+            // BoxGeometry: grupos +x, −x, +y, −y, +z (sul), −z (norte)
+            // todas = peça acima da laje (platibanda, volume da caixa d'água): as 4 faces laterais ficam à vista
+            const faces = (m, ext, int, todas, comodo) => {
+                const p = m.geometry.parameters;
+                if (!p || p.width == null || p.depth == null) return null;
+                const x = m.position.x, n = -m.position.z, y = m.position.y + (m.parent ? m.parent.position.y : 0), d = 0.12;
+                const sup = y > TOPO_LAJE;
+                if (todas) return [ext, ext, int, int, ext, ext];
+                const pts = [[x + p.width / 2 + d, n], [x - p.width / 2 - d, n], null, null, [x, n - p.depth / 2 - d], [x, n + p.depth / 2 + d]];
+                const a = pts.map(pt => !pt ? int : fora(pt[0], pt[1], sup) ? ext : (comodo ? pinta(pt[0], pt[1], sup, int) : int));
+                return a.some(m => m !== int) ? a : null;
+            };
+            const p2 = o => o.geometry.parameters.height / 2;   // meia altura da caixa (base = y − p2)
+            // Parede que atravessa o limite entre 2 cômodos (ex.: trecho da parede sul da lavanderia ao dormitório)
+            // é cortada nos eixos das zonas: senão a face interna inteira pega a cor do cômodo do centro.
+            {
+                const parts = [];
+                g.traverse(o => { if (o.isMesh && o.material === matWall && o.geometry.parameters && o.geometry.parameters.depth != null) parts.push(o); });
+                parts.forEach(o => {
+                    const p = o.geometry.parameters, y = o.position.y + (o.parent ? o.parent.position.y : 0);
+                    const Z = y > TOPO_LAJE ? Zs : Zt, aoE = p.width >= p.depth;
+                    const c0 = aoE ? o.position.x : -o.position.z, L = aoE ? p.width : p.depth;
+                    const cs = [...new Set(Z.flatMap(z => aoE ? [z[1] + OE, z[2] + OE] : [z[3], z[4]]))]
+                        .filter(c => c > c0 - L / 2 + 0.05 && c < c0 + L / 2 - 0.05).sort((a, b) => a - b);
+                    if (!cs.length) return;
+                    const lim = [c0 - L / 2, ...cs, c0 + L / 2];
+                    for (let i = 0; i < lim.length - 1; i++) {
+                        const l = lim[i + 1] - lim[i], c = (lim[i] + lim[i + 1]) / 2;
+                        const m = o.clone();
+                        m.geometry = new THREE.BoxGeometry(aoE ? l : p.width, p.height, aoE ? p.depth : l);
+                        if (aoE) m.position.x = c; else m.position.z = -c;
+                        THREE.Object3D.prototype.add.call(o.parent, m);   // sem carimbo: mantém o ph do original
+                    }
+                    o.parent.remove(o); o.geometry.dispose();
+                });
+            }
+            g.traverse(o => {
+                if (!o.isMesh || Array.isArray(o.material)) return;
+                if (o.material === matWall) {
+                    const a = faces(o, matWallExt, matWall, false, true); if (a) o.material = a;
+                } else if (o.userData.pilar && o.userData.pilar.pronto === matPilar) {
+                    const a = faces(o, matPilarExt, matPilar, false, true);
+                    if (a) { o.userData.pilar = { obra: o.userData.pilar.obra, pronto: a }; if (o.material === matPilar) o.material = a; }
+                } else if (o.material === lajeMat && o.parent && o.parent.name === 'roof' && !o.userData.pilar) {
+                    const a = faces(o, lajeExt, lajeMat, o.position.y - p2(o) >= TOPO_LAJE - 0.01); if (a) { o.userData.pilar = { obra: lajeMat, pronto: a }; o.material = a; }
+                }
+            });
+        }
+
         g.add = _origAdd; // cotas (buildDims3D) e qualquer add posterior sem carimbo → sempre visíveis
 
         buildDims3D(g, v);
@@ -7368,12 +7558,17 @@
         if (!S.group || (on && !_fotoTexMap)) return;
         const T = _fotoTexMap;
         S.group.traverse(o => {
-            const m = o.isMesh && o.material;
-            const cfg = m && !Array.isArray(m) && m.userData && FOTO_TEX[m.userData.foto];
-            if (!cfg) return;
+            if (!o.isMesh || !o.material) return;
+            const mats = [].concat(o.material);   // paredes da fachada: um material por face (pintaFachada)
+            const cfg0 = mats.map(m => m.userData && FOTO_TEX[m.userData.foto]).find(Boolean);
+            if (!cfg0) return;
             const g = o.geometry;
+            if (on && !cfg0.manterUV) uvMundo(o, cfg0.tam);
+            if (!on && g && g.userData.uvOrig) { g.setAttribute('uv', g.userData.uvOrig); delete g.userData.uvOrig; }
+            mats.forEach(m => {
+            const cfg = m.userData && FOTO_TEX[m.userData.foto];
+            if (!cfg) return;
             if (on) {
-                if (!cfg.manterUV) uvMundo(o, cfg.tam);
                 if (m.userData.orig) return;   // material compartilhado: já trocado
                 if (cfg.vidro) {
                     m.userData.orig = { vidro: true, color: m.color.getHex(), opacity: m.opacity, roughness: m.roughness,
@@ -7394,7 +7589,6 @@
                 if (cfg.rug) m.roughnessMap = T[cfg.rug];
                 m.needsUpdate = true;
             } else {
-                if (g && g.userData.uvOrig) { g.setAttribute('uv', g.userData.uvOrig); delete g.userData.uvOrig; }
                 const o0 = m.userData.orig;
                 if (!o0) return;
                 if (o0.vidro) {
@@ -7408,6 +7602,7 @@
                 m.color.setHex(o0.color); m.normalScale.copy(o0.normalScale);
                 delete m.userData.orig; m.needsUpdate = true;
             }
+            });
         });
         S._dirty = true;
     }
@@ -8164,7 +8359,7 @@
             `Fotografia realista de arquitetura de interiores de uma casa contemporânea no sul do Brasil (Charqueadas, RS). Ambiente: ${amb}${nivel ? ' (2º pavimento)' : ''}.`,
             'Mantenha EXATAMENTE a geometria da imagem de referência: posição e tamanho das paredes, portas, janelas, vigas, pilares e móveis. Não acrescente, não remova e não mova móveis nem aberturas.',
             `Iluminação: ${luz}. Sombras suaves e coerentes com a direção da luz.`,
-            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca bege-areia (Suvinil Areia do Deserto); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
+            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca linho (off-white quente); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), paredes internas claras por ambiente (linho na sala e cozinha, rosa-argila na suíte, greige no estar do 2º piso, sálvia no escritório, menta na lavanderia, rosa-chá e palha nos quartos) e teto branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
             `Câmera ${olho}, lente equivalente a ${lente} mm, linhas verticais retas, alta resolução, sem pessoas, sem texto.`,
         ].join('\n\n');
     }

@@ -399,6 +399,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `toalheiro` | Toalheiro de barra cromado com toalha pendurada, costas na parede **oeste** (face p/ leste), sobre o azulejo. `z3d` = altura da barra |
 | `poltrona` | Poltrona de braços estofada sobre pés de madeira, encosto na ponta **sul** (`s.n`, olha p/ o norte), almofada de apoio. Cor em `s.color` |
 | `puff` | Puff de apoio dos pés: bloco estofado sobre pés baixos. `h3d` = altura (0,42). Cor em `s.color` |
+| `rede` | Rede de dormir de algodão cru com listras terracota e mostarda, paralela à parede **leste** (`s.e + s.de` = face da parede): rect = de gancho a gancho em mN, linha da rede a 0,45 da parede, suportes de parede (barra + mão-francesa) e punhos de corda em leque. `z3d` = altura dos ganchos (1,85) |
 | `mesaLateral` | Mesa lateral redonda com abajur de linho (usar com `circ`: `r` = raio do tampo, `h3d` = altura do tampo) |
 | `roupeiro` | Roupeiro de closet até o teto: portas de giro de ~0,50 (rodapé → 2,18) + maleiro (2,20 → teto), puxadores verticais de latão. `acab3d` = lado da frente (`'N'`/`'S'`/`'O'`/`'L'`) + opcional `e<i>` = porta i com espelho de corpo inteiro (ex.: `'O e1'`); `correr` = folhas de correr do rodapé ao teto (~0,95) em 2 trilhos, o espelho ocupa a folha inteira |
 | `moduloSofa` | Módulo de sofá modular (módulos soltos que se reorganizam): base recuada escura, estrado e assento baixos e fundos; `acab3d` = lados com encosto (`'N'`, `'S'`, `'L'`, `'O'`, combinados) ou `''` = pufe. Cor em `s.color` (padrão `COR_INT.sofa`) |
@@ -961,9 +962,17 @@ Planta da arquiteta (prancha A01), migrada em camadas — estado e itens provis�
 
 ### Acabamentos da sala, cozinha e hall (V1/V2/V3) — paleta do cliente
 Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa). Cores em `COR_INT` (topo do script).
-- **Paredes internas:** Suvinil **Areia do Deserto** (`COR_INT.parede`), em painéis finos de 6 mm sobre a face
-  interna das paredes da sala, cozinha e hall (mesma técnica do azulejo do banho). A **fachada continua branca**.
-  Os vãos saem do próprio modelo (`openings`), então cada versão recorta as suas portas e janelas. Marcados `foto: 'parede'`.
+- **Paredes internas:** cor por cômodo em `COR_COMODO` (decisão do cliente, 2026-12-03: tudo claro, teto branco, tons que ficam bem
+  na luz quente). Sala, cozinha e hall = **linho** `#ede4d3` (`COR_INT.parede`, antes Areia do Deserto), em painéis finos de 6 mm sobre a face
+  interna (mesma técnica do azulejo do banho; os vãos saem do próprio modelo, `openings`; marcados `foto: 'parede'`).
+  Nos outros cômodos a cor vai na própria face interna das paredes e pilares, no bloco da fachada (`pinta`): zonas `Zt` (térreo) e
+  `Zs` (2º piso) em coordenadas de código; a 1ª zona que contém o ponto a 12 cm da face vence.
+  - Lavanderia **menta** `#dfe7da` · dormitório V1/V2 **rosa-chá** `#ead6cc` · despensa V3, vestíbulo, closet e corredor **off-white quente** `#f2ede4`
+  - Estar/cinema do 2º **greige** `#ddd3c5` · suíte **rosa-argila** `#e7d1c3` · escritório **sálvia** `#dce0cc` · quarto 1 **rosa-chá** · quarto 2 **palha** `#efe3c6`
+  - Banheiros (azulejo/porcelanato), garagem e depósito ficam brancos. Verde fora da sala (brigaria com o azulejo sálvia e a base mint;
+    sob 2700 K o verde amarela, por isso só onde se usa de dia). As cores passam por `convertSRGBToLinear` (render ≈ amostra de tinta).
+  - Cômodo novo ou parede que mudou de lugar: ajustar as zonas `Zt`/`Zs`.
+  - Caixa de parede (`matWall`) que cruza o limite de 2 zonas é **cortada no eixo** antes da pintura (cada pedaço pega a cor do seu cômodo; o corte fica escondido dentro da parede transversal). Os pedaços são adicionados sem carimbo novo (mantêm o `ph`).
 - **Faixa de azulejo Portobello Gouache Mer** (`texGouache`, verde-sálvia artesanal, peças de 10 cm, brilhante) de
   0,95 a 1,65 m: parede norte do pilar à leste (por baixo da janela da cozinha) e parede leste sobre o balcão em L.
 - **Marcenaria** (`acab3d` nos `opts` do `rect`: `'coz'` = base mint + quartzo; `'pen'` = base mint + tampo de madeira):
@@ -988,6 +997,19 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
 - **Cortinas de linho cru** do forro ao piso na parede norte da sala (porta de vidro e janela), num trilho embutido, abertas
   em 3 maços: oeste da porta, entre a porta e a janela, leste da janela. A luminária de tripé saiu (o canto noroeste é da cortina).
 - Fora por decisão do cliente: prateleira aberta com potes e estante de livros (juntam poeira).
+
+### Fachada (V1/V2/V3, todas as etapas) — areia quente
+- **Cor `COR_EXT.fachada` = `#e3d5bf`** (areia quente, escolha do cliente em 2026-12-03 entre areia / argila clara / terracota,
+  depois de ver os esboços no 3D). Motivo: o cliente não quer casa cinza "sem graça" e as esquadrias são de alumínio branco,
+  que precisam de uma parede um pouco mais escura que o branco para aparecer. Absortância ~0,35: fresca no sol de oeste e norte.
+- **Só as faces externas** (`pintaFachada`, bloco no fim do `buildBuilding3D`): paredes (`matWall`) e pilares (`matPilar`) são
+  caixas com um material por face (+x, −x, +y, −y, +z, −z). Cada face lateral testa um ponto 12 cm à frente contra o volume
+  fechado do pavimento: térreo = casa + núcleo do vestíbulo/escada (no V2/V3); 2º piso = casa + garagem. A garagem aberta
+  (pilotis) conta como fora. Dentro continua branco; topos das paredes também.
+- Empenas do telhado solar (`matGable`): inteiras. Platibanda, volume da caixa d'água e bordas da laje (V1/V2, `lajeMat` no
+  `roof`): pintadas só na casa pronta, pelo mesmo `userData.pilar` dos pilares (concreto nas etapas da obra).
+- `applyFotoTex` aceita malhas com material por face (o relevo de reboco do modo foto vale nas duas cores).
+- A cor sai convertida de sRGB para linear (`convertSRGBToLinear`), para o render ficar perto da amostra de tinta.
 
 ### Iluminação — regra do cliente (todos os ambientes, V1/V2/V3)
 - **Limpeza:** luz de teto **direta, forte e fria** (6500 K, `LUZ.fria`), uma luminária lisa de embutir no forro por ambiente
@@ -1422,7 +1444,8 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
 - **Janelas** (`F2_WINDOWS`/`F2G_WINDOWS`): grandes ao norte (peitoril 0,40 → 2,25) e na suíte a leste;
   **mínimo 1,50 m de largura** (pedido do cliente), médias com peitoril 0,90 → 2,20, banheiros 1,40 → 2,20;
   só o banho da suíte fica abaixo: 2 janelas no box, 1,20 (entre P8 e P6) e 1,10 (entre P6 e a parede do closet). Os pilares G8/G11/G10 dividem ou deslocam janelas (quarto 2 norte em 2 panos).
-  **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo.
+  **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo. **Peitoril < 0,60 → vidro fixo laminado
+  até 1,10** (proteção contra queda, NBR 14718) com travessa, folhas de correr acima; `folhas` = nº de folhas (padrão 2). `veneziana: true` = veneziana integrada de alumínio branco por fora do vidro, aberta, com as folhas de palheta recolhidas sobre os panos das pontas (do vidro fixo à verga; hoje só a janela leste da suíte).
 - **Móveis** em `f2Moveis()` (fonte única 2D + 3D, base no piso do 2º; `rot3d` gira o modelo).
 - **Suíte:** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
   banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cabeceira estofada** de linho areia
@@ -1430,9 +1453,12 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   banho e o closet atrás e aquece a parede sul); **criados-mudos** de madeira mel com gaveta e porta fechada (`criado`); **tapete de lã**
   2,80 × 1,40 sob os 2/3 de baixo da cama, até o pé. **Sem TV** (o cinema é ao lado; decisão do cliente). **Cortinas blackout** com face de
   linho areia, do forro ao piso, nas 2 janelas (norte e leste), abertas em maços nas pontas (`cortina`; as do leste com `rot3d: 90`).
-  **Canto do cuidado** junto da janela leste: **poltrona de braços verde-oliva + puff** na frente para apoiar o pé (cortar as unhas,
-  passar creme; pedido do cliente, que preferiu isso à chaise), olhando para o norte com a luz da manhã de lado, ao norte da área de
-  acesso à porta do closet; mesa lateral com abajur (`mesaLateral`) a oeste da poltrona.
+  **Rede junto da janela leste** (`rede`, pedido do cliente em 2026-12-03: deitar e sentir a brisa de leste do 2º piso; substituiu a
+  poltrona + puff do canto do cuidado): ganchos a 1,85 em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos,
+  concreto = ancoragem segura), paralela à janela; mesa lateral com abajur (`mesaLateral`) a oeste, no meio da rede. No 2D a rede é um fuso de pano com listras e punhos de corda em leque até os ganchos.
+  **Janela leste alargada para 2,40** (mN 5,00 → 7,40, o máximo entre P2 e P1; antes 1,80), 4 folhas de correr com tela e
+  veneziana integrada (`folhas: 4`). O vento dominante da região é de leste/sudeste: entra pela leste e sai pela norte (ventilação cruzada);
+  à tarde, a hora da rede, o leste está na sombra.
 - **Closet** (2,30 × 2,50, sem janela; revisado a pedido do cliente: antes a porta da suíte batia no roupeiro leste e
   sobrava um canto vazio): roupeiros fechados até o teto em L nas **paredes sul (1,70, frente p/ norte) e leste inteiras
   (1,90, frente p/ oeste)**, com **módulo de canto de porta em L** (abre o canto todo; no 3D é a caixa cheia do canto).
