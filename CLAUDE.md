@@ -399,6 +399,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `toalheiro` | Toalheiro de barra cromado com toalha pendurada, costas na parede **oeste** (face p/ leste), sobre o azulejo. `z3d` = altura da barra |
 | `poltrona` | Poltrona de braços estofada sobre pés de madeira, encosto na ponta **sul** (`s.n`, olha p/ o norte), almofada de apoio. Cor em `s.color` |
 | `puff` | Puff de apoio dos pés: bloco estofado sobre pés baixos. `h3d` = altura (0,42). Cor em `s.color` |
+| `rede` | Rede de dormir de algodão cru com listras terracota e mostarda, paralela à parede **leste** (`s.e + s.de` = face da parede): rect = de gancho a gancho em mN, linha da rede a 0,45 da parede, suportes de parede (barra + mão-francesa) e punhos de corda em leque. `z3d` = altura dos ganchos (1,85) |
 | `mesaLateral` | Mesa lateral redonda com abajur de linho (usar com `circ`: `r` = raio do tampo, `h3d` = altura do tampo) |
 | `roupeiro` | Roupeiro de closet até o teto: portas de giro de ~0,50 (rodapé → 2,18) + maleiro (2,20 → teto), puxadores verticais de latão. `acab3d` = lado da frente (`'N'`/`'S'`/`'O'`/`'L'`) + opcional `e<i>` = porta i com espelho de corpo inteiro (ex.: `'O e1'`); `correr` = folhas de correr do rodapé ao teto (~0,95) em 2 trilhos, o espelho ocupa a folha inteira |
 | `moduloSofa` | Módulo de sofá modular (módulos soltos que se reorganizam): base recuada escura, estrado e assento baixos e fundos; `acab3d` = lados com encosto (`'N'`, `'S'`, `'L'`, `'O'`, combinados) ou `''` = pufe. Cor em `s.color` (padrão `COR_INT.sofa`) |
@@ -1442,7 +1443,8 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
 - **Janelas** (`F2_WINDOWS`/`F2G_WINDOWS`): grandes ao norte (peitoril 0,40 → 2,25) e na suíte a leste;
   **mínimo 1,50 m de largura** (pedido do cliente), médias com peitoril 0,90 → 2,20, banheiros 1,40 → 2,20;
   só o banho da suíte fica abaixo: 2 janelas no box, 1,20 (entre P8 e P6) e 1,10 (entre P6 e a parede do closet). Os pilares G8/G11/G10 dividem ou deslocam janelas (quarto 2 norte em 2 panos).
-  **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo.
+  **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo. **Peitoril < 0,60 → vidro fixo laminado
+  até 1,10** (proteção contra queda, NBR 14718) com travessa, folhas de correr acima; `folhas` = nº de folhas (padrão 2).
 - **Móveis** em `f2Moveis()` (fonte única 2D + 3D, base no piso do 2º; `rot3d` gira o modelo).
 - **Suíte:** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
   banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cabeceira estofada** de linho areia
@@ -1450,9 +1452,12 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   banho e o closet atrás e aquece a parede sul); **criados-mudos** de madeira mel com gaveta e porta fechada (`criado`); **tapete de lã**
   2,80 × 1,40 sob os 2/3 de baixo da cama, até o pé. **Sem TV** (o cinema é ao lado; decisão do cliente). **Cortinas blackout** com face de
   linho areia, do forro ao piso, nas 2 janelas (norte e leste), abertas em maços nas pontas (`cortina`; as do leste com `rot3d: 90`).
-  **Canto do cuidado** junto da janela leste: **poltrona de braços verde-oliva + puff** na frente para apoiar o pé (cortar as unhas,
-  passar creme; pedido do cliente, que preferiu isso à chaise), olhando para o norte com a luz da manhã de lado, ao norte da área de
-  acesso à porta do closet; mesa lateral com abajur (`mesaLateral`) a oeste da poltrona.
+  **Rede junto da janela leste** (`rede`, pedido do cliente em 2026-12-03: deitar e sentir a brisa de leste do 2º piso; substituiu a
+  poltrona + puff do canto do cuidado): ganchos a 1,85 em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos,
+  concreto = ancoragem segura), paralela à janela; mesa lateral com abajur (`mesaLateral`) a oeste, no meio da rede.
+  **Janela leste alargada para 2,40** (mN 5,00 → 7,40, o máximo entre P2 e P1; antes 1,80), 4 folhas de correr com tela e
+  veneziana integrada (`folhas: 4`). O vento dominante da região é de leste/sudeste: entra pela leste e sai pela norte (ventilação cruzada);
+  à tarde, a hora da rede, o leste está na sombra.
 - **Closet** (2,30 × 2,50, sem janela; revisado a pedido do cliente: antes a porta da suíte batia no roupeiro leste e
   sobrava um canto vazio): roupeiros fechados até o teto em L nas **paredes sul (1,70, frente p/ norte) e leste inteiras
   (1,90, frente p/ oeste)**, com **módulo de canto de porta em L** (abre o canto todo; no 3D é a caixa cheia do canto).

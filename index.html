@@ -3327,11 +3327,10 @@
         p(rect(4.81, 25.90, 2.03, 1.93, CAMA, o(sMad, { h3d: 0.95, m3d: 'bed', rot3d: 180 })));
         p(rect(4.87, 25.42, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
         p(rect(4.87, 27.86, 0.40, 0.45, MAD, o(sMad, { h3d: 0.55, m3d: 'criado' })));
-        // Canto do cuidado junto da janela leste: poltrona de braços + puff na frente para apoiar o pé (cortar as unhas,
-        // passar creme; pedido do cliente). Quem senta olha para o norte com a luz da manhã de lado. Fica ao norte da
-        // área de acesso à porta do closet; a mesa lateral com abajur fica a oeste da poltrona.
-        p(rect(5.70, 29.45, 0.78, 0.80, '#7a7448', o(sMad, { h3d: 0.88, m3d: 'poltrona' })));
-        p(rect(6.60, 29.62, 0.45, 0.46, '#7a7448', o(sMad, { h3d: 0.42, m3d: 'puff' })));
+        // Rede junto da janela leste (pedido do cliente: deitar e sentir a brisa de leste do 2º piso; substituiu a poltrona e o
+        // puff): ganchos em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos, concreto = ancoragem segura),
+        // a 1,85; a rede fica paralela à janela de 2,40. A mesa lateral com abajur fica a oeste, no meio da rede.
+        p(rect(4.725, 29.45, 2.95, 0.90, '#e8dcc4', o(sMad, { z3d: 1.85, m3d: 'rede' })));
         p(circ(6.05, 29.17, 0.20, COR_INT.madeira, o(sMad, { h3d: 0.55, m3d: 'mesaLateral' })));
         // Cortinas blackout com face de linho areia, do forro ao piso, nas 2 janelas da suíte (norte grande + leste, sol da
         // manhã), abertas em maços nas pontas, num trilho embutido no forro. As do leste giram 90° (plano ao longo de mN).
@@ -4530,6 +4529,59 @@
                 .forEach(([dn, de]) => fcyl(g, s.n + dn, s.e + de, 0.015, 0, 0.08, '#5a4a36'));
             fbox(g, s.n, s.e, s.dn, s.de, 0.08, (s.h || 0.42) - 0.03, C, A);
             fbox(g, s.n + 0.02, s.e + 0.02, s.dn - 0.04, s.de - 0.04, (s.h || 0.42) - 0.03, s.h || 0.42, C, A);
+        },
+        // Rede de dormir entre 2 ganchos, paralela à parede LESTE (costas da parede em s.e + s.de): rect = de gancho a gancho em
+        // mN (s.n → s.n + s.dn), largura s.de; linha da rede a 0,45 da parede (suportes de parede presos nos pilares).
+        // z3d = altura dos ganchos (1,85). Pano de algodão cru com listras terracota e mostarda, punhos de corda.
+        rede(g, s) {
+            const HK = s.z || 1.85, L = s.dn, eW = s.e + s.de, eC = eW - 0.45;
+            const tex = TEX3D.rede || (TEX3D.rede = canvasTex((ctx, w) => {
+                ctx.fillStyle = '#e8dcc4'; ctx.fillRect(0, 0, w, w);
+                [[0.10, '#b0603c', 0.05], [0.18, '#d1a04a', 0.03], [0.80, '#d1a04a', 0.03], [0.87, '#b0603c', 0.05]]
+                    .forEach(([y, c, h]) => { ctx.fillStyle = c; ctx.fillRect(0, y * w, w, h * w); });
+                ctx.globalAlpha = 0.10; ctx.fillStyle = '#6b5a40';
+                for (let x = 0; x < w; x += 3) ctx.fillRect(x, 0, 1, w);   // trama
+                ctx.globalAlpha = 1;
+            }, 256));
+            const pano = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.2 });
+            pano.userData.foto = 'tecido';
+            const t0 = 0.17, t1 = 0.83, yEnd = 1.12, yLow = 0.46, W = 0.95, D = 0.20, NT = 28, NU = 10;
+            const pos = [], uv = [], idx = [];
+            for (let i = 0; i <= NT; i++) {
+                const t = t0 + (t1 - t0) * i / NT, k = (2 * t - 1) / (t1 - t0);          // k: −1 → 1 ao longo do pano
+                const sp = Math.sin(Math.PI * i / NT);
+                const w = W * (0.18 + 0.82 * Math.pow(sp, 0.7)), yc = yLow + (yEnd - yLow) * k * k;
+                for (let j = 0; j <= NU; j++) {
+                    const u = j / NU, c = 2 * u - 1;
+                    pos.push(eC + c * w / 2, yc + D * sp * c * c, -(s.n + t * L));       // seção em U: bordas sobem
+                    uv.push(i / NT * 3, u);
+                }
+            }
+            for (let i = 0; i < NT; i++) for (let j = 0; j < NU; j++) {
+                const a = i * (NU + 1) + j, b = a + NU + 1;
+                idx.push(a, b, a + 1, b, b + 1, a + 1);
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            geo.setIndex(idx); geo.computeVertexNormals();
+            const m = new THREE.Mesh(geo, pano); m.castShadow = true; m.receiveShadow = true; g.add(m);
+            // punhos: cordas do gancho ao pano, em leque
+            const corda = fmat('#d9cdb4', { roughness: 1 }), ferro = fmat('#3a3a3a', { metalness: 0.6, roughness: 0.4 });
+            const seg = (a, b, r, mat) => {
+                const d = b.clone().sub(a), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), mat);
+                c.position.copy(a).addScaledVector(d, 0.5);
+                c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+                c.castShadow = true; g.add(c);
+            };
+            [[0, t0], [1, t1]].forEach(([tk, tp]) => {
+                const hook = new THREE.Vector3(eC, HK - 0.05, -(s.n + tk * L)), w0 = W * 0.18;
+                for (let j = 0; j <= 6; j++) seg(hook, new THREE.Vector3(eC + (j / 6 - 0.5) * w0, yEnd, -(s.n + tp * L)), 0.005, corda);
+                // suporte de parede: barra do pilar até o gancho + mão-francesa embaixo + gancho
+                seg(new THREE.Vector3(eW, HK, -(s.n + tk * L)), new THREE.Vector3(eC - 0.02, HK, -(s.n + tk * L)), 0.014, ferro);
+                seg(new THREE.Vector3(eW, HK - 0.32, -(s.n + tk * L)), new THREE.Vector3(eC + 0.06, HK - 0.01, -(s.n + tk * L)), 0.011, ferro);
+                seg(new THREE.Vector3(eC, HK, -(s.n + tk * L)), new THREE.Vector3(eC, HK - 0.06, -(s.n + tk * L)), 0.008, ferro);
+            });
         },
         // Mesa lateral redonda com abajur (usar com circ: centro, r = raio do tampo): pé central, tampo de madeira,
         // abajur de cúpula de linho com luz quente para leitura.
