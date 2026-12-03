@@ -972,6 +972,7 @@ Referência: fotos de interiores enviadas pelo cliente (paleta quente e terrosa)
   - Banheiros (azulejo/porcelanato), garagem e depósito ficam brancos. Verde fora da sala (brigaria com o azulejo sálvia e a base mint;
     sob 2700 K o verde amarela, por isso só onde se usa de dia). As cores passam por `convertSRGBToLinear` (render ≈ amostra de tinta).
   - Cômodo novo ou parede que mudou de lugar: ajustar as zonas `Zt`/`Zs`.
+  - Caixa de parede (`matWall`) que cruza o limite de 2 zonas é **cortada no eixo** antes da pintura (cada pedaço pega a cor do seu cômodo; o corte fica escondido dentro da parede transversal). Os pedaços são adicionados sem carimbo novo (mantêm o `ph`).
 - **Faixa de azulejo Portobello Gouache Mer** (`texGouache`, verde-sálvia artesanal, peças de 10 cm, brilhante) de
   0,95 a 1,65 m: parede norte do pilar à leste (por baixo da janela da cozinha) e parede leste sobre o balcão em L.
 - **Marcenaria** (`acab3d` nos `opts` do `rect`: `'coz'` = base mint + quartzo; `'pen'` = base mint + tampo de madeira):
@@ -1444,7 +1445,7 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   **mínimo 1,50 m de largura** (pedido do cliente), médias com peitoril 0,90 → 2,20, banheiros 1,40 → 2,20;
   só o banho da suíte fica abaixo: 2 janelas no box, 1,20 (entre P8 e P6) e 1,10 (entre P6 e a parede do closet). Os pilares G8/G11/G10 dividem ou deslocam janelas (quarto 2 norte em 2 panos).
   **Estilo padrão** = grade de caixilho (`winGrid` no `winWall`), cor `matFrame`, igual ao térreo. **Peitoril < 0,60 → vidro fixo laminado
-  até 1,10** (proteção contra queda, NBR 14718) com travessa, folhas de correr acima; `folhas` = nº de folhas (padrão 2).
+  até 1,10** (proteção contra queda, NBR 14718) com travessa, folhas de correr acima; `folhas` = nº de folhas (padrão 2). `veneziana: true` = veneziana integrada de alumínio branco por fora do vidro, aberta, com as folhas de palheta recolhidas sobre os panos das pontas (do vidro fixo à verga; hoje só a janela leste da suíte).
 - **Móveis** em `f2Moveis()` (fonte única 2D + 3D, base no piso do 2º; `rot3d` gira o modelo).
 - **Suíte:** cama **king** 1,93 × 2,03 (a maior possível, pedido do cliente) com a cabeceira na parede sul (lado do
   banho e do closet, longe do barulho do cinema); o pé para em mN 6,84, fora do giro da porta. **Cabeceira estofada** de linho areia
@@ -1454,7 +1455,7 @@ artifact "Segundo piso do sobrado"). Coordenadas de código:
   linho areia, do forro ao piso, nas 2 janelas (norte e leste), abertas em maços nas pontas (`cortina`; as do leste com `rot3d: 90`).
   **Rede junto da janela leste** (`rede`, pedido do cliente em 2026-12-03: deitar e sentir a brisa de leste do 2º piso; substituiu a
   poltrona + puff do canto do cuidado): ganchos a 1,85 em suportes de parede de 0,45 presos nos pilares P2 e P1 (2,95 entre eixos,
-  concreto = ancoragem segura), paralela à janela; mesa lateral com abajur (`mesaLateral`) a oeste, no meio da rede.
+  concreto = ancoragem segura), paralela à janela; mesa lateral com abajur (`mesaLateral`) a oeste, no meio da rede. No 2D a rede é um fuso de pano com listras e punhos de corda em leque até os ganchos.
   **Janela leste alargada para 2,40** (mN 5,00 → 7,40, o máximo entre P2 e P1; antes 1,80), 4 folhas de correr com tela e
   veneziana integrada (`folhas: 4`). O vento dominante da região é de leste/sudeste: entra pela leste e sai pela norte (ventilação cruzada);
   à tarde, a hora da rede, o leste está na sombra.

@@ -3286,7 +3286,7 @@
     const F2_WINDOWS = [
         { side:'N', s:22.90, e:24.90, sill:0.40, head:2.25 },               // estar — norte
         { side:'N', s:27.05, e:30.25, sill:0.40, head:2.25 },               // suíte — norte (entre P4 e P1)
-        { side:'L', s:5.00,  e:7.40,  sill:0.40, head:2.25, folhas:4 },     // suíte — leste: 2,40 entre P2 e P1 (brisa de leste p/ a rede); 4 folhas de correr com tela e veneziana integrada
+        { side:'L', s:5.00,  e:7.40,  sill:0.40, head:2.25, folhas:4, veneziana:true },     // suíte — leste: 2,40 entre P2 e P1 (brisa de leste p/ a rede); 4 folhas de correr com tela e veneziana integrada
         { side:'S', s:25.45, e:26.65, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, oeste do P6 (máx. entre P8 e P6)
         { side:'S', s:26.90, e:28.00, sill:1.40, head:2.20, vpanes:true },  // banho da suíte, leste do P6: 2ª janela no box (ventilação cruzada contra a umidade, pedido do cliente)
     ];
@@ -6490,6 +6490,22 @@
                         bar(s, e, z0 - MT/2, z0 + MT/2);
                         bar(s, e, z1 - MT/2, z1 + MT/2);
                         if (zFixo != null) bar(s, e, zFixo - MT/2, zFixo + MT/2);   // travessa do vidro fixo
+                        // Veneziana integrada (w.veneziana): folhas de palheta por fora do vidro, abertas, recolhidas
+                        // sobre os panos das pontas (do vidro fixo ao alto). Mesmo alumínio branco do caixilho.
+                        if (w && w.veneziana) {
+                            const sg = { N: 1, L: 1, S: -1, O: -1 }[w.side] || 1, o0 = t / 2 + 0.03, VD = 0.03;
+                            const pc = (a0, a1, zb0, zb1, d0, d1) => { const m = (axis === 'EW')
+                                ? box3d(line + sg * (o0 + (sg > 0 ? d0 : d1)), a0 + OE, d1 - d0, a1 - a0, zb0, zb1, matFrame)
+                                : box3d(a0, line + OE + sg * (o0 + (sg > 0 ? d0 : d1)), a1 - a0, d1 - d0, zb0, zb1, matFrame);
+                                F2.add(m); m.userData.ph = PH.esquadS; };
+                            const lw = (e - s) / nF, vz0 = zFixo != null ? zFixo : z0;
+                            [[s, s + lw], [e - lw, e]].forEach(([a0, a1]) => {
+                                pc(a0, a0 + 0.05, vz0, z1, 0, VD); pc(a1 - 0.05, a1, vz0, z1, 0, VD);   // montantes
+                                pc(a0, a1, vz0, vz0 + 0.06, 0, VD); pc(a0, a1, z1 - 0.06, z1, 0, VD);   // travessas
+                                for (let zz = vz0 + 0.08; zz < z1 - 0.10; zz += 0.055)
+                                    pc(a0 + 0.05, a1 - 0.05, zz, zz + 0.035, 0.005, VD - 0.005);       // palhetas
+                            });
+                        }
                     }
                 };
                 let cur = a0;
