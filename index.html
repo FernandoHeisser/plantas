@@ -2770,6 +2770,10 @@
             corteVao(VAOS.entrada); // // Principal (parede oeste mE=22,5) — alinhada com a escada da garagem
             // Degraus externos — só V1 (no V2/V3 a garagem cobre essa área)
             if (bv === 'v1') {
+                // ESBOÇO: calçada de proteção 0,50 em todo o perímetro (PCI)
+                { const L = 0.50, e0 = FACE.O - OE - L, de = FACE.L - FACE.O + 2 * L, CC = { color: '#6b7280', weight: 1, fillOpacity: 1, no3d: true };
+                  lys.push(rect(FACE.S - L, e0, L, de, '#b8b2a7', CC)); lys.push(rect(FACE.N, e0, L, de, '#b8b2a7', CC));
+                  lys.push(rect(FACE.S, e0, FACE.N - FACE.S, L, '#b8b2a7', CC)); lys.push(rect(FACE.S, FACE.L - OE, FACE.N - FACE.S, L, '#b8b2a7', CC)); }
                 pisos2D(ESCADAS.entrada).forEach((_, i, a) => lys.push(rect(ESCADAS.entrada.ini, FACE.O - OE - (a.length - i) * ESCADAS.entrada.p, ESCADAS.entrada.larg, ESCADAS.entrada.p, i % 2 ? '#dedede' : '#c8c8c8', { color: '#6b7280', weight: 1, no3d: true })));
             }
             corteVao(VAOS.banho); // // Banheiro (interna) — parede oeste mE=24,35, acesso pelo hall
@@ -5709,6 +5713,27 @@
         };
         // Porta principal (oeste) — só V1 (no V2/V3 a garagem ocupa a frente; acesso pela garagem)
         if (bv === 'v1') extStairs(ESCADAS.entrada.ini, FACE.O, ESCADAS.entrada.larg, 'W', undefined, ESCADAS.entrada);
+        // ESBOÇO: calçada de proteção de concreto, 0,50 em volta da casa, 5 cm acima do solo, segue o declive
+        if (bv === 'v1') {
+            const _phAnt = _ph; _ph = PH.acab;
+            const matCalc = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x9c978d).convertSRGBToLinear(), roughness: 0.95 });
+            const L = 0.50, ESPS = 0.08, SOBE = 0.05;   // largura, espessura, quanto fica acima do solo
+            // faixa inclinada (N/S) seguindo o perfil entre e0 e e1, quebrando nos pontos do PERFIL
+            const faixa = (n, dn, e0, e1) => {
+                const cortes = [e0, ...PERFIL.map(q => q[0]).filter(x => x > e0 && x < e1), e1];
+                for (let k = 0; k < cortes.length - 1; k++) {
+                    const a = cortes[k], b = cortes[k + 1], ya = grade(a) + SOBE, yb = grade(b) + SOBE;
+                    const len = Math.hypot(b - a, yb - ya), m = new THREE.Mesh(new THREE.BoxGeometry(len, ESPS, dn), matCalc);
+                    m.position.set((a + b) / 2, (ya + yb) / 2 - ESPS / 2, -(n + dn / 2)); m.rotation.z = Math.atan2(yb - ya, b - a);
+                    m.castShadow = m.receiveShadow = true; g.add(m);
+                }
+            };
+            faixa(FACE.S - L, L, FACE.O - L, FACE.L + L);                 // sul
+            faixa(FACE.N, L, FACE.O - L, FACE.L + L);                     // norte
+            faixa(FACE.S, FACE.N - FACE.S, FACE.O - L, FACE.O);           // oeste
+            faixa(FACE.S, FACE.N - FACE.S, FACE.L, FACE.L + L);           // leste
+            _ph = _phAnt;
+        }
         // Porta de vidro (norte, lado da sala)
         if (bv === 'v1') {
             extStairs(FACE.N, ESCADAS.vidro.ini + OE, ESCADAS.vidro.larg, 'N', undefined, ESCADAS.vidro); // V1: escada desce p/ o jardim
