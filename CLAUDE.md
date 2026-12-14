@@ -71,7 +71,11 @@ git fetch --prune   # limpa referências remotas mortas no local
 - Estratégias: ventilação cruzada + admitir sol de inverno + sombrear no verão.
 
 ### 5. Conformidade Caixa (FGTS/SFH) — checar a CADA mudança de cômodo
-- Casa ≥ **36 m²** (serviço externa) / 39 m² (interna). Hoje **46,57 m² construída / 40,38 m² útil** (projeto oficial) ✓.
+- Casa ≥ 36 m² (serviço externa) / **39 m² (interna)**. A PCI declara a área de serviço **interna** → vale o mínimo de **39 m²**.
+  Hoje **46,57 m² construída / 40,38 m² útil** (projeto oficial) ✓, folga de só **1,38 m²**: nada no V1 pode reduzir a área útil.
+- **PCI assinada (2026-12-11)**: construção 46,57 m², permeável 453,43 m², laje + telha de fibrocimento com platibanda,
+  esquadrias externas de alumínio, internas de madeira, 1 vaga descoberta, fossa/filtro/sumidouro, **calçada de proteção de 0,50 m
+  em todo o perímetro**. Compromisso de executar o V1 conforme o projeto aprovado, sem alteração.
 - Dormitório: **menor dimensão ≥ 2,40 m**; casal ~8 m². Janela de quarto **≥ 1,50 m²** de abertura.
 - Área de serviço coberta com tanque (atendido). Exige PCI assinada por eng./arq.
 - **O quarto vira despensa/depósito só no V3**; em V1/V2 é 100% dormitório (entra na planta
@@ -494,6 +498,11 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
   sem degrau entre garagem e casa no V2/V3.
 - **Escadas externas** (tabela `ESCADAS`): entrada (oeste, 4 espelhos de 0,15), porta de vidro
   (norte, 4 espelhos) e fundos (leste, 5 espelhos de 0,16); piso 0,30.
+- **Calçada de proteção** (PCI: concreto de 0,50 em todo o perímetro): fonte única `calcadaTrechos(v)` (2D + 3D), medidas
+  em `CALCADA` (largura 0,50, espessura 0,08, 2 cm acima do solo, seguindo o declive com quebra nos pontos do `PERFIL`).
+  V1/V1.1: volta inteira + **patamar de 0,90** no pé das escadas de entrada e da porta de vidro (nivelado na chegada, nunca
+  abaixo da grama). V2/V3: só sul, leste e o norte depois da escada leste da plataforma (a garagem encosta no oeste).
+  V3.1: o norte e o leste a partir do gourmet ficam sob o terraço e o gourmet. A escada dos fundos desce direto na grama.
 - Embasamento e baldrame descem da `CPA` até `baseBot(e,de) = grade(e+de)` (nunca flutuam).
 - **Aterro do canto sul removido** na migração (o projeto oficial não o mostra).
 - As cotas de afastamento (`_dimLine3D`, Y=0,12) são planas de propósito (leitura tipo CAD).
@@ -519,8 +528,8 @@ topo da casa/laje e a fascia é o **acabamento inferior (pingadeira)** que prote
 chuva.
 
 **Telhado embutido + caixa d'água (só na laje plana, V1/V2 — bloco `else` do `if (SOLAR)`):**
-- **Telhado embutido, caimento p/ o sul:** **telha metálica trapezoidal** (`rslab`, `name:'telha'`,
-  material `matTelha` com `map = texTelha()` — nervuras terracota que correm no sentido do caimento,
+- **Telhado embutido, caimento p/ o sul:** **telha de fibrocimento ondulada** (PCI/Memorial; `rslab`, `name:'telha'`,
+  material `matTelha` com `map = texTelha()` — ondas cinza que correm no sentido do caimento,
   `repeat.set(10,3)`) ACIMA da laje de forro (topo `slabTop = CEIL3D+CPA+0,16 ≈ 3,16`), **encaixada
   dentro do anel da platibanda**. Cotas: sul `RH_S = slabTop+0,06 ≈ 3,22` (baixa, acima da laje) →
   norte `RH_N = pbTop−0,10 ≈ 3,48` (alta, sob o topo da mureta `pbTop≈3,58`) → queda ~4%
@@ -536,8 +545,8 @@ chuva.
   laje (`CX_N=4,75`, `CX_E=27+OE`), base `CX_S=1,4` m, de `CEIL3D+CPA+0,16` (topo da laje) até
   `CX_TOP=4,4` (~1 m acima da platibanda). Abriga internamente o reservatório (~1000 L) elevado p/
   dar pressão. Ambos são filhos de `roof` (fase `PH.laje2`) → aparecem/somem com o botão "Laje".
-- **`texTelha()`** (singleton `TEX3D.telha`, no keep-set do `disposeObject3D`): telha metálica
-  trapezoidal procedural (base terracota `#a8552f` + gradientes de vale/crista + emenda transversal).
+- **`texTelha()`** (singleton `TEX3D.telha`, no keep-set do `disposeObject3D`): telha de
+  fibrocimento ondulada procedural (base cinza `#a9aca8`, sem pintura).
 - **Aba da prumada (canto SUDOESTE):** o **aba** (ressalto vertical de reboco `matWall` no canto SW
   da **fachada SUL**) é infra de concreto CONSTRUÍDA → renderizado no **bloco compartilhado
   V1/V2/V3** (mesmo `if (bv==='v1'||bv==='v2'||rv==='v3')` da caixa/aterro): persiste no V3 (não se
