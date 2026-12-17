@@ -2910,12 +2910,34 @@
             lys.push(COZ.circ(2.645, 1.125 + CK, 0.08, '#374151', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.002 }));
             lys.push(COZ.circ(2.645, 1.375 + CK, 0.08, '#374151', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.002 }));
             // Lava-louças de 60 cm, centrada entre o cooktop (termina em 1,505+CK) e a pia (começa em 2,20+PI)
-            const LV_E = (1.505 + CK + 2.2 + PI) / 2 - 0.30;
+            const LV_E = V3 ? 2.2 + PI - 0.60 : (1.505 + CK + 2.2 + PI) / 2 - 0.30;
             lys.push(COZ.rect(2.275, LV_E, 0.6, 0.60, '#cbd5e1', { color: '#475569', weight: 0.7, h3d: 0.95, m3d: 'dishwasher', acab3d: 'coz' })); // lava-louças sob a bancada
             lys.push(L.polyline([COZ.rot(2.315, LV_E + 0.05), COZ.rot(2.315, LV_E + 0.55)], { color: '#475569', weight: 1.2, interactive: false })); // puxador
             // Cantinho do café na ponta leste da bancada (fora da janela): cafeteira e air fryer, de uso diário
-            lys.push(COZ.rect(2.50, 3.10, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.38, m3d: 'cafeteira' }));
-            lys.push(COZ.rect(2.47, 3.36, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.33, m3d: 'airfryer' }));
+            if (!V3) {
+                lys.push(COZ.rect(2.50, 3.10, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.38, m3d: 'cafeteira' }));
+                lys.push(COZ.rect(2.47, 3.36, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.33, m3d: 'airfryer' }));
+            } else {
+                // V3: parede sul (antigo dormitório) = zona de guardar e do café da manhã, ao lado da mesa.
+                // Geladeira grande no canto sudoeste (0,75 × 0,70, até 1,90) com armário em cima, junto da porta da despensa;
+                // bancada de apoio sob a janela (topo 0,90 = peitoril) com cafeteira e air fryer; torre quente (forno + micro)
+                // no canto sudeste. Frentes p/ o norte (rot3d 180 nos builders que nascem virados p/ o sul).
+                const K = noAmbiente(EIXO.S, EIXO.SERV);   // canto SO do antigo dormitório (eixos)
+                lys.push(K.rect(0.075, 0.075, 0.70, 0.75, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.90, m3d: 'fridge', rot3d: 180 }));
+                lys.push(L.polyline([K.rot(0.795, 0.145), K.rot(0.795, 0.755)], { color: '#334155', weight: 0.6, interactive: false }));
+                lys.push(K.rect(0.075, 0.075, 0.60, 0.75, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.95, h3d: 0.74, m3d: 'movel', acab3d: 'N' }));
+                lys.push(K.rect(0.075, 0.825, 0.60, 2.25, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.90, m3d: 'counter', acab3d: 'coz', rot3d: 180 }));
+                lys.push(K.rect(0.15, 0.90, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.90, h3d: 0.38, m3d: 'cafeteira', rot3d: 180 }));
+                lys.push(K.rect(0.12, 1.22, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.90, h3d: 0.33, m3d: 'airfryer', rot3d: 180 }));
+                lys.push(K.rect(0.075, 3.075, 0.60, 0.60, '#e8e6e1', { color: '#6b7280', weight: 0.7, h3d: 2.69, m3d: 'torre', acab3d: 'N' }));
+                // Mesa de 6 lugares (1,40 × 0,80) no sentido norte-sul, centrada sob a viga: 2 cadeiras de cada lado e 1 em cada
+                // cabeceira. Passagens com todos sentados: 0,70 a oeste, 0,80 a leste (caminho da porta dos fundos), 0,75 até o
+                // apoio sul e 0,80 até a bancada norte. Pendente no modo foto (DECOR_SALA).
+                const ME = 22.70 - EIXO.SERV - OE, MN = 4.15 - EIXO.S;   // canto SO da mesa, relativo a K
+                lys.push(K.rect(MN, ME, 1.40, 0.80, COR_INT.madeira, { color: '#5a4422', weight: 0.8, m3d: 'table' }));
+                [[0.35, -0.22], [1.05, -0.22], [0.35, 1.02], [1.05, 1.02], [-0.22, 0.40], [1.62, 0.40]].forEach(([n, e]) =>
+                    lys.push(K.circ(MN + n, ME + e, 0.21, '#8a5a33', { color: '#451a03', weight: 0.6, m3d: 'chair' })));
+            }
             lys.push(COZ.rect(2.275, 2.2 + PI, 0.6, 0.55, '#f3f4f6', { color: '#475569', weight: 0.7, h3d: 0.95, m3d: 'sink', acab3d: 'coz' })); // pia, sob a janela; embaixo, a lixeira (2 baldes) com portinhola basculante na porta leste
             lys.push(COZ.rect(2.605, 2.27 + PI, 0.17, 0.2, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
             lys.push(COZ.rect(2.605, 2.52 + PI, 0.17, 0.2, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
@@ -2949,15 +2971,15 @@
             // Armários aéreos: parede norte, contínuos sobre a bancada (base 1,65 m, acima da verga da janela de
             // 1,60 m; a coifa está embutida no cooktop); parede leste sobre a geladeira.
             lys.push(COZ.rect(2.525, 0.175, 0.35, 3.5, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcab', acab3d: 'cozSpot' })); // até o teto (2,69, sob o forro): menos poeira em cima; norte, do pilar até a parede leste (0,35 de profundidade), com spots embaixo
-            lys.push(COZ.rect(1.055, 3.325, 0.7, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'coz' })); // leste, sobre a geladeira: 0,35 de 1,65 até o teto, igual aos demais aéreos
+            if (!V3) lys.push(COZ.rect(1.055, 3.325, 0.7, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'coz' })); // leste, sobre a geladeira: 0,35 de 1,65 até o teto, igual aos demais aéreos
             // Luz caseira: plafon de rattan Ø 45 no centro do teto da cozinha (sem fita de LED: o cliente não gosta)
             lys.push(COZ.circ(1.90, 2.05, 0.20, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));   // luz de limpeza fria no teto (regra do cliente)
             // Planejados: canto entre bancada e península com armário de canto (sem armário sobre a porta dos fundos).
-            lys.push(L.polyline([COZ.rot(2.275, 0.175), COZ.rot(2.875, 0.875)], { color: '#6b7280', weight: 0.8, dashArray: '3 2', interactive: false })); // canto bancada × península: armário de canto (giratório)
+            if (!V3) lys.push(L.polyline([COZ.rot(2.275, 0.175), COZ.rot(2.875, 0.875)], { color: '#6b7280', weight: 0.8, dashArray: '3 2', interactive: false })); // canto bancada × península: armário de canto (giratório)
             
             // ─── REFEIÇÕES: península na ponta oeste da bancada, descendo p/ a sala ao lado da viga aparente
             // (desenho do cliente). Substitui a mesa; 3 banquetas no lado da sala (a da ponta saiu: ficava no caminho da despensa).
-            {
+            if (!V3) {   // V3: sem península nem balcão (a mesa de 6 lugares fica na cozinha); o tapete da sala continua
                 // Península de PREPARO (V1/V2/V3; no V3 a despensa guarda o resto) vira bancada de PREPARO, de frente p/ a sala, e serve de
                 // mesa: gabinete de 0,45 + balanço de 0,25 p/ oeste (joelhos). Balanço termina na saliência da bancada norte.
                 lys.push(COZ.rect(1.225, 0.425, 1.05, 0.45, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'pen' })); // península: gabinete
@@ -2968,6 +2990,8 @@
                 lys.push(SAL.rect(0.905, 2.935, 1.75, 0.44, '#9a7b46', { color: '#5a4422', weight: 0.8, h3d: 0.95, m3d: 'balcao', fecha3d: 'O' })); // balcão atrás do sofá
                 lys.push(L.polyline([SAL.rot(0.905, 2.95), SAL.rot(2.655, 2.95)], { color: '#5a4422', weight: 2.2, interactive: false })); // painel de fechamento
                 [1.30, 1.78, 2.26].forEach(n => lys.push(SAL.circ(n, 3.155, 0.17, '#8a5a33', { color: '#451a03', weight: 0.5, h3d: 0.65, m3d: 'stool' }))); // banquetas guardadas
+            }
+            {
                 // Tapete 2,0 × 1,4 sob a frente do sofá até perto do rack: delimita a sala no ambiente integrado
                 // Tapete de lã 2,0 × 1,6, trama grossa areia com borda (vai do pé do rack até a frente do sofá)
                 lys.push(SAL.rect(0.775, 0.875, 2.0, 1.6, '#d6c9b0', { color: '#8b7d6b', weight: 0.6, fillOpacity: 0.6, dashArray: '4 2', h3d: 0.02, m3d: 'rug', acab3d: 'la' }));
@@ -6040,7 +6064,8 @@
             // Azulejo Gouache Mer: faixa entre a bancada (0,95) e os aéreos (1,65), sobre a tinta
             const eCoz = EIXO.SERV + OE;                                   // eixo de referência da cozinha (COZ)
             reveste(matGouache, true,  nN, -1, eCoz + 0.175, eL, 0.95, 1.65, 0.40, T);   // parede norte, do pilar à leste
-            reveste(matGouache, false, eL, -1, EIXO.LONG + 1.775, nN, 0.95, 1.65, 0.40, T); // parede leste, sobre o balcão em L
+            reveste(matGouache, false, eL, -1, EIXO.LONG + (V3 ? 1.075 : 1.775), nN, 0.95, 1.65, 0.40, T); // parede leste, sobre o balcão em L
+            if (V3) reveste(matGouache, true, nS, +1, eCoz + 0.825, eL - 0.60, 0.90, 1.65, 0.40, T);         // V3: parede sul, sobre o apoio
         }
 
         // ── Esquadrias: batentes, montantes, peitoris e folhas de porta ──────
@@ -7701,6 +7726,15 @@
         { proc: 'quadroBloco', n: 4.80, e: 19.30, base: 1.74, parede: 'sul' },
         { proc: 'quadroLinha', n: 4.80, e: 19.86, base: 1.74, parede: 'sul' },
     ];
+    // V3 (projeto real): sem balcão nem península; um pendente no centro da mesa de 6 lugares (logo ao norte da viga)
+    // e o vaso vai para a mesa
+    function decorSala(v) {
+        if (!isV3(v)) return DECOR_SALA;
+        return DECOR_SALA.filter(d => d.proc !== 'pendente' && d.id !== 'ceramic_vase_02').concat([
+            { proc: 'pendente', n: 4.85, e: 23.10, topo: CEIL3D },
+            { id: 'ceramic_vase_02', n: 5.20, e: 23.10, base: 0.76 },
+        ]);
+    }
     // Peças feitas aqui: criadas uma vez e clonadas como os modelos (geometria e material compartilhados)
     function _artTex(desenho) {
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320;
@@ -7764,7 +7798,7 @@
         if (!on || !THREE.GLTFLoader) { S._dirty = true; return; }
         const grupo = new THREE.Group(); grupo.name = 'decorFoto';
         const alvo = S.group;
-        await Promise.all(DECOR_SALA.map(async d => {
+        await Promise.all(decorSala(v).map(async d => {
             let modelo;
             try { modelo = await loadDecor(d.proc ? 'proc:' + d.proc : d.id); } catch (e) { console.warn('Modelo indisponível:', e.message); return; }
             const o = modelo.clone(true);
