@@ -3670,8 +3670,9 @@
         lys.push(circ(nI0 + 0.32, X(26.00), 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
         R(nI0, 26.30, 0.62, 0.60, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 });                                   // secadora (na parede externa: saída do vapor)
         lys.push(circ(nI0 + 0.32, X(26.60), 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
-        R(nI0, 26.90, 0.65, eI1 - 26.90, '#e9e2d4', { ...MOV, h3d: 0.90, m3d: 'movel', acab3d: 'N' });                      // armário (produtos)
-        R(nI0, 25.70, 0.35, eI1 - 25.70, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.55, h3d: CEIL3D - 0.01 - 1.55, m3d: 'movel', acab3d: 'N' });   // aéreos até o teto
+        R(nI0, 26.95, 0.60, eI1 - 26.95, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'colunaLimpeza' });                          // coluna de limpeza até o teto (vassoura, aspirador, balde, produtos)
+        R(nI0, 25.70, 0.35, 26.95 - 25.70, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.55, h3d: CEIL3D - 0.01 - 1.55, m3d: 'movel', acab3d: 'N' });   // aéreos até o teto (produtos de roupa)
+        R(nI1 - 0.10, 26.25, 0.10, 0.50, '#efe9dd', { color: '#6b7280', weight: 0.6, z3d: 0.95, h3d: 1.30, m3d: 'movel', acab3d: 'S' });   // tábua de passar rebatível (fechada), parede norte
         R(nI0 + 0.65, eI1 - 0.60, nI1 - nI0 - 0.65, 0.60, '#e9e2d4', { ...MOV, h3d: 0.90, m3d: 'movel', acab3d: 'O' });     // bancada de dobrar (armário embaixo)
         R(2.95, 25.90, 1.20, 0.48, '#cbd5e1', { color: '#64748b', weight: 0.6, dashArray: '2 3', fillOpacity: 0.15, z3d: 2.30, h3d: 0.40, m3d: 'varalTeto' });
         lys.push(circ(3.35, X(26.40), 0.13, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
