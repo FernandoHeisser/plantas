@@ -1,0 +1,656 @@
+# Arquitetura 3D — pipeline 2D→3D, cobertura, drenagem, passeio, Exportar p/ IA, modo foto, performance, etapas da obra
+
+> Movido do `CLAUDE.md` (2026-12-21) para não carregar em toda sessão. Ler quando a tarefa tocar neste assunto. Mudou o código descrito aqui → atualizar este arquivo junto.
+
+## Pipeline 2D → 3D (fonte única)
+
+O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `buildLayers` que desenha o 2D.  
+**Regra: mexeu no 2D → o 3D acompanha sozinho ao reabrir a aba.**
+
+### Como funciona
+
+1. Quando `GEO !== null`, os helpers registram em `GEO` o que desenham (metros do lote).
+2. `captureModel(v)` faz `GEO = []`, roda `buildLayers(v)` e devolve o modelo.
+3. `buildBuilding3D(v)` extruda o modelo:
+   - **paredes** (`k:'wall'`) → caixas até `CEIL3D=2,70 m`, **recortando vãos** (cheio + peitoril + verga + vidro).
+   - **vãos** (`k:'opening'`):
+     - `type:'window'` → vidro fixo entre peitoril e verga (padrão 1,0→2,1; customizável via `opts.sill`/`opts.head` no `win()`) + batente + peitoril saliente + **grade de caixilho** (montantes + travessas, ~0,55 m por pano, cor `matFrame`). Mesmo formato de grade no 2º piso (`winGrid`) — estilo único em todas as janelas (V1/V2/V3).
+     - `type:'door'` → abertura vazia + batente + folha de madeira abrindo pelo swing do `doorArc`.
+     - `type:'glassdoor'` → abertura vazia + batente + soleira. O vão é preenchido por um `rect{m3d:'slidingdoor4'}` (porta de correr 4 painéis, frame preto, divisória horizontal) ou por `doorArc{glass:true}` (folhas de vidro abatíveis — não usado na sala norte desde a troca para correr).
+   - **móveis** (`k:'solid'`) → modelo realista por tipo via `FURN3D[m3d]`, ou volume de massa se sem tipo.
+
+### Tags nos `opts` da chamada 2D
+
+| Tag | Efeito |
+|---|---|
+| `h3d: n` | Altura em metros (padrão 0,45 m) |
+| `z3d: n` | Base acima do piso em metros (padrão 0) |
+| `no3d: true` | Não gerar volume 3D |
+| `m3d: 'tipo'` | Usa builder dedicado em `FURN3D` |
+| `fase3d: 'gar'` | Móvel da garagem/núcleo: no 3D só aparece com a garagem pronta (`PH.gPronto`), não nas etapas da obra. `rect` e `circ` repassam |
+| `rot3d: graus` | Gira o modelo 3D do móvel (anti-horário visto de cima; 180 = cabeceira ao sul). Hoje só o 2º piso (`f2Moveis`) aplica. `rect` e `circ` repassam `rot3d` e `acab3d` ao GEO |
+
+### Tipos de móveis (`FURN3D`)
+
+| Tipo | Móvel |
+|---|---|
+| `rug` | Tapete plano fosco (respeita `z3d`); `acab3d: 'la'` = lã de trama grossa (`texLa`) com borda |
+| `monitores` | 2 monitores de 27" num pedestal duplo, tela p/ **norte**, + teclado e mouse. Rect = área sobre a mesa (`s.n` = fundo), base em `z3d` (tampo 0,76) |
+| `cadeiraEscr` | Cadeira de escritório (usar com `circ`): base estrela de 5 rodízios, coluna a gás, assento, encosto no lado **norte** (olha p/ o sul) e braços. Cor em `s.color`; `rot3d` gira (270 = olha p/ oeste) |
+| `tv` | TV fina, tela desligada com reflexo. Altura 16:9 a partir da largura (`dn`), base em `z3d` (padrão 0,80). Sala: 55" (1,23 m) |
+| `cortina` | Cortina de linho aberta (maço franzido): plano ondulado do piso a `h3d`, ondas ao longo de mE, trilho embutido no forro. Marcada `foto: 'tecido'` |
+| `arandela` | Arandela (usar com `circ`: centro da cúpula, `r`, `z3d`, `h3d`): espelho e braço de latão saindo da parede + cúpula de linho com difusor quente. `acab3d` = lado da parede: `'O'` (padrão), `'L'`, `'S'`, `'N'` |
+| `luzEspelho` | Barra de luz neutra cromada sobre o espelho do banho, costas na parede **leste** (sobre o azulejo). `z3d` = base |
+| `painelTV` | Painel ripado de madeira mel do piso ao teto (ripas de 4 cm, vão de 2 cm, chapa escura atrás), face p/ leste |
+| `rackTV` | Rack de madeira mel sobre 4 pés, 3 portas de palhinha (`texPalhinha`) com puxador de latão, frente p/ leste |
+| `armEntrada` | Armário de entrada do hall, costas na parede sul, frente p/ **norte**, madeira mel até o teto: sapateira **aberta** ripada (0→0,60, o sapato respira), 4 gavetas (0,60→1,00), nicho **aberto** de casacos (1,00→2,10) com 5 ganchos de latão a 1,75, maleiro fechado (2,10→teto). Puxadores redondos de latão |
+| `espelho` | Espelho de corpo inteiro, costas na parede **leste** (face p/ oeste): moldura fina de latão + vidro espelhado. `z3d` = base (0,30), `h3d` = altura (1,70). `acab3d: 'bisote'` = colado sobre o azulejo, sem moldura, borda bisotada (banho) |
+| `portaChaves` | Porta-chaves de parede, costas na parede **oeste** (face p/ leste): plaquinha de madeira mel, 4 ganchinhos de latão e prateleirinha de 6 cm no topo. `z3d` = base |
+| `toalheiro` | Toalheiro de barra cromado com toalha pendurada, costas na parede **oeste** (face p/ leste), sobre o azulejo. `z3d` = altura da barra |
+| `poltrona` | Poltrona de braços estofada sobre pés de madeira, encosto na ponta **sul** (`s.n`, olha p/ o norte), almofada de apoio. Cor em `s.color` |
+| `puff` | Puff de apoio dos pés: bloco estofado sobre pés baixos. `h3d` = altura (0,42). Cor em `s.color` |
+| `rede` | Rede de dormir de algodão cru com listras terracota e mostarda, paralela à parede **leste** (`s.e + s.de` = face da parede): rect = de gancho a gancho em mN, linha da rede a 0,45 da parede, suportes de parede (barra + mão-francesa) e punhos de corda em leque. `z3d` = altura dos ganchos (1,85) |
+| `mesaLateral` | Mesa lateral redonda com abajur de linho (usar com `circ`: `r` = raio do tampo, `h3d` = altura do tampo) |
+| `roupeiro` | Roupeiro de closet até o teto: portas de giro de ~0,50 (rodapé → 2,18) + maleiro (2,20 → teto), puxadores verticais de latão. `acab3d` = lado da frente (`'N'`/`'S'`/`'O'`/`'L'`) + opcional `e<i>` = porta i com espelho de corpo inteiro (ex.: `'O e1'`); `correr` = folhas de correr do rodapé ao teto (~0,95) em 2 trilhos, o espelho ocupa a folha inteira |
+| `moduloSofa` | Módulo de sofá modular (módulos soltos que se reorganizam): base recuada escura, estrado e assento baixos e fundos; `acab3d` = lados com encosto (`'N'`, `'S'`, `'L'`, `'O'`, combinados) ou `''` = pufe. Cor em `s.color` (padrão `COR_INT.sofa`) |
+| `criado` | Criado-mudo de madeira mel sobre 4 pés, costas na parede **sul** (frente p/ norte): gaveta em cima e porta fechada embaixo, puxadores de latão. `h3d` = altura do tampo |
+| `cabeceiraEst` | Cabeceira estofada de parede, costas na parede **sul**: gomos verticais de linho areia (~0,20) sobre base fina. `z3d` = base, `h3d` = altura, `dn` = espessura |
+| `bancoSapateira` | Banco do closet, costas na parede **norte** (frente p/ sul): caixa na cor do armário, assento estofado de linho areia e sapateira aberta ripada embaixo (2 prateleiras). `h3d` = altura do assento |
+| `boxSuite` | Box até o teto encostado na parede sul (com misturador, ducha de mão em barra deslizante e nicho embutido com prateleira de pedra na parede oeste, dentro do box): frente norte (fixo a oeste + folha de correr a leste) + lateral fixa a leste, perfis e ducha no metal do banho (`acab3d: 'cobre'`). `parede` = de parede a parede (sem lateral); `inv` = folha de correr a oeste; `viga` = lateral só até o fundo da viga do teto (2,25) |
+| `revest` | Revestimento de parede: painel de 8 mm em porcelanato off-white fosco 60 × 30 deitado, rejunte aparente (`texPorcelanato`), UV em tamanho real, `polygonOffset` negativo (vence a parede coplanar). **Passar `h3d`** (sem ele o rect vale 0,45); `z3d`/`h3d` para recortes de vãos |
+| `acessVaso` | Porta-papel + ducha higiênica de parede, costas na parede **oeste**, no metal do banho (`acab3d: 'cobre'`) |
+| `rack` | Rack baixo + pés + ranhura |
+| `bicicletas` | 2 bicicletas deitadas na parede **sul** (frente p/ norte), em alturas e posições desencontradas, presas pelo quadro em ganchos; ~0,50 de fundo com o guidão. `s.n` = face da parede |
+| `wallbox` | Carregador de carro elétrico de parede, costas na parede **leste** (frente p/ oeste): caixa branca, frente escura com anel de LED verde, cabo enrolado num suporte ao lado e eletroduto até o piso. `z3d` = base (1,10) |
+| `balizador` | Balizador de escada embutido (0,12 × 0,07), luz quente rebatida p/ baixo. `acab3d` = lado p/ onde a luz olha (`'L'`, `'O'`, `'N'`, `'S'`); `z3d` = base |
+| `estanteMetal` | Estante de aço aberta (depósito): 4 montantes de cantoneira e prateleiras a cada ~0,40 até `h3d` |
+| `pisoExt` | Piso externo da varanda (V3): placa fina de porcelanato cimentício 60 × 60 greige antiderrapante (`texPisoExt`, UV em tamanho real). `h3d` = espessura (0,012) |
+| `cadeiraExt` | Cadeira de área externa: estrutura de teca, assento e encosto estofados em tecido náutico cru; encosto na ponta **sul** (`s.n`, olha p/ o norte) |
+| `mesaExt` | Mesinha redonda de área externa (usar com `circ`): tampo de madeira sobre 3 pés. `h3d` = altura do tampo (0,50) |
+| `vasoExt` | Vaso grande de cerâmica grafite com uma oliveira pequena (usar com `circ`: `r` = boca, `h3d` = altura do vaso) |
+| `arandelaExt` | Arandela externa quente (`LUZ.quente`): lanterna de metal preto com vidro jateado aceso, costas na parede **sul** (`s.n`). `z3d` = base, `h3d` = altura |
+| `bananeira` | Touceira de bananeira (usar com `circ` + `ext3d`/`extZ3d: grade(e)` p/ assentar no terreno em declive): 4 pseudocaules de 2,2 a 3,4 m, folhas largas arqueadas, folhas secas penduradas e um cacho com o coração |
+| `movel` | Móvel planejado genérico (despensa, lavanderia): caixa + portas de ~0,45 + puxadores de inox. `acab3d` = lado da frente (`'N'`, `'S'`, `'O'`, `'L'`). Alto (> 1,5 m) = 2 fileiras de portas; baixo no piso = rodapé + tampo de pedra; aéreo (`z3d` > 1) = puxador embaixo |
+| `fornoBancada` | Forno elétrico de bancada solto, frente p/ **norte**: corpo grafite, porta de vidro escuro com puxador, botões à direita. Base em `z3d` (tampo) |
+| `microondas` | Micro-ondas solto, frente p/ **norte**: corpo claro, visor escuro, painel à direita. Base em `z3d` |
+| `varalTeto` | Varal de teto suspenso: 4 varões de alumínio ao longo de mN, 2 suportes pendurados por cordas no forro; `z3d` = altura dos varões |
+| `colunaLimpeza` | Coluna de limpeza frente p/ **norte**: porta alta estreita (vassouras, aspirador) + 2 portas empilhadas (balde/panos, produtos) + maleiro no topo |
+| `cafeteira` | Cafeteira de bancada frente p/ **sul**: base e torre pretas, jarra de vidro. Base em `z3d` |
+| `airfryer` | Air fryer frente p/ **sul**: corpo preto arredondado, gaveta com puxador. Base em `z3d` |
+| `freezer` | Freezer vertical inox, porta única com puxador vertical e grade de ventilação; frente por `acab3d` (padrão `'S'`) |
+| `coffee` | Mesa de centro + pernas baixas |
+| `sofa` | Base + encosto + braços + 3 almofadas, tons derivados de `s.color`; `acab3d: 'manta'` põe a manta no braço norte |
+| `bed` | Estrado + colchão + cabeceira + 2 travesseiros + edredom (GAP=7cm da parede) |
+| `wardrobe` | Guarda-roupa + portas + puxadores |
+| `fridge` | Geladeira inox + fenda freezer + 2 puxadores |
+| `stove` | Fogão + forno + porta + puxador + cooktop |
+| `sink` | Pia + 2 cubas + torneira (sem saliência lateral) |
+| `dishwasher` | Lava-louças de embutir sob a bancada, frente p/ **sul**: corpo + porta inox + faixa de comando + puxador + tampo contínuo. |
+| `counter` | Bancada segmentada: abre vãos p/ `stove`, `sink` e `dishwasher` via `model`. **Recebe `model` como 3º arg.** Recortes são **clampados ao próprio vão** (ignora fogão/pia fora do range da bancada — necessário p/ a península não vazar segmentos). |
+| `lavatory` | Lavatório + cuba + torneira. `acab3d: 'pedra'` = bloco monolítico de granito branco salpicado (`texGranito`), suspenso, sem gabinete: cuba esculpida deslocada p/ o sul, rodabanca, torneira de parede com 2 registros cromados e prateleira de pedra embaixo (toalhas); costas na parede **leste** (banho do térreo). Somam-se `duas` (2 cubas), `offwhite` (pedra off-white lisa) e `cobre` (metais de cobre fosco) |
+| `shower` | Box: base + 2 vidros sem sombra + ducha. `acab3d: 'teto'` = box de parede a parede **até o teto** (2,69): painel fixo a leste + folha de correr a oeste, perfis e ducha de teto cromados (banho do térreo) |
+| `toilet` | Vaso: bacia + assento + caixa acoplada. `acab3d: 'reto'` = linhas retas, base fechada até o piso (sifão escondido), caixa acoplada retangular e botão duplo cromado; frente p/ oeste (banho do térreo); `'reto cobre'` = botão de cobre |
+| `table` | Mesa de jantar + 4 pernas |
+| `chair` | Cadeira: assento cilíndrico + pernas + encosto voltado para fora da mesa |
+| `stool` | Banqueta alta de balcão: assento de madeira estofado + 4 pés metálicos abertos + apoio de pés. Usar com `circ` (`r` = raio do assento, `h3d` = altura do assento, padrão 0,70). |
+| `balcao` | Balcão **vazado**: tampo (cor `s.color`) + laterais finas nas pontas N e S; embaixo fica livre (joelhos, banquetas guardadas). Usa `h3d` como altura do tampo. `fecha3d: 'O'` fecha a face oeste até o piso. Balcão de refeições atrás do sofá e balanço da península (V1/V2/V3). |
+| `torre` | Torre quente de embutir (forno + micro-ondas), frente p/ **sul** (`acab3d: 'N'` = p/ norte). Hoje sem uso (a despensa usa forno e micro-ondas soltos). |
+| `tank` | Tanque: pé + cuba |
+| `shelf` | Estante vazada divisória: montantes + 5 prateleiras + livros coloridos + folhagens |
+| `benchcorner` | Canto alemão: banco em **L** (assento 0→0,45 + encosto 0,45→0,85). Driver = **bbox do L** (rect transparente no 2D); encostos na face **N + L** (mN/mE altos). Bancos visíveis no 2D são `rect{no3d:true}` separados. |
+| `plafon` | Plafon de rattan rente ao teto (usar com `circ`: `r`, `z3d` = base, `h3d` = altura): tambor trançado + difusor quente + canopla de latão. **Hoje sem uso** (saiu pela regra de iluminação) |
+| `luzTeto` | Luz de teto de embutir (usar com `circ`: `r`; `z3d` = forro mais baixo, ex.: sob a escada): aro branco rente ao forro + difusor. `acab3d` = `'fria'` (limpeza, padrão) ou `'neutra'` (banheiros e closet); cores em `LUZ` |
+| `wallcab` | Armário **aéreo**, frente p/ **SUL** (costas na parede norte). Carcaça + porta + fenda central + puxadores na base. Usa `z3d` (base) + `h3d`. |
+| `wallcabW` | Armário **aéreo**, frente p/ **OESTE** (costas na parede leste, mE=s.e+s.de). `wallcab` espelhado — usado na coluna da geladeira. |
+| `wardrobeE` | Guarda-roupa com portas voltadas p/ **LESTE** (costas na parede oeste). Espelho do `wardrobe` — usado no quarto (parede oeste mE=28,5). |
+| `hood` | **Coifa**: canopy inox + boca de sucção escura + duto até o teto (z local **2,70**). Usa `z3d` como base (~1,55). Monta acima de uma janela-fita. |
+| `washer` | — (removido — ponto daquela posição virou tapete/capacho) |
+| `car` | **Carro** (referência de escala no piso da frente, V2+): carroceria + cabine de vidro + teto + 4 rodas (cilindros eixo N-S) + faróis/lanternas. `dn`=largura (~1,8 m), `de`=comprimento (~4,5 m); **frente aponta p/ LESTE** (+mE). `s.color` = cor da lataria. Assenta na base do piso (CPA=0,15 = topo do acesso GCPA). Não é parte da casa — só dimensiona o pátio/manobra. **Só no V2** (gate `if (v==='v2')` dentro do bloco da garagem): o V3 é render final, sem carros. |
+
+> **Atenção:** `counter` e `chair` recebem `(g, s, model)` — precisam do array model completo. O dispatch já passa: `FURN3D[s.m3d](g, s, model)`.
+
+### Iluminação e sol
+
+- **Sombras** PCFSoft 2048², tone mapping ACESFilmic, saída sRGB.
+- **Environment** RoomEnvironment + PMREM → reflexos suaves nos materiais Standard.
+- `setSun3D(S, hora, mês)` = posição solar **real** para lat −29,96° (declinação por dia do ano + ângulo horário → vetor ENU mapeado pra cena).
+- HUD inferior: slider 5h–19h + seletor de mês + relógio com elevação (`14:30 ☀29°`).
+- **Céu físico** (`skyBackground`, chamado pelo `setSun3D`):
+  - `THREE.Sky` (Preetham) com a direção do sol, renderizado num cubo de 256² (`CubeCamera`) só quando
+    o sol muda e usado como `scene.background`. **Não é geometria**: não entra no SAO, no "Exportar p/ IA"
+    nem no `far`.
+  - O cubo é gravado em `LinearEncoding` e depois marcado `sRGBEncoding`, porque o shader do Sky já
+    aplica a própria gama (senão sai branco-acinzentado).
+  - Exposição própria `CEU_EXPOSICAO` = 0,35 (a cena usa 0,92), subindo até 4× com o sol baixo,
+    para o pôr do sol ficar laranja.
+  - Parâmetros em `CEU`. Sem `THREE.Sky`, volta a cor lisa.
+- Bússola (canto sup. esq.) que gira com a câmera; N em vermelho.
+- Vidros (`matGlass`, box/shower/glassdoor) têm `castShadow=false` → luz passa.
+
+### Chão 3D
+
+- **Satélite dos vizinhos:** plano de ~140 m com tiles ESRI (z18, maxNativeZoom), composto num canvas via `loadSatelliteTexture()`. Singleton `satGroundMat`. Fallback verde se CORS falhar. **Rebaixado p/ y=−1,05** (`satGroup.position.y`) — abaixo do ponto mais baixo da grama em declive, p/ o plano de contexto nunca ocultar o lote. É só backdrop; a leitura do lote/casa fica correta.
+- **Grama no lote (inclinada):** plano de 2 triângulos (não mais axis-aligned) seguindo `grade(mE)` — frente (mE=0) em y=0, fundos (mE=40) em y=−1,0. `side: DoubleSide`. Textura procedural nítida.
+- **Saia de terra (skirt):** quads verticais nas bordas frente/sul/norte do lote, do topo `grade(mE)` até a base `−1,05`, fechando o vão até o satélite rebaixado (evita "lote flutuando"). `matSoil` marrom.
+- **Piso interno:** slabs `matFloor` em `CPA−0,025 → CPA` (sobem com a CPA=0,50).
+- **Contorno âmbar** do lote acompanha o declive: `grade(mE)+0,02` (frente ≈0,02, fundos ≈−0,98).
+
+### Declive do terreno — datum, CPA e perfil oficial
+
+- **Datum 0 = calçada** (testada, mE=0). O solo segue o **perfil oficial** `PERFIL` (A01):
+  `[[0, 0], [FACE.O, −0,30], [FACE.L, −0,50], [40, −0,80]]`; `grade(mE)` interpola entre os pontos.
+  O fundo (−0,80) é decisão do cliente. Grama, saias e contorno seguem os trechos.
+- **`CPA = 0,30`** — piso acabado 30 cm acima da calçada. **Garagem no mesmo nível** (`GCPA = 0,30`),
+  sem degrau entre garagem e casa no V2/V3.
+- **Escadas externas** (tabela `ESCADAS`): entrada (oeste, 4 espelhos de 0,15), porta de vidro
+  (norte, 4 espelhos) e fundos (leste, 5 espelhos de 0,16); piso 0,30.
+- Embasamento e baldrame descem da `CPA` até `baseBot(e,de) = grade(e+de)` (nunca flutuam).
+- **Aterro do canto sul removido** na migração (o projeto oficial não o mostra).
+- As cotas de afastamento (`_dimLine3D`, Y=0,12) são planas de propósito (leitura tipo CAD).
+
+### Cobertura
+
+> **V1/V2 = laje plana + telhado embutido (caimento sul) + caixa d'água; V3 = telhado solar
+> de uma água** (`SOLAR = rv === 'v3'`, ver "Telhado solar do V3" abaixo). O texto desta seção
+> descreve a **laje plana** (V1/V2). No V3 o grupo `roof` recebe os *sheds* de telha metálica +
+> usina FV no lugar da laje/platibanda.
+>
+> **Valores da casa (V1/V2) vêm das tabelas `COB`, `CAIXA_DAGUA` e `TOPO_LAJE`** (A01): laje 0,10,
+> platibanda 0,85 × 0,15, beiral 0,60, caimento 0,10; caixa d'água sobre o banho (provisório, C8),
+> topo 5,50. Os números soltos abaixo (fascia, `RH_S/RH_N`, `CX_*`, prumada SW) são do layout
+> antigo e servem só para entender a lógica; **a tabela vence**.
+
+Laje plana de concreto (não telhado de duas águas) — **V3 recebe 2º pavimento sobre ela**.  
+Grupo `roof` = **fascia do beiral** (banda de 25 cm pendurada sob a laje, `fbb=CEIL3D+CPA−0,25
+→ fbt=CEIL3D+CPA+0,16`, `BT=0,08`, faces sul/norte/leste) + laje (`CEIL3D+CPA → +0,16`) +
+platibanda/mureta em **4 lados** (`pb=CEIL3D+CPA+0,16 → pbTop+0,42`, `tt=0,12`). Começa oculta.  
+A **fascia + platibanda** fecham o beiral num plano vertical limpo: a platibanda esconde o
+topo da casa/laje e a fascia é o **acabamento inferior (pingadeira)** que protege a parede da
+chuva.
+
+**Telhado embutido + caixa d'água (só na laje plana, V1/V2 — bloco `else` do `if (SOLAR)`):**
+- **Telhado embutido, caimento p/ o sul:** **telha metálica trapezoidal** (`rslab`, `name:'telha'`,
+  material `matTelha` com `map = texTelha()` — nervuras terracota que correm no sentido do caimento,
+  `repeat.set(10,3)`) ACIMA da laje de forro (topo `slabTop = CEIL3D+CPA+0,16 ≈ 3,16`), **encaixada
+  dentro do anel da platibanda**. Cotas: sul `RH_S = slabTop+0,06 ≈ 3,22` (baixa, acima da laje) →
+  norte `RH_N = pbTop−0,10 ≈ 3,48` (alta, sob o topo da mureta `pbTop≈3,58`) → queda ~4%
+  (`RPITCH=atan((RH_N−RH_S)/RD)`, `rotation.x=+RPITCH` = norte alto/sul baixo). **Recuada até a face
+  INTERNA das platibandas** (`RGAP=0,015`): `tS=n0+tt+RGAP`, `tN=n1−tt−RGAP`, `tE=e1−tt−RGAP`, e
+  `tW = hasGarage ? eW : eW+tt+RGAP` (oeste = junta no V2/V3, interno no V1) → **não atravessa as
+  muretas** (sem z-fight na norte) e **cobre toda a laje interna** (sem cinza aparecendo).
+  `BoxGeometry(tE−tW, 0,07, RD/cos(RPITCH))`, `RD=tN−tS`, centrada em `((tW+tE)/2, média, −(tS+tN)/2)`.
+  **Cuidado:** a laje é `slabTop≈3,16` (NÃO 3,01) — a telha tem que ficar ACIMA disso, senão a
+  metade sul fica enterrada na laje e o cinza aparece. **A telha é o que esconde os ferros de
+  espera** (ver "Esperas") → visível só quando o ferro NÃO está à mostra.
+- **Cubo da caixa d'água (centro):** casa de máquinas de concreto (`box3d`, `lajeMat`) no centro da
+  laje (`CX_N=4,75`, `CX_E=27+OE`), base `CX_S=1,4` m, de `CEIL3D+CPA+0,16` (topo da laje) até
+  `CX_TOP=4,4` (~1 m acima da platibanda). Abriga internamente o reservatório (~1000 L) elevado p/
+  dar pressão. Ambos são filhos de `roof` (fase `PH.laje2`) → aparecem/somem com o botão "Laje".
+- **`texTelha()`** (singleton `TEX3D.telha`, no keep-set do `disposeObject3D`): telha metálica
+  trapezoidal procedural (base terracota `#a8552f` + gradientes de vale/crista + emenda transversal).
+- **Aba da prumada (canto SUDOESTE):** o **aba** (ressalto vertical de reboco `matWall` no canto SW
+  da **fachada SUL**) é infra de concreto CONSTRUÍDA → renderizado no **bloco compartilhado
+  V1/V2/V3** (mesmo `if (bv==='v1'||bv==='v2'||rv==='v3')` da caixa/aterro): persiste no V3 (não se
+  demole concreto — vira pilastra da fachada). `box3d(1.65, 22.40+OE, 0.29, 0.32, −0.70, pbTopF)`
+  (`pbTopF=CEIL3D+CPA+0,16+0,42≈3,58`): face oeste alinhada à face oeste da casa (mE 22,40), projeta
+  ~0,25 m da face sul (1,90→1,65), do embasamento ao topo da platibanda, parando antes da janela da
+  sala (mE 22,75). **O CANO e o dreno atrás dela ficam SÓ V1/V2** (`if (bv==='v1'||bv==='v2')`,
+  obsoletos no V3): prumada `CylinderGeometry` Ø0,10 cinza escondida no bolsão (mN 1,74–1,84,
+  y −0,30→3,05). Carimbados `_ph=PH.acab`.
+- **Dreno pluvial até a rede pública (V1/V2, mesmo bloco):** do pé da prumada (canto SW) até a
+  **frente do lote** (oeste, `mE=0` de cena = calçada), roteado em **"L" rente à DIVISA SUL**
+  (`DIV_Z=−0,40` → mN≈0,40) p/ **NÃO passar sob a estrutura da garagem** (mN≥2 no V2): `P0=(22,58+OE,
+  −0,30, −1,79)` [pé da prumada] → `P1=(22,58+OE, −0,33, DIV_Z)` [desce à divisa] → `P2=(0, −0,65,
+  DIV_Z)` [corre até a frente]. Segmentos via helper `mkPipe(a,b)` (cilindro orientado por
+  `quaternion.setFromUnitVectors((0,1,0), dir)`). O terreno cai da calçada (frente, ALTA, `grade(0)=0`)
+  p/ os fundos → o dreno **desce em direção à rua** (caimento ~2%). Como o solo SOBE p/ a frente
+  (`grade(casa)≈−0,43`), o trecho junto à casa fica **acima do solo (exposto)** e o resto enterra
+  sob a grama — esse trecho é o **CANTO SUL** que o ATERRO cobre (a garagem já tem o seu aterro).
+  `joelho` (esfera) no pé da prumada e na curva. **A prumada/aba SW e o dreno sul são SÓ V1/V2**
+  (obsoletos no V3: o telhado do V3 cai p/ o NORTE, sem telha sul p/ drenar aqui).
+- **Caixa de ligação + aterro — infra de SOLO compartilhada V1/V2/V3** (bloco `if (bv==='v1'||
+  bv==='v2'||rv==='v3')`, logo após o bloco do dreno sul): a caixa/ligação pública persiste da obra
+  do V1 e é **reusada pelo telhado solar do V3** (o coletor norte `drainV3` termina nela). **Caixa de
+  ligação** (`box3d` 0,5×0,5, `−0,90→grade(0)+0,03`) na testada em mN 0,40, tampa rente ao solo;
+  sempre visível no V3 (`_ph=PH.acab`; no V3 ph=7). No V1 segue o acabamento.
+- **Aterro do canto sul:** removido na migração do V1 (o projeto oficial não o mostra; os ramais pluviais ficam enterrados).
+Oeste = junta de dilatação → no **V1 standalone** tem **platibanda**, mas **sem fascia** (laje rente à parede). **Quando a garagem está anexada (V2/V3)** a borda oeste deixa de ser exposta — a laje da casa encontra a laje da garagem na junta e as duas leem como uma **superfície contínua**, então a platibanda oeste é **suprimida** (gate `if (!hasGarage)`, `hasGarage = rv∈{v2,v3}`).  
+Toggle: botão "Laje: oculta/visível" via `set3DRoof(v, btn)`.
+
+**Platibanda da garagem (V2 e V3):** platibanda no perímetro
+**exposto** (sul/norte/oeste) + trecho leste-norte além da casa. Na junta com a casa
+(leste, mN ≤ `n1`=7,5) fica **rente, sem platibanda** (lajes encostadas); só o trecho
+norte exposto (mN `n1`→`gn1`) leva platibanda na leste, parando na boneca da coluna NE
+(`ePN = GN1 − COL/2 − 0,12`). No **V3** a mesma laje é o teto do 2º piso.
+
+**Junta casa↔garagem (V2/V3):** as duas lajes ficam no mesmo nível e se encontram **rente
+na junta de dilatação, sem mureta e sem vão entre elas**. A borda oeste da casa vai até a
+**linha da junta `GE1j = 22,5 − EW/2 − GAP = 22,37 + OE`** (= face leste da garagem) em
+**todas as lajes**, encostando rente — sem beiral oeste, sem fresta, sem sobreposição:
+- **Teto** (laje plana, **inclusive V1**): a borda oeste vai SEMPRE até a junta
+  (`eW = 22,37 + OE`), **sem beiral nem platibanda oeste**. **O V1 não tem beiral oeste** —
+  a laje termina rente à parede, p/ a expansão V2 (junta com a garagem) ser possível.
+- **Laje 1** (intermediária, `floor2` V3): a laje da casa começa em `Egar`
+  (= junta), sem beiral oeste.
+
+### Telhado solar do V3 (uma água + usina FV)
+
+No **V3** o topo da casa **não é laje plana** — é um **telhado de uma água (shed) caindo p/ o
+NORTE** com módulos fotovoltaicos, no lugar da laje/platibanda. Duas águas **independentes**
+(casa + garagem), respeitando a **mesma junta de dilatação** — nada emendado. Bioclimática
+(lat −29,96°, hemisfério sul): água ao **norte** = sol; inclinação **~12°** (`PITCH`, realista
+p/ telha metálica ~21%; o ~28° "ótimo solar" ficaria surreal, e 12° colhe ~92–95% e auto-limpa).
+
+- **Flag:** `const SOLAR = (rv === 'v3')` em `buildBuilding3D`. Quando `SOLAR`, a casa e a
+  garagem chamam `addShed(...)` em vez da laje plana + platibanda. V1/V2 seguem com laje plana.
+- **Helpers (grupo `roof`):**
+  - `tiltedSlab(mat, n0,e0,n1,e1, yEaveN, t)` — água = box fino girado `rotation.x = −PITCH`
+    (eixo L-O); `yEaveN` = beiral norte (lado baixo); sul sobe `D·tan(PITCH)`.
+  - `gableEnd(mE, wn0,wn1, yBot, yTopN0,yTopN1, thk, mat)` — empena/frontão trapezoidal
+    (BufferGeometry) no plano `mE=cte`. Material `matGable = matWall.clone()` (DoubleSide).
+  - `addShed(grp, n0,e0,n1,e1, yEaveN, wn0,wn1, we0,we1, o)` — água (`matMetalRoof`) + 2 empenas
+    + fechamentos sul/norte + **grade de módulos FV** (`matPanel`), cada módulo girado `−PITCH`.
+    `o.inset` (recuo das bordas, default 0,55; menor adensa), `o.panW0/panW1` (limites O/L da grade).
+  - Casa: `addShed(roof, n0,e0,n1,e1, CEIL3D+CPA+0.16, 2.0,7.5, 22.5+OE,31.5+OE, { panW0: 24.5+OE })`
+    — painéis começam 2 m a leste da junta p/ sair da sombra de fim de tarde da garagem (mais alta).
+    Garagem: `addShed(roof, gn0,ge0,gn1,GE1j, GLAJE+0.16, GN0,GN1, GE0,GE1j, { inset: 0.45 })`
+    (adensa a grade, garagem nunca sombreada) + **beiral leste** (`tiltedSlab` extra na junta GE1j).
+  - **Sem platibanda na garagem quando `SOLAR`** (as empenas fecham o telhado; gate `if (!SOLAR)`).
+- Os sheds ficam no grupo `roof` → `set3DFloor2` os ergue sobre o 2º piso e `set3DRoof` os
+  alterna. Botão do V3 diz **"Telhado"** (`noun = (v==='v3') ? 'Telhado' : 'Laje'`).
+
+### Calhas + dreno pluvial do telhado solar (V3) — grupo `drainV3`
+
+Como os dois telhados do V3 caem p/ o **NORTE** (oposto ao caimento sul do V1), a água se
+junta nos **beirais norte** — lado oposto à frente/rede pública (mE 0). Bloco `if (rv === 'v3')`
+em `buildBuilding3D` (logo antes do 2º pavimento) monta o grupo **`drainV3`**:
+
+- **Calhas** (U raso, `box3d`, `gutMat`) na borda norte de cada água, com as **mesmas bordas do `addShed`**
+  (não números soltos): **garagem** mN `10,5 + COB.beiral` = 11,1 (mE do beiral oeste até o beiral leste sobre
+  a junta) e **casa** mN `EIXO.N + BN_N` (mE `e0`→`e1`). Topo 3 cm acima da borda de baixo da telha. Caem p/ o
+  oeste (esquemático, sem inclinação visível). Antes a da garagem ficava em mN 11,4 (beiral de 0,90 suposto) e
+  flutuava 0,30 m à frente do telhado.
+- **Prumadas** (`mkPipe3` Ø, cilindro): **garagem 2×Ø100** (`RP=0,05`) — **uma em cada coluna de
+  canto NORTE**, descendo coladas à coluna (`gColN=10,5+RP`, face norte): `g1` no canto **NW**
+  (lote mE 13,60) e `g2` no canto **NE/junta** (lote mE 22,27). **A coluna do meio NÃO leva cano.**
+  Ambos caem em pilar cego (fora das janelas norte da garagem) e no recuo. **casa 1×Ø100** na
+  **coluna de canto NW / junta**, **colada na face norte da parede** (`mN 7,65`, não mais flutuando
+  em mN 8,4 à frente da janela do acesso / entrada). Cada prumada sai do **bocal no fundo da calha**, faz um
+  **desvio a 45°** até a parede e desce (`prumada(e, n, pé, eaveN)`); joelho (esfera) nas dobras e no pé.
+- **Coletor Ø150** (`RC=0,075`) rente à **divisa norte** (mN 11,9, `DZ=−11,9`): nós `N_h`(mE 16,9)→
+  `N_g2`(16,77, junta)→`N_g1`(8,10, canto NW)→`N_c`(0,1, quina frente-norte)→`N_k`(0,1, mN 0,4). Laterais dos pés das
+  prumadas sobem até o coletor. Invert **desce monotonicamente** (−0,55 → −0,88) = caimento contínuo
+  p/ a frente; a cobertura (`grade−invert`) é **positiva em todos os nós** (0,13→0,88 m) → tubo
+  sempre enterrado, nunca flutuando.
+- **Caixa de ligação REUSADA do V1** (mesma posição frente-sul, mN 0,4; `box3d` `caixaMat3`): a água
+  do V3 atravessa a frente (atrás do muro frontal) e cai na caixa/ligação pública existente — **1 só
+  conexão no lote**. Só o trecho novo telhado→caixa é redimensionado (Ø150 vs Ø100 do V1).
+- **Dimensionamento** (NBR 10844, i=150 mm/h): garagem ~270 L/min, casa ~190 L/min, total ~460 L/min.
+  O Ø100 do V1 (~124 L/min) não carrega o V3 → coletor novo Ø150.
+- **Cotas absolutas:** o telhado sobe p/ a cota do sobrado (`roof.position.y = CEIL3D+0,16`), então o
+  `drainV3` (filho de `g`, ancorado ao solo) usa `EAVE_Y = (CEIL3D+CPA+0,16)+(CEIL3D+0,16) ≈ 6,02`.
+  No V3 o telhado só é visível já elevado, então `EAVE_Y` é constante.
+- **Visibilidade:** `drainV3.visible` acompanha o telhado — ligado em `set3DRoof` (`drain.visible =
+  roof.visible`) e ocultado em `set3DFloor2` quando o 2º piso some (força o telhado a sumir junto).
+- **Só V3** (gate `rv === 'v3'`) — não afeta V1/V2, que mantêm a prumada SW + dreno sul.
+
+### Bugs resolvidos / armadilhas conhecidas
+
+| Bug | Causa | Solução |
+|---|---|---|
+| Z-fight base de janelas | `win()` criava `rect('#fafafa')` capturado como sólido 3D | `no3d:true` no rect de fundo da janela |
+| Porta parecendo fechada e aberta | Grade de caixilho gerada no vão fechado da glassdoor | Removida a grade do vão; ela existe só nas folhas |
+| Z-fight piso × parede | Piso slab face externa coplanar com parede exterior | Piso insetado 1 cm das faces interiores |
+| Paredes z-fight chão | Paredes começando em y=0 coplanar com topo do piso | `seg()` usa `z0adj=-0.01` quando `z0≤0` |
+| Parede do depósito atravessando a fundação (V2/V3) | Paredes do depósito iam pelo pipeline GEO (sempre de z=0); piso da garagem é GCPA=0,15 → 15 cm de parede abaixo do piso, dentro do baldrame | `wall(..., {z0:0.15})` + pipeline usa `base=w.z0` nos `seg()` (assenta no piso) |
+| Cabeceira dentro da parede | Cama terminava em mN=4,50 = face da parede | GAP=7 cm: cama vai até mN 4,43 |
+| Vidro bloqueando luz | MeshStandard transparente ainda projeta sombra | `castShadow=false` em todos os vidros |
+| Z-fight coluna×viga/parede | `matEmbase` (col.) e `matWall`/`lajeMat` têm faces coplanares (mesma mE, mN ou y=GLAJE) | `polygonOffset: true, factor:1, units:4` em `matWall` e `lajeMat` — colunas sempre vencem |
+
+### Regra: `polygonOffset` — Z-fight entre materiais coplanares
+
+Hierarquia de prioridade (quem aparece na frente quando faces são coplanares):
+
+| Material | offset | Prioridade |
+|---|---|---|
+| `matEmbase` (colunas, baldrame) | nenhum | **1º — sempre vence** |
+| `matWall` (paredes) | factor:1 / units:4 | 2º |
+| `lajeMat` (vigas, laje, platibanda) | factor:2 / units:8 | 3º |
+
+**Regra:** toda nova geometria deve herdar o offset do seu "tipo". Se criar novo material coplanar com `matEmbase`, adicione o offset de `matWall`. Vigas e laje nunca devem ter o mesmo offset de `matWall` (causa z-fight).
+
+Situações cobertas:
+- Face de coluna × face de parede (mesma mE ou mN) → coluna vence ✓
+- Face de viga × face de parede (VW=EW=0,20 m, mesma posição) → parede vence ✓
+- Topo de parede × topo de coluna (mesmo y=GLAJE) → coluna vence ✓
+
+---
+
+### Padrão V2 — garagem usa `{no3d:true}` + `box3d` manual (não pipeline GEO)
+
+**Por quê não usar o pipeline GEO para as paredes da garagem?**  
+O extrusor de paredes (`walls.forEach`) inicia em `z=0` e vai até `CEIL3D+CPA=2,85 m`.  
+O piso da garagem é `GCPA=0,15 m` (igual a `CPA=0,15 m`). No V2 casa e garagem ficam no mesmo nível — sem degrau de transição.
+
+**Padrão correto para paredes da garagem:**
+```javascript
+// 2D — visual apenas; NÃO registra no GEO
+lys.push(wall(n1, e1, n2, e2, 0.20, { no3d: true }));
+
+// 3D — box manual assentado no GCPA
+g.add(box3d(n - 0.10, e,       0.20, len,  GCPA, GLAJE, matWall)); // parede E-O
+g.add(box3d(n,       e - 0.10, len,  0.20, GCPA, GLAJE, matWall)); // parede N-S
+```
+
+**Cotas de referência da garagem:**
+- `GCPA = 0.15` — piso da garagem (15 cm acima da calçada/datum; entrada quase plana para o carro)
+- `GLAJE = CEIL3D + CPA = 2.85` — teto da garagem = teto da casa
+- `EW = 0.20` — espessura de parede externa (centrada: ±0,10 m em torno da linha)
+- **Declive:** colunas (12) e baldrame (`gbSides`) descem da `GCPA` até `baseBot(e,de)=grade(e+de)` — assentam no terreno em declive sem flutuar (a garagem fica na frente/oeste, terreno mais alto, ~0,3–0,5 m de base exposta). Mesmo `baseBot` da casa, em escopo na `buildBuilding3D`.
+
+**Paredes da garagem — estado:**
+| Parede | mN/mE | 2D (`wall`) | 3D (`box3d`) |
+|---|---|---|---|
+| Sul | mN=GN0=2,0 | ✅ `no3d:true` | ✅ `GCPA→GLAJE` |
+| Norte | mN=GN1=10,5 | ❌ removida (estrutura aberta) | ❌ removida |
+| Leste superior | mE=GE1=22, mN 7,5→10,5 | ❌ removida | ❌ removida |
+| Leste inferior | mE=GE1=22, mN 2,0→7,0 | ✅ (parede da casa, base comum) | ✅ (pipeline GEO) |
+| Oeste (portão) | mE=GE0=13 | ⬜ pendente | ⬜ pendente |
+
+> A garagem é **estrutura aberta** (colunas + laje + baldrame de perímetro). Só a parede **sul** existe; norte e leste-superior foram removidas (tinham sido adicionadas por engano). O baldrame (`gbSides`) continua nos 4 lados como fundação.
+
+---
+
+### Renderização
+
+`init3D(v)` cria cena/câmera/OrbitControls/luzes/HUD **uma vez** e reconstrói o prédio a cada abertura.  
+`render()` chama `init3D` quando `sec === '3d'`.  
+Fallback de dimensões (W=960, H=520) + `ResizeObserver` quando container ainda sem largura.
+
+> **V1, V2 e V3** têm cena 3D ativa (`#scene3d-v1`, `#scene3d-v2`, `#scene3d-v3`). V2/V3 renderizam casa + garagem. **V3** tem 2 botões: `2º piso` (`set3DFloor2`) + `Laje` (`set3DRoof`) — ver seção "V3 — Sobrado (pilotis)".
+
+---
+
+## Passeio em 1ª pessoa (botão "Caminhar", V1/V2/V3)
+
+Botão criado por `buildWalk3D` (anexado à `.scene3d-toolbar` de cada cena). Estado em `S.walk`.
+
+- **Sem tabela de colisão:** usa a própria cena. `walkGround` = raio p/ baixo (terreno, pisos,
+  degraus, laje do 2º piso); `walkBlocked` = raios horizontais a 0,45 / 1,0 / 1,65 m acima do pé
+  (paredes, pilares, guarda-corpo, vidro, móveis). Degrau até `WALK.passo` = 0,40 m sobe sozinho →
+  a escada da garagem (V3) e as escadas externas funcionam andando. Portas abertas = vão livre.
+- **Malhas candidatas** (`walkCollect`): todas as malhas visíveis do `S.group` com a caixa no mundo;
+  recalcula quando `w.geoDirty` (entrar no passeio, rebuild, `applyBuildPhase`). Malha com
+  `userData.noWalk` é ignorada. Caixas > 30 m (grama) só contam como piso.
+- **Ao entrar:** mostra teto/laje/telhado e o 2º piso (V3), esconde cotas (sprites/linhas) e os
+  outros botões; câmera fov 70, near 0,05, olho a 1,60 m. **Ao sair:** restaura tudo.
+- **Controles:** W A S D / setas, Shift corre, Q/E giram; arrastar no canvas olha; joystick
+  (`.walk-joy`) no canto inferior direito; select "Ir para" com os lugares de `walkPlaces(v)`.
+- **Loop:** no `animate`, com o passeio ligado `walkTick(S, dt)` substitui o `controls.update()`
+  e liga `_dirty` só quando a câmera muda.
+- **Luz interna à noite** (`nightLights`, chamado por `setSun3D` e pelo passeio): 6 `PointLight`
+  quentes nos ambientes mais próximos de quem olha (`walkRooms`, mesmo nível primeiro). Só entram
+  na cena com o sol abaixo de ~3° (adicionar/remover luz recompila shaders uma vez). O slider de
+  horário vai até 22h.
+- **Lugares novos:** acrescentar em `walkPlaces` (coordenadas renderizadas, `nivel: 1` = 2º piso).
+
+## Exportar p/ IA (botão `.btn-ia`, V1/V2/V3)
+
+Gera material de entrada para geração de imagem realista a partir da vista atual. Funciona na órbita
+e no passeio, e o botão continua visível durante o passeio.
+- **Código:** `buildExportIA3D` cria o botão e `exportIA3D(v, host, S)` faz a captura.
+- **Captura** a 1920 px de largura, sem cotas (sprites e linhas), copiando o canvas logo após o
+  `render`, sem `preserveDrawingBuffer`. Gera três imagens:
+  - **render limpo**;
+  - **profundidade linear**: `ShaderMaterial`, perto = branco, alcance de 10 m no passeio; vidro e
+    transparentes somem;
+  - **linhas**: `iaLinhas` aplica Sobel na profundidade e soma as dobras de normal, branco no preto.
+- **Depois** restaura materiais, fundo, tamanho e aspecto do renderer e seta `_dirty`.
+- **`iaPrompt`:** ambiente mais próximo pelo `walkPlaces`, mês e hora do slider, altura do sol
+  (`S.elevDeg`), lente equivalente pelo `fov` e materiais. **Ao mudar acabamentos, atualizar o texto aqui.**
+- **`iaPainel`:** painel com as três imagens, prompt editável, "Copiar prompt", "Baixar prompt" e "Baixar tudo".
+- **Uso:** ChatGPT, Gemini ou apps de interiores recebem o render e o prompt. No ControlNet, a
+  profundidade vai no controle "depth" e as linhas no "canny"/"MLSD".
+
+## Modo foto (botão `.btn-foto`, V1/V2/V3)
+
+Pós-processamento ligado só quando pedido, para o uso normal (e o celular) continuar leve. Continua
+visível no passeio.
+- **Libs:** `FOTO_LIBS` (r128 `examples/js`: `EffectComposer`, `RenderPass`, `ShaderPass`, `SAOPass`,
+  `UnrealBloomPass`, `SMAAPass`, `RoundedBoxGeometry`, `GLTFLoader` e shaders). São carregadas no 1º uso (`loadFotoLibs`) e ficam também no `CDN` do `sw.js`.
+- **`fotoComposer(S)`:** alvo `WebGLMultisampleRenderTarget` em meia precisão no WebGL2 (mantém o MSAA).
+  Passes: `RenderPass` → `SAOPass` (oclusão de ambiente) → `UnrealBloomPass` (brilho suave) →
+  `GammaCorrectionShader` → `SMAAPass` **só sem WebGL2** (sem MSAA no alvo).
+  - **Bloom** (`FOTO_BLOOM`: força 0,2, raio 0,3, limiar 0,93): só o que já é quase branco brilha.
+    Valores mais fortes lavam a cena à noite (paredes brancas perto das luzes).
+  - Caminho WebGL1 testado bloqueando o contexto `webgl2` no navegador de teste (5 passes, sem erros).
+  - O tone mapping ACES continua nos materiais: sem SAO, a imagem sai igual à normal (diferença ~1,7/255).
+- **No `render()`:**
+  - o fundo (`Color`) passa para linear antes de renderizar (senão a gama o clareia);
+  - o raio do SAO é em pixels, então ele se ajusta à distância da câmera (`FOTO.saoKernelRadius` vale
+    para ~2,5 m);
+  - **a câmera vê até 150 m enquanto renderiza**: com o `far` de 500 a profundidade fica grossa e o SAO
+    vira ruído manchado nas superfícies planas.
+- **Ajuste:** os valores ficam em `FOTO` (intensidade 0,02, escala 6, raio 14, bias 0,6).
+- O loop `animate` chama `S.foto.render()` no lugar de `renderer.render`; `resize3D` repassa o tamanho.
+- O "Exportar p/ IA" continua usando o render normal (com as texturas, se o modo foto estiver ligado).
+- **Texturas reais (`FOTO_TEX`, pasta `tex/`, 8 JPG de 512 px, ~225 KB):** CC0 do Poly Haven, só no modo foto.
+  - Piso `marble_01` (cor, relevo e rugosidade), reboco `white_plaster_02` (só relevo), sofá `rough_linen`
+    (só relevo), balcão de madeira `oak_veneer_01` (cor e relevo) e grama `sparse_grass` (só relevo:
+    a cor da foto é marrom e fica o verde do lote).
+  - `piso_cor` e `madeira_cor` foram clareados (média ~226/216/198 e ~196/158/110) a pedido do cliente, para
+    ficarem perto do porcelanato claro e da madeira mel do modo normal.
+  - Os materiais são marcados com `userData.foto` (`piso`, `parede`, `grama`, `tecido`, `madeira`).
+    `applyFotoTex(S, on)` troca os mapas e guarda os originais em `userData.orig`. `uvMundo` reescreve as
+    UVs em metros do mundo (`tam` por repetição) e guarda as originais. Ao desligar, tudo volta e a imagem
+    fica idêntica à normal.
+  - `init3D` reaplica as texturas no prédio reconstruído; `disposeObject3D` preserva `_fotoTexMap`.
+  - Material novo que deva ganhar textura: marcar `userData.foto` com uma chave de `FOTO_TEX`.
+  - Para trocar uma textura: baixar do Poly Haven (`api.polyhaven.com/files/<id>`), reduzir para 512 px
+    e salvar em `tex/<chave>_cor|_relevo|_rug.jpg`.
+  - **Ao trocar um JPG de `tex/`, subir `TEX_VER`** (vai como `?v=` na URL) **e o `CACHE` do `sw.js`**: o app
+    instalado guarda as imagens (cache primeiro) e o celular continuaria mostrando a versão antiga.
+- **Quinas arredondadas (`applyFotoQuinas`, `FOTO_QUINA` = 1,2 cm):**
+  - Toda peça criada por `fbox` (móveis) recebe `userData.quina`. No modo foto, a caixa vira
+    `RoundedBoxGeometry` do mesmo tamanho, com raio de no máximo 1/4 do lado menor (puxadores e pés finos).
+  - A geometria original fica em `userData.geoOrig` e volta ao desligar.
+  - Ordem: ao ligar, quinas antes das texturas (as UVs do mundo vão para a geometria nova); ao desligar,
+    texturas antes.
+  - Paredes, lajes e esquadrias (`box3d` direto) continuam retas.
+- **Vidro com reflexo (`FOTO_TEX.vidro`, `VIDRO_FRAG`):**
+  - Materiais marcados `userData.foto = 'vidro'`: `matGlass` (janelas), box do banho, porta de correr
+    (`slidingdoor4`) e folhas de vidro.
+  - No modo foto ficam quase brancos e lisos, com `envMap` = céu do slider (`S.ceu.rt.texture`), e a
+    opacidade passa a depender do ângulo (Fresnel): 0,07 de frente e até 0,62 de lado.
+  - Feito por `onBeforeCompile`, trocando a linha `gl_FragColor = vec4( outgoingLight, diffuseColor.a );`
+    (o r128 não tem o trecho `output_fragment`), com `customProgramCacheKey` próprio.
+  - Desligar restaura cor, opacidade, `envMap` e o shader.
+- **Decoração da sala e cozinha (`DECOR_SALA`, `applyFotoDecor`, pasta `modelos/`, ~3,6 MB):**
+  - Modelos glTF CC0 do Poly Haven, com texturas reduzidas para 512 px. Carregados pelo `GLTFLoader`
+    só no modo foto (V1/V2/V3, térreo), no grupo `decorFoto`.
+  - Peças escolhidas por critério de design (aprovadas pelo cliente):
+    - 2 pendentes de vidro lapidado com latão (`proc: 'pendente'`) sobre o balcão de refeições (luz que
+      delimita a zona de refeição);
+    - planta `potted_plant_02` na varanda norte, ao lado da porta de vidro (o hall não comporta: a porta
+      de entrada varre o canto);
+    - almofadas `throw_pillows_01` no sofá, com a textura recolorida em verde-oliva;
+    - vaso `ceramic_vase_02` na ponta norte do balcão;
+    - planta `potted_plant_02` (altura 0,48) na ponta norte do rack da TV (no piso fecharia a passagem do hall);
+    - suculenta `potted_plant_04` junto à janela da cozinha;
+    - galeria de 5 quadros (`proc: 'quadro…'`, arte desenhada em canvas, `ARTE`) na parede sul da sala.
+    - Poucas peças, porque o cliente evita objetos que juntam poeira.
+  - Posição por tabela: `n`/`e` renderizados; `base`/`topo` acima do piso; `altura` (escala); `rot`;
+    `parede: 'sul'` encosta a face fina na parede.
+  - Os clones compartilham geometria e material com o modelo em cache (`_decorCache`), por isso levam
+    `userData.semDispose`, e o `disposeObject3D` os ignora.
+- **Plantas (`applyFotoPlantas`, pedido do cliente: plantas mais realistas)** — só no modo foto; o modo normal continua com os tufos:
+  - Os tufos da área externa do V3.1 são fundidos por tipo e cor no grupo `plantasExt` e marcados `userData.fotoPlanta`
+    com os centros em `userData.centros`. Tipos: `'arbusto'` (canteiro do muro norte), `'sebe'` (cerca viva sul),
+    `'parede'` (trepadeiras do muro norte e da grade sul); a parreira do V3 usa `'teto'`.
+  - `'arbusto'` some e os slots de `plantasExt.userData.slots` viram plantas reais instanciadas (`InstancedMesh` por variante
+    do modelo): vinca `periwinkle_plant` e arbusto baixo `shrub_03` (Poly Haven, CC0, em `modelos/`, texturas de 512 com o
+    recorte do `Alpha` no PNG da cor). Cada arquivo traz várias variantes lado a lado; o slot escolhe uma (`v`).
+  - `'sebe'`, `'parede'` e `'teto'` trocam a geometria por **cartões de folha** (`cartoesFolha`: planos com folhas recortadas
+    desenhadas em canvas, `texFolha`: `'sebe'` miúda e densa, `'miuda'` da trepadeira, `'uva'` lobada da parreira), `alphaTest`
+    + `customDepthMaterial` para a sombra seguir as folhas. A cor do material original continua (a parreira muda com o mês:
+    `parreiraEstacao` é chamada de novo ao ligar e desligar).
+  - Ao desligar, a geometria e o material guardados (`geoOrig`/`matOrig`) voltam. Texturas de folha ficam no keep-set do `disposeObject3D`.
+  - Não há modelo CC0 das espécies exatas (murta, podocarpo, camélia, jasmim); arbustos glTF esticados ficaram ralos, por isso a cerca viva é de cartões.
+- **Tapete da sala** (V1/V2/V3, 2,0 × 1,6 de lã de trama grossa, `rug` com `acab3d: 'la'` → `texLa` + borda, layout
+  normal, não só modo foto): do pé do rack até a frente do sofá, delimitando a sala.
+
+---
+
+## Performance 3D — padrões a NÃO regredir
+
+Revisão de performance/corretude do 3D (contra as skills Three.js em `.claude/skills/`).
+Ao mexer no 3D, respeitar estes padrões:
+
+### Render sob demanda (`_dirty`)
+O loop `animate` **só desenha quando `S._dirty` é true** (e o painel está visível —
+`host.offsetParent !== null`). Antes desenhava ~880 draw calls/frame a 60fps para sempre,
+inclusive em painéis ocultos.
+- **Câmera:** o evento `'change'` do OrbitControls seta `_dirty` (cobre a inércia do damping).
+- **REGRA:** qualquer coisa que mude a cena fora de um movimento de câmera **precisa setar
+  `S._dirty = true`** (ou o `scenes3d[v]._dirty`), senão a mudança só aparece quando o
+  usuário mexer a câmera. Já religados: `init3D` (rebuild), `setSun3D`, `applyBuildPhase`,
+  `set3DRoof`, `set3DFloor2`, `set3DEsperas`, `resize3D` e o callback async do satélite.
+  **Ao adicionar um novo botão/toggle/animação 3D, setar `_dirty` no fim dele.**
+- `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))` — cap p/ telas hidpi.
+
+### Dispose ao reconstruir (`disposeObject3D`)
+`init3D` reconstrói o grupo a cada abertura e chama `disposeObject3D(grupoAntigo)` p/ liberar
+GPU. **Preserva os singletons compartilhados** entre cenas: texturas `TEX3D.*` e
+`satGroundMat` (+ seu mapa). **Ao criar um novo singleton de textura/material compartilhado
+entre rebuilds, adicioná-lo ao keep-set do `disposeObject3D`** (senão vira textura quebrada).
+
+### Materiais de móveis memoizados (`fmat`)
+`fmat()` memoiza por assinatura num cache **por-build** (`_fmatCache`, resetado no início de
+`buildBuilding3D`) → materiais idênticos de móveis são reusados (V1: 241 → 91 materiais).
+**Não mutar um material de `fmat` depois de criado** (ele é compartilhado).
+
+### Sombra do sol
+`sun.shadow.camera.near/far = 50/125` cercam a distância fixa `R=90` do sol ao alvo (o
+conteúdo cai entre ~55 e ~117 ao longo da luz em todo o slider 5h–19h). Shadow camera
+ortográfico → precisão **linear** em `[near,far]`; não afrouxar sem re-medir. `d=16`
+(meia-extensão) é tradeoff cobertura×resolução — não expandir sem motivo (borra tudo).
+
+### Three.js r128 — APIs que MUDARAM no r160+ (skills assumem r160+)
+As skills em `.claude/skills/` (`cloudai-x/threejs-skills`) foram auditadas contra **r160+**,
+mas o projeto roda **r128**. Se copiar exemplo das skills, traduzir estas APIs:
+
+| r128 (nosso) | r152+ / r160 (skills) |
+|---|---|
+| `renderer.outputEncoding = THREE.sRGBEncoding` | `renderer.outputColorSpace = THREE.SRGBColorSpace` |
+| `texture.encoding = THREE.sRGBEncoding` | `texture.colorSpace = THREE.SRGBColorSpace` |
+| `THREE.LinearEncoding` (default de textura) | `THREE.LinearSRGBColorSpace` / `NoColorSpace` |
+| `BufferGeometryUtils.mergeBufferGeometries()` | `mergeGeometries()` |
+| `import` de `examples/jsm/…` | idem (as skills usam `three/addons/…`) |
+
+> **Encoding:** toda textura de **cor** (canvas/satélite) precisa de `encoding = sRGBEncoding`
+> no r128, senão sai lavada (dupla conversão). Já aplicado em `canvasTex`, satélite e nos
+> sprites de cota.
+
+---
+
+
+## Cotas 3D (dimLine3D)
+
+Funções adicionadas após `buildBuilding3D`:
+
+```javascript
+_makeLabel3D(txt, hexColor)   // sprite canvas sempre voltado para a câmera
+_dimLine3D(g, n1,e1, n2,e2, txt, hexColor)  // linha dashed + ticks + label, Y=0.12m
+buildDims3D(g)                // chamada no final de buildBuilding3D(v)
+```
+
+Cotas renderizadas (mesmas do 2D):
+- Afastamentos V1 (branco): frente 19m, fundo 13,5m, sul 2m, norte 5,0m
+- Totais do lote (âmbar): 40m (mN=13,5) e 12,5m (mE=41,5)
+
+---
+
+
+## Véu branco no 3D
+
+Plano `MeshBasicMaterial` branco (`opacity:0.35`, `depthWrite:false`) adicionado ao `satGroup` em `y=0.002` — fica entre o satélite (y=−0.03) e a grama (y=−0.025). Mesmo efeito do `L.rectangle fillOpacity:0.35` do 2D.
+
+---
+
+
+## Etapas da obra (menu de versões) — linha do tempo V0.1 → V3
+
+O menu de versões (`#version-select`) lista as 4 versões completas e as etapas da obra entre
+elas (pedido do cliente; substituiu o antigo slider 🏗 do V1):
+
+| Etapa | Rota | Base | Fase | O que aparece |
+|---|---|---|---|---|
+| V0.1 | `/v0.1` | v1 | 1 | fundação |
+| V0.2 | `/v0.2` | v1 | 3 | + colunas e vigas da casa |
+| V0.3 | `/v0.3` | v1 | 4 | + laje |
+| V0.4 | `/v0.4` | v1 | 5 | + paredes |
+| **V1** | `/` | v1 | 99 | casa completa |
+| **V1.1** | `/v1.1` | v11 | 99 | + muros |
+| V1.2 | `/v1.2` | v2 | 9 | + fundação da garagem |
+| V1.3 | `/v1.3` | v2 | 10 | + colunas e vigas da garagem |
+| V1.4 | `/v1.4` | v2 | 11 | + laje da garagem, escada e núcleo |
+| **V2** | `/v2` | v2 | 99 | garagem completa |
+| V2.1 | `/v2.1` | v3 | 12 | + colunas e vigas do 2º piso |
+| V2.2 | `/v2.2` | v3 | 13 | + paredes estruturais (alvenaria) |
+| V2.3 | `/v2.3` | v3 | 14 | + drywall |
+| **V3** | `/v3` | v3 | 99 | sobrado completo |
+| **V3.1** | `/v3.1` | v31 | 99 | + área externa (terraços, gourmet, muros, cerca viva) |
+
+- **Fonte única:** tabela `ETAPAS` (chave → `base`, `fase`, `rota`). `ver` = versão base (painéis,
+  cenas e mapas são só das 4 versões); `etapa` = chave do menu; `buildPhase` = fase. `faseDe(v)`
+  dá a fase que vale p/ a cena `v` (99 = `FASE_TODA` se a cena não é a base da etapa).
+  `setVersion(k)` troca a etapa (abre no 3D se for intermediária); boot e `popstate` usam
+  `etapaFromPath()`. O 2D e as Medidas de uma etapa mostram a versão base.
+- **Carimbo:** dentro de `buildBuilding3D`, `g.add` (e o `add` de `roof` e `floor2`, via
+  `stampAdd`) grava `userData.ph = _ph`. Escala única em `PH`: casa 1–7 (fundação, colunas,
+  vigas, laje, paredes, esquadrias, acabamento), muros 8, garagem 9–11, 2º piso 12–15
+  (colunas e vigas, alvenaria, drywall, esquadrias/acabamento/laje 2/telhado); carros do V2 = 50
+  (só na garagem pronta). Paredes do 2º piso: `t < 0,15` = drywall. Cotas sem carimbo.
+- **`applyBuildPhase(v)`**: oculta o que tem `ph > fase` nos filhos de `S.group`, `roof` e
+  `floor2`. Numa etapa: laje/telhado (`roof`) visível da fase 4 até a garagem pronta (não no V3),
+  2º piso visível, `laje2` e `drainV3` ocultos. Na versão completa os botões mandam (laje
+  começa oculta, também ao voltar de uma etapa). Pilares trocam concreto → reboco na fase 5.
+- **Ao adicionar geometria 3D:** setar `_ph` com a chave `PH` da etapa em que ela é construída
+  (ou ela herda o `_ph` anterior). Nova etapa = nova entrada em `ETAPAS` + `<option>` no menu.
+
+### Esperas (arranques do sobrado V3) — V1/V2
+
+Para o V3 (sobrado) ser possível, os pilares do térreo deixam **ferros de espera**
+(arranques) projetados acima da laje, dando continuidade estrutural ao pilar do 2º pav.
+(`col2c`/`col2`, que começam em `fz0=3,01`). Construídos só no **V1/V2**; no **V3** não
+existem — ficam **embutidos** no pilar de cima.
+
+- **Casa:** 12 pilares, no **V1 e V2** (`bv` v1/v2).
+- **Garagem:** 12 pilares, **só no V2** (no V3 a garagem vira pilotis e os arranques ficam
+  embutidos no `col2`). Total no V2 = **24 esperas** (96 grupos de barra). **Bonecas removidas**
+  — é a telha embutida que esconde o ferro (ver abaixo); `esperasCaps` fica um grupo **vazio**
+  (mantido só p/ os guards de visibilidade `if (espB && espC)`).
+- **Helper único** `addEspera(cn, e3)` (`cn`=centro mN, `e3`=centro mE já com OE): a casa
+  chama no bloco do `roof`; a garagem chama no bloco `if (v==='v2'||…)` (consts `GE0/GEMc/
+  GE1c/GN0/GNM/GN1/COL` em escopo). `box3d` dos pilares da garagem é por **canto** → centro
+  = `n+COL/2, e+COL/2`. `null` quando a versão não tem esperas.
+
+- **Restrição Caixa:** o V1 é financiado e a Caixa **não aceita ferro de obra aparente**.
+  Solução real: o ferro fica escondido **sob a telha embutida** (casa com cara de pronta); o
+  botão **"Esperas: revelar"** **tira a telha** e expõe o ferro (`esperasBars`) — "na hora
+  certa" de puxar o andar. (Antes havia uma "boneca" de concreto por pilar; foi removida
+  porque a telha já cobre o ferro e a boneca furava o caimento no lado sul baixo.)
+- **Geometria** (`esperasBars`, irmão do `roof`): por pilar, 4 barras nos cantos (±0,07,
+  Ø~24, sobem 0,45 m do topo do pilar `CEIL3D+CPA=2,85`) com dobra no topo. Posições = mesmo
+  grid das colunas (mE 22,5/25,5/28,5/31,5 × mN 2/4,5/7,5, `+OE`).
+- **Visibilidade** (`applyBuildPhase`/`set3DEsperas`/`set3DRoof`): o ferro (`esperasBars`)
+  aparece nas **fases de obra** (`ph 4–6`) ou quando **revelado**; `esperasCaps` sempre oculto
+  (vazio). A **telha** (`name:'telha'`, filha de `roof`) aparece **só quando o ferro NÃO está à
+  mostra** (`telha.visible = !esperasBars.visible`) — assim o ferro nunca atravessa a telha:
+  no acabamento não-revelado a telha cobre tudo; ao revelar (ou durante a obra) a telha some e o
+  ferro fica exposto sobre a laje, dentro da platibanda. `set3DEsperas` **não** mexe mais na laje
+  (só na telha). Flag `S.espRevealed` (por cena). Botão em V1/V11/V2.
+
+---
+
+
