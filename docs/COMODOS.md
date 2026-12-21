@@ -5,7 +5,7 @@
 Controle de quais ambientes já foram discutidos móvel por móvel com o cliente e quais faltam.
 Ao revisar um ambiente, mover para "Revisado" com as decisões principais e atualizar a data.
 
-- ✅ **Revisado**: discutido com o cliente, móveis e organização decididos (ver o CLAUDE.md).
+- ✅ **Revisado**: discutido com o cliente, móveis e organização decididos (ver `docs/LAYOUT-V1.md` e `docs/V2-V3.md`).
 - 🔶 **Esboço**: só móveis de referência, postos no layout; ainda não discutidos.
 - ⏳ **Pendente**: vazio ou com o padrão antigo; nunca organizado.
 
