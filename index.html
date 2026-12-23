@@ -1264,7 +1264,7 @@
             <div class="med-room-name">Muros divisa N + S</div>
             <div class="med-room-dims">40,0 + 40,0 m</div>
             <div class="med-room-area">alvenaria</div>
-            <div class="med-room-meta">Divisa norte (mN 12,5) + sul (mN 0)<br>Colunas a cada 5,0 m<br>Toda a profundidade do lote</div>
+            <div class="med-room-meta">Divisa norte (mN 12,5) + sul (mN 0), pintados de areia<br>Colunas a cada 5,0 m<br>Norte verde no trecho do pátio (canteiro 0,40 × 7,25 m + trepadeira)<br>Toda a profundidade do lote</div>
           </div>
           <div class="med-room-card col-teal">
             <div class="med-room-name">Cerca (fundos)</div>
@@ -1874,7 +1874,7 @@
             <div class="med-room-name">Muro norte</div>
             <div class="med-room-dims">1,80 m (antes 2,00)</div>
             <div class="med-room-area">canteiro 0,60 × 10,20</div>
-            <div class="med-room-meta">Canteiro elevado de 0,45 ao pé do muro<br>Trepadeira em cabos atrás do terraço · ripado de madeira atrás do gourmet</div>
+            <div class="med-room-meta">Canteiro elevado de 0,45 ao pé do muro<br>Trepadeira no pátio da frente e em cabos atrás do terraço · ripado de madeira atrás do gourmet</div>
           </div>
           <div class="med-room-card col-green">
             <div class="med-room-name">Divisa sul</div>
@@ -2369,6 +2369,7 @@
         porta: { n0: 7.70, n1: 8.50, z0: 0.14, z1: 2.04 },     // embutida: 0,80 × 1,90, degrau de ~0,10
         verde: { n0: 2.00, n1: 7.20 },                         // trecho com canteiro e trepadeira (guarda a folha aberta)
         tecnico: { n0: 0, n1: 2.00 },                          // poste, medidores, água, limpa-fossa, correio/interfone
+        norte: { n0: 11.95, n1: 12.35, e0: 0.75, e1: 13.5 + OE },   // canteiro + trepadeira no muro norte, só no trecho do pátio
         posteRua: { n: 6.25, e: -0.60, h: 7.00 },              // poste da calçada, no centro do lote (posição estimada)
     };
     const VEST = { e: 20.25, nN: 7.65, p0: 2.55, p1: 3.35, dep: { n0: 4.35, n1: 5.05, h: 2.00 } };
@@ -3607,6 +3608,12 @@
         // Muro norte (divisa): mN 12,35→12,5, mE 0→40
         lys.push(L.polygon([rot(12.35, 0), rot(12.5, 0), rot(12.5, 40), rot(12.35, 40)],
             { color: '#0f172a', weight: 1, fillColor: '#475569', fillOpacity: 1, interactive: false }));
+        // Muro verde no trecho do pátio: canteiro de 0,40 ao pé + trepadeira
+        const VN = M.norte;
+        lys.push(fbox(VN.n0, VN.n1, VN.e0, VN.e1, styGard));
+        for (let e = VN.e0 + 0.25; e < VN.e1; e += 0.46)
+            lys.push(L.circleMarker(rot((VN.n0 + VN.n1) / 2, e),
+                { radius: 3, color: '#365314', weight: 1, fillColor: '#65a30d', fillOpacity: 1, interactive: false }));
         // Colunas de divisa: canto mE=0 + emendas a cada 5m + canto mE=40
         for (let i = 0; i <= 8; i++) {
             const ce = i * 5;
@@ -7011,10 +7018,24 @@
             g.add(box3d(F.n0 - M.curso, F.e + 0.015, F.n1 - F.n0 + M.curso, 0.03, G0 - 0.05, G0 + 0.065, matTech));
             // Poste da calçada (referência p/ a manobra; posição estimada)
             fcyl(g, M.posteRua.n, M.posteRua.e, 0.13, G0 - 0.30, G0 + M.posteRua.h, fmat(0x9ba0a2, { roughness: 0.95 }));
+            // ── Muro norte verde, só no trecho do pátio: canteiro em 3 lances acompanhando o piso ──
+            const VN = M.norte, pisoPatio = e => rv === 'v11' ? grade(e) : 0.03 + 0.27 * e / VN.e1;   // V2+: rampa do acesso
+            const topoN = e => grade(Math.min(40, Math.ceil((e + 1e-6) / 5) * 5)) + (rv === 'v31' ? EXT31.muroN.h : 2.0);
+            const nL = 3, dL = (VN.e1 - VN.e0) / nL, lance = e => Math.min(nL - 1, Math.max(0, Math.floor((e - VN.e0) / dL)));
+            const zCant = e => { const a = VN.e0 + lance(e) * dL; return Math.max(pisoPatio(a), pisoPatio(a + dL)) + 0.12; };
+            for (let i = 0; i < nL; i++) {
+                const a = VN.e0 + i * dL, zc = zCant(a + dL / 2), zb = grade(a + dL) - 0.10;
+                g.add(box3d(VN.n0, a, 0.06, dL, zb, zc, matCapa));
+                g.add(box3d(VN.n0 + 0.06, a, VN.n1 - VN.n0 - 0.06, dL, zb, zc - 0.04, matTerra));
+            }
+            [VN.e0 - 0.06, VN.e1].forEach((e, i) =>                                       // pontas do canteiro
+                g.add(box3d(VN.n0, e, VN.n1 - VN.n0, 0.06, grade(VN.e1) - 0.10, zCant(i ? VN.e1 - 0.1 : VN.e0 + 0.1), matCapa)));
+            verde.trepadeira(VN.e0 + 0.12, VN.e1 - 0.12, zCant, e => topoN(e) - 0.10, (e, fundo) => [!fundo && (e % 5 < 0.17 || e % 5 > 4.83) ? 12.25 : VN.n1 - 0.04, e], 'parede');   // contorna a coluna de divisa
+            verde.pe(VN.e0 + 0.14, VN.e1 - 0.14, e => zCant(e) - 0.02, e => [VN.n0 + 0.20, e]);
             verde.fim();
             // Muro norte: mN 12,35→12,5, mE 0→40, segmentado p/ seguir o declive
-            const matNMuro  = fmat(0x64748b, { roughness: 0.85, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
-            const matPilar  = fmat(0x8c8478, { roughness: 0.88, metalness: 0.02 });
+            const matNMuro  = fmat(corLin(COR_EXT.fachada), { roughness: 0.9, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });   // areia, igual à casa
+            const matPilar  = fmat(corLin(0xd3c3a9), { roughness: 0.88, metalness: 0.02 });
             const CS = 0.22;  // seção quadrada da coluna
             const MURO_N_H = rv === 'v31' ? EXT31.muroN.h : 2.0;   // V3.1: muro norte mais baixo (1,80)
             for (let i = 0; i < 8; i++) {
