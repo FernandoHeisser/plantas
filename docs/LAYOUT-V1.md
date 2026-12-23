@@ -217,36 +217,40 @@ renderizadas, com `OE`; `z` = piso acabado em relação à calçada). 2D em `ext
   - Builders genéricos `movel` (frente por `acab3d`: `'N'`/`'S'`/`'O'`/`'L'`) e `freezer`.
 
 
-## Muro frontal da V1.1 (esboço Rev. B) — 3 módulos
+## Muro frontal da V1.1: portão de correr + muro verde (2026-12-23)
 
-O fechamento da testada (mE=0, frente/oeste) é a **fachada em 3 módulos** do esboço do
-cliente, aplicada a partir da **V1.1** (herdada por V2/V3). Vista da rua = **norte à
-esquerda**. Fonte única: `frontWallsFences2D()` (2D) + bloco `if (rv==='v11'||…)` do muro
-frontal em `buildBuilding3D` (3D). O muro é 3D **manual** (`box3d`, não passa pelo GEO), fica
-em `mE=0` **sem OE** (ancorado ao lote), base no datum `grade(0)=0`, altura `WH=2,0 m`,
-espessura `WT=0,15 m`. Fase `_ph=PH.muro` (só aparece no acabamento).
+Substitui o esboço Rev. B (basculante, pórtico e muro misto). Vale na **V1.1** e é herdado por V2/V3/V3.1. Vista da
+rua = **norte à esquerda**. Fonte única: tabela `MURO_F` (cotas) → `frontWallsFences2D()` (2D) + bloco do muro em
+`buildBuilding3D` (3D manual, `box3d`, fora do GEO, **sem OE**). Fase `_ph = PH.muro`.
 
-| Módulo | mN | Larg. | Conteúdo |
-|---|---|---|---|
-| 1 · Portão veicular (NORTE) | 7,0 → 12,5 | ~5,5 m | portão **basculante ("de subir")**, ripado de madeira (`matGate` + frisos horizontais); pilares nas pontas (mN 7,0 e 12,3, encosta na divisa) + verga superior |
-| 2 · Pórtico social (CENTRO) | 5,0 → 7,0 | 2,0 m | pórtico de concreto **recuado `RC=0,55 m`** (jambas mN 5,0/6,85 até 2,30 + verga 2,30→2,55); porta pedestre de madeira 0,70 m no fundo do recuo + nicho de correios/smart lock |
-| 3 · Muro misto (SUL) | 0 → 5,0 | 5,0 m | base de pedra (`matStone`, 0→0,90) + ripado de madeira (`matWoodM`, 0,90→2,0) + jardineira (caixa + touceiras `matPlant`); **ponto técnico** no canto sul: poste trifásico (interior do lote, ~4,6 m), medidores na face, portinhola limpa-fossa |
+| Trecho | mN | Conteúdo |
+|---|---|---|
+| Portão (NORTE) | 7,20 → 12,20 | vão livre de **5,00 m, sem viga em cima**. Folha única 5,15 × 2,10 em alumínio grafite, ripada em relevo **sem frestas**, atrás do muro (mE 0,55); corre 5,10 m **para o sul** |
+| Muro verde (CENTRO) | 2,00 → 7,20 | muro recuado 0,35 m; canteiro na frente, **dentro do lote**, com trepadeira e folhagem baixa no pé. Guarda a folha aberta |
+| Canto técnico (SUL) | 0 → 2,00 | muro liso areia na testada: poste, medidor de luz, relógio de água, portinhola do limpa-fossa e **caixa de encomendas e cartas** (`MURO_F.caixa`) |
 
-- **Orientação (importante):** todos os detalhes da fachada — jardineira/touceiras,
-  medidores, correios/smart lock, portinhola e **frisos** — ficam na face **OESTE (rua, mE<0)**,
-  não na face do lote. O **poste trifásico** é a exceção: fica **no interior do lote** (mE>0),
-  como no esboço. O pórtico é recuado (`RC=0,55 m`): a porta afasta-se da rua, alcova abre p/ oeste.
-- **Frisos consistentes:** helper `addFrisos(n0, len, zBot, zTop, faceE, mat)` desenha o ripado
-  horizontal na face **oeste** de um trecho — mesmo estilo em **portão + porta pedestre + muro
-  misto** (o cliente pediu ripado igual nos três).
-- **Materiais** (`fmat`, por-build): `matConc` (pórtico/pilares), `matStone`, `matWoodM`,
-  `matGate`, `matTech` (poste/metal), `matMeter` (medidores/nichos), `matPlant`.
-- **Muros de divisa norte E sul** (alvenaria, iguais): norte (mN 12,35→12,5, mE 0→40) e sul
-  (mN 0→0,15, mE 0→40), ambos com colunas a cada 5 m (salientes p/ dentro do lote) seguindo o
-  declive. **A cerca sul de madeira foi substituída por muro igual ao norte.** Mantida só a
-  **cerca dos fundos** (mE 40, ripado de madeira).
-- **Ficha de Medidas V1.1** ("Fechamento do lote"): 3 cards de módulo + muros de divisa N+S + cerca dos fundos.
-- **Refinos possíveis** (simplificado a pedido do cliente): mais contraste pedra×madeira.
+**Decisões do cliente (não regredir):**
+- Nada de portão que sobe (limita a altura e pode cair). Eletrônico, corre para **um lado só**, sempre à **esquerda**:
+  há um poste na calçada perto do centro (`posteRua`, a ~7,25 m da divisa norte, estimado por foto, ±0,5 m; falta medir) e o canto direito é das instalações.
+- Vão de 5 m: 4 m foi recusado por ser apertado para manobrar.
+- Porta de pedestre **embutida na folha** (0,80 × 1,90, uso raro), por isso a altura de 2,10 m. Precisa de sensor que
+  trave o motor com a porta aberta.
+- **Sem furos nem frestas** (dão a sensação de alguém espiando): cobogó, tijolo vazado e gradil foram descartados.
+- **Caixa de encomendas do maior tamanho possível** (1,00 × 1,15 × 0,75 por fora, base a 0,60 para a mangueira passar embaixo),
+  com fenda de cartas, entrega pela rua e retirada por dentro. Por travar sozinha e caber uma criança, precisa de abertura
+  de emergência por dentro. **Sem interfone** no canto direito: não há porta desse lado.
+- Não pode parecer prisão nem pedir troca frequente: sem madeira natural; ferragens inox ou galvanizadas.
+
+**Muro norte verde** (`MURO_F.norte`): só nos 8 m do pátio (mE 0,75 → 8,0), canteiro de 0,40 em 3 lances que acompanham
+o piso, trepadeira até o topo. O resto do muro fica liso; na V3.1 continua a trepadeira do terraço e o ripado do gourmet.
+Muros de divisa pintados de areia (`COR_EXT.fachada`).
+
+- **Plantas:** unha-de-gato nos dois (gruda sozinha, aceita sombra). No pé: liríope/agapanto na frente (sol da tarde),
+  samambaia/clorofito no norte (sombra). Mudas a cada 40–50 cm. Poda 3 a 4 vezes por ano, longe do trilho.
+- **3D da vegetação:** `verdeMuro3D(g)` (tufos fundidos por cor; tipo `'frente'` = face oeste, `'parede'` = face sul/norte;
+  viram cartões de folha no modo foto, com `corFoto`).
+- **Muros de divisa N e S:** alvenaria, colunas a cada 5 m para dentro do lote, seguindo o declive. Fundos: cerca de madeira.
+- **A conferir:** largura do rebaixo do meio-fio e altura máxima de muro na prefeitura; posição real do poste.
 
 ---
 
