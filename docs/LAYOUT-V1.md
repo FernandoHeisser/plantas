@@ -231,7 +231,7 @@ rua = **norte à esquerda**. Fonte única: tabela `MURO_F` (cotas) → `frontWal
 
 **Decisões do cliente (não regredir):**
 - Nada de portão que sobe (limita a altura e pode cair). Eletrônico, corre para **um lado só**, sempre à **esquerda**:
-  há um poste na calçada no centro do lote (`posteRua`, posição estimada, falta medir) e o canto direito é das instalações.
+  há um poste na calçada perto do centro (`posteRua`, a ~7,25 m da divisa norte, estimado por foto, ±0,5 m; falta medir) e o canto direito é das instalações.
 - Vão de 5 m: 4 m foi recusado por ser apertado para manobrar.
 - Porta de pedestre **embutida na folha** (0,80 × 1,90, uso raro), por isso a altura de 2,10 m. Precisa de sensor que
   trave o motor com a porta aberta.
