@@ -247,8 +247,9 @@ Muros de divisa pintados de areia (`COR_EXT.fachada`).
 
 - **Plantas:** unha-de-gato nos dois (gruda sozinha, aceita sombra). No pé: liríope/agapanto na frente (sol da tarde),
   samambaia/clorofito no norte (sombra). Mudas a cada 40–50 cm. Poda 3 a 4 vezes por ano, longe do trilho.
-- **3D da vegetação:** `verdeMuro3D(g)` (tufos fundidos por cor; tipo `'frente'` = face oeste, `'parede'` = face sul/norte;
-  viram cartões de folha no modo foto, com `corFoto`).
+- **3D da vegetação:** `verdeMuro3D(g)` (tufos fundidos por cor, em moitas de volume irregular; tipo `'frente'` = face oeste,
+  `'parede'` = face sul/norte). No modo foto a trepadeira vira cartões de folha (`corFoto`) e o canteiro vira plantas reais
+  (slots do grupo `plantasMuro`, mesmos modelos do terraço da V3.1).
 - **Muros de divisa N e S:** alvenaria, colunas a cada 5 m para dentro do lote, seguindo o declive. Fundos: cerca de madeira.
 - **A conferir:** largura do rebaixo do meio-fio e altura máxima de muro na prefeitura; posição real do poste.
 

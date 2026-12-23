@@ -5525,38 +5525,56 @@
         });
     }
 
-    // Vegetação dos muros verdes: trepadeira (unha-de-gato) sobre a face do muro + folhagem baixa no pé.
-    // pos(t, fundo) → [mN, mE] ao longo do trecho (fundo = painel atrás das folhas); tipo 'frente' = face p/ a rua (oeste), 'parede' = face p/ sul/norte.
-    // Tufos fundidos por tipo e cor; no modo foto viram cartões de folha (applyFotoPlantas).
+    // Vegetação dos muros verdes: trepadeira (unha-de-gato) sobre a face do muro + canteiro florido no pé.
+    // pos(t, fundo) → [mN, mE] ao longo do trecho (fundo = painel atrás das folhas); tipo 'frente' = face p/ a rua
+    // (oeste), 'parede' = face p/ sul/norte. Tufos fundidos por tipo e cor. No modo foto (applyFotoPlantas) a trepadeira
+    // vira cartões de folha e o canteiro ('arbusto') dá lugar às plantas reais dos slots, como no terraço da V3.1.
     const corLin = c => col3d(c).convertSRGBToLinear();   // cor sRGB → linear (como a pintura da fachada)
     function verdeMuro3D(g) {
-        const cores = ['#4f7a33', '#64903f', '#3d6529', '#7ba04d'].map(c => fmat(corLin(c), { roughness: 0.95 }));
+        const cores = ['#4f7a33', '#64903f', '#3d6529', '#7ba04d', '#b08bd0', '#e58fb0'].map(c => fmat(corLin(c), { roughness: 0.95 }));   // 4 folhas + 2 flores
         const lotes = {}; let sd = 11; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-        const tufo = ([n, e], z, r, tipo, ach) => {
-            const i = Math.floor(rnd() * cores.length), Lt = lotes[tipo + i] || (lotes[tipo + i] = { tipo, i, geos: [], centros: [] });
-            const geo = new THREE.IcosahedronGeometry(r, 0);   // facetado: lê como folha
+        const onda = (t, z) => 0.5 + 0.25 * Math.sin(t * 2.3 + 1.7 * Math.sin(z * 2.1)) + 0.25 * Math.sin(t * 5.1 - z * 3.7);   // 0..1: moitas e vales
+        const grupo = new THREE.Group(); grupo.name = 'plantasMuro'; grupo.userData.slots = [];
+        const tufo = ([n, e], z, r, tipo, ach, cor) => {
+            const i = cor != null ? cor : Math.floor(rnd() * 4), Lt = lotes[tipo + i] || (lotes[tipo + i] = { tipo, i, geos: [], centros: [] });
+            const geo = new THREE.IcosahedronGeometry(r, tipo === 'arbusto' && cor == null ? 1 : 0);
             geo.rotateX(rnd() * 6.28); geo.rotateY(rnd() * 6.28);
-            if (tipo === 'frente') geo.scale(0.5, ach, 1); else if (tipo === 'parede') geo.scale(1, ach, 0.5); else geo.scale(0.9, ach, 0.9);
+            const p = geo.attributes.position, nr = geo.attributes.normal;                 // normais radiais: arredonda sem mais triângulos
+            for (let k = 0; k < p.count; k++) nr.setXYZ(k, p.getX(k) / r, p.getY(k) / r, p.getZ(k) / r);
+            if (tipo === 'frente') geo.scale(0.6, ach, 1); else if (tipo === 'parede') geo.scale(1, ach, 0.6); else geo.scale(1, ach, 1);
             geo.translate(e, z, -n); Lt.geos.push(geo); Lt.centros.push([e, z, -n, r]);
         };
         return {
             trepadeira(t0, t1, z0, z1, pos, tipo) {
-                // Fundo verde-escuro (sombra entre as folhas) + folhas miúdas em posições irregulares
+                // Fundo verde-escuro (sombra entre as folhas) + folhas em moitas de volume e altura irregulares
                 const fundo = fmat(corLin('#2c4a20'), { roughness: 1 }), K = Math.round((t1 - t0) / 0.5), dt = (t1 - t0) / K;
                 for (let k = 0; k < K; k++) {
-                    const t = t0 + (k + 0.5) * dt, [n, e] = pos(t, true), a = z0(t), b = z1(t) - 0.04;
+                    const t = t0 + (k + 0.5) * dt, [n, e] = pos(t, true), a = z0(t), b = z1(t) - 0.12;
                     const m = tipo === 'frente' ? box3d(n - dt / 2, e, dt, 0.03, a, b, fundo) : box3d(n, e - dt / 2, 0.03, dt, a, b, fundo);
                     m.userData.noWalk = true; m.castShadow = false; g.add(m);
                 }
-                for (let t = t0; t <= t1; t += 0.09) for (let z = z0(t) + 0.04; z <= z1(t); z += 0.10) {
-                    const tt = Math.min(t1, Math.max(t0, t + (rnd() - 0.5) * 0.12));
-                    tufo(pos(tt), z + (rnd() - 0.5) * 0.10, 0.055 + rnd() * 0.055, tipo, 1);
+                for (let t = t0; t <= t1; t += 0.09) {
+                    const topo = z1(t) - 0.08 + 0.20 * onda(t * 1.7, 0);                   // borda de cima irregular
+                    for (let z = z0(t) + 0.04; z <= topo; z += 0.10) {
+                        const tt = Math.min(t1, Math.max(t0, t + (rnd() - 0.5) * 0.12)), zz = z + (rnd() - 0.5) * 0.10, v = onda(tt, zz);
+                        const [n, e] = pos(tt), sai = 0.12 * v * v;                        // moitas avançam até 12 cm
+                        tufo(tipo === 'frente' ? [n, e - sai] : [n - sai, e], zz, 0.045 + rnd() * 0.035 + 0.045 * v, tipo, 1);
+                    }
                 }
             },
-            pe(t0, t1, z0, pos) {
-                for (let t = t0; t <= t1; t += 0.07) {
-                    const [n, e] = pos(t);
-                    tufo([n + (rnd() - 0.5) * 0.12, e + (rnd() - 0.5) * 0.12], z0(t) + 0.04 + rnd() * 0.12, 0.05 + rnd() * 0.05, 'sebe', 1.6);
+            pe(t0, t1, z0, pos) {                                                          // canteiro: arbustos baixos com flor
+                for (let t = t0 + 0.08; t <= t1; t += 0.34) {
+                    const tt = Math.min(t1, t + rnd() * 0.10), [n, e] = pos(tt), z = z0(tt), h = 0.16 + rnd() * 0.10;
+                    tufo([n, e], z + h * 0.6, h * 0.8, 'arbusto', 1.1);
+                    tufo([n + (rnd() - 0.5) * 0.14, e + (rnd() - 0.5) * 0.14], z + h * 0.5, h * 0.6, 'arbusto', 1);
+                    const flor = rnd() < 0.5 ? 4 : 5;
+                    for (let k = 0; k < 6; k++) {
+                        const a = rnd() * 6.28, rr = h * 0.75 * rnd();
+                        tufo([n + Math.cos(a) * rr, e + Math.sin(a) * rr], z + h * (1.35 + rnd() * 0.25) - rr * 0.35, 0.022 + rnd() * 0.014, 'arbusto', 1, flor);
+                    }
+                    const w = 0.40 + rnd() * 0.10;
+                    grupo.userData.slots.push({ id: rnd() < 0.65 ? 'periwinkle_plant' : 'shrub_03', n, e, z0: z - 0.03, h: 0.34 + rnd() * 0.14, w, giro: rnd() * 6.28, v: rnd() });
+                    grupo.userData.slots.push({ id: 'periwinkle_plant', n: n + (rnd() - 0.5) * 0.10, e: e + (rnd() - 0.5) * 0.10, z0: z - 0.03, h: 0.24 + rnd() * 0.10, w: w * 0.8, giro: rnd() * 6.28, v: rnd() });
                 }
             },
             fim() {
@@ -5566,8 +5584,9 @@
                     m.castShadow = true; m.receiveShadow = true;
                     m.userData.fotoPlanta = Lt.tipo; m.userData.centros = Lt.centros; m.userData.noWalk = true;
                     m.userData.corFoto = m.material.color.clone().multiplyScalar(2.2);   // a textura de folha escurece
-                    g.add(m);
+                    grupo.add(m);
                 });
+                g.add(grupo);
             },
         };
     }
@@ -7923,15 +7942,16 @@
         });
         parreiraEstacao(S);   // cor do mês no material ativo (cartões ou tufos)
         S._dirty = true;
-        const ext = S.group.getObjectByName('plantasExt');
-        if (!on || !ext || !THREE.GLTFLoader) return;
+        const slots = [];                                  // canteiros da área externa (plantasExt) e dos muros verdes (plantasMuro)
+        S.group.traverse(o => { if (o.userData.slots) slots.push(...o.userData.slots); });
+        if (!on || !slots.length || !THREE.GLTFLoader) return;
         const alvo = S.group, porVar = new Map();
-        const ids = [...new Set(ext.userData.slots.map(sl => sl.id))];
+        const ids = [...new Set(slots.map(sl => sl.id))];
         const modelos = {};
         await Promise.all(ids.map(async id => { try { modelos[id] = await loadDecor(id); } catch (e) { console.warn('Planta indisponível:', e.message); } }));
         if (S.group !== alvo || !S.foto) return;
         const tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-        ext.userData.slots.forEach(sl => {
+        slots.forEach(sl => {
             const md = modelos[sl.id]; if (!md) return;
             const vars = []; md.traverse(o => { if (o.isMesh) vars.push(o); });
             const vm = vars[Math.floor(sl.v * vars.length) % vars.length];
