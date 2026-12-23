@@ -7587,8 +7587,9 @@
         const { renderer, scene, camera } = S;
         const size = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
         const gl2 = renderer.capabilities.isWebGL2;
-        // WebGL2: alvo com MSAA (mantém o antisserrilhado) e meia precisão (sem faixas nos escuros)
-        const rt = gl2 ? new THREE.WebGLMultisampleRenderTarget(size.x * pr, size.y * pr, { type: THREE.HalfFloatType })
+        // WebGL2: alvo com MSAA (mantém o antisserrilhado) e meia precisão (sem faixas nos escuros). stencilBuffer:
+        // no r128 o alvo só com profundidade usa 16 bits e o piso do acesso sumia sob a grama; com estêncil são 24
+        const rt = gl2 ? new THREE.WebGLMultisampleRenderTarget(size.x * pr, size.y * pr, { type: THREE.HalfFloatType, stencilBuffer: true })
                        : new THREE.WebGLRenderTarget(size.x * pr, size.y * pr);
         const composer = new THREE.EffectComposer(renderer, rt);
         composer.addPass(new THREE.RenderPass(scene, camera));
