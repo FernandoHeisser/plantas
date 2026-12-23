@@ -227,7 +227,7 @@ rua = **norte à esquerda**. Fonte única: tabela `MURO_F` (cotas) → `frontWal
 |---|---|---|
 | Portão (NORTE) | 7,20 → 12,20 | vão livre de **5,00 m, sem viga em cima**. Folha única 5,15 × 2,10 em alumínio grafite, ripada em relevo **sem frestas**, atrás do muro (mE 0,55); corre 5,10 m **para o sul** |
 | Muro verde (CENTRO) | 2,00 → 7,20 | muro recuado 0,35 m; canteiro na frente, **dentro do lote**, com trepadeira e folhagem baixa no pé. Guarda a folha aberta |
-| Canto técnico (SUL) | 0 → 2,00 | muro liso areia na testada: poste, medidor de luz, relógio de água, correio/interfone, portinhola do limpa-fossa |
+| Canto técnico (SUL) | 0 → 2,00 | muro liso areia na testada: poste, medidor de luz, relógio de água, portinhola do limpa-fossa e **caixa de encomendas e cartas** (`MURO_F.caixa`) |
 
 **Decisões do cliente (não regredir):**
 - Nada de portão que sobe (limita a altura e pode cair). Eletrônico, corre para **um lado só**, sempre à **esquerda**:
@@ -236,6 +236,9 @@ rua = **norte à esquerda**. Fonte única: tabela `MURO_F` (cotas) → `frontWal
 - Porta de pedestre **embutida na folha** (0,80 × 1,90, uso raro), por isso a altura de 2,10 m. Precisa de sensor que
   trave o motor com a porta aberta.
 - **Sem furos nem frestas** (dão a sensação de alguém espiando): cobogó, tijolo vazado e gradil foram descartados.
+- **Caixa de encomendas do maior tamanho possível** (1,00 × 1,15 × 0,75 por fora, base a 0,60 para a mangueira passar embaixo),
+  com fenda de cartas, entrega pela rua e retirada por dentro. Por travar sozinha e caber uma criança, precisa de abertura
+  de emergência por dentro. **Sem interfone** no canto direito: não há porta desse lado.
 - Não pode parecer prisão nem pedir troca frequente: sem madeira natural; ferragens inox ou galvanizadas.
 
 **Muro norte verde** (`MURO_F.norte`): só nos 8 m do pátio (mE 0,75 → 8,0), canteiro de 0,40 em 3 lances que acompanham

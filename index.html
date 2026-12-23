@@ -1258,7 +1258,7 @@
             <div class="med-room-name">Canto técnico</div>
             <div class="med-room-dims">2,00 m</div>
             <div class="med-room-area">muro liso areia</div>
-            <div class="med-room-meta">Frente sul (mN 0→2,0)<br>Poste, medidor de luz, relógio de água, correio e interfone<br>Portinhola do limpa-fossa</div>
+            <div class="med-room-meta">Frente sul (mN 0→2,0)<br>Poste, medidor de luz, relógio de água, portinhola do limpa-fossa<br>Caixa de encomendas e cartas 1,00 × 1,15 × 0,75 m, retirada por dentro</div>
           </div>
           <div class="med-room-card col-slate">
             <div class="med-room-name">Muros divisa N + S</div>
@@ -2368,7 +2368,10 @@
         curso: 5.10,
         porta: { n0: 7.70, n1: 8.50, z0: 0.14, z1: 2.04 },     // embutida: 0,80 × 1,90, degrau de ~0,10
         verde: { n0: 2.00, n1: 7.20 },                         // trecho com canteiro e trepadeira (guarda a folha aberta)
-        tecnico: { n0: 0, n1: 2.00 },                          // poste, medidores, água, limpa-fossa, correio/interfone
+        tecnico: { n0: 0, n1: 2.00 },                          // poste, medidores, água, limpa-fossa, caixa de encomendas
+        // Encomendas + cartas: a maior que cabe entre os medidores e o retorno do muro, acima da portinhola da mangueira.
+        // Entrega pela rua, retirada por dentro do lote. Sem interfone (decisão do cliente: não há porta deste lado).
+        caixa: { n0: 0.80, n1: 1.80, e1: 0.75, z0: 0.60, z1: 1.75 },
         norte: { n0: 11.95, n1: 12.35, e0: 0.75, e1: 13.5 + OE },   // canteiro + trepadeira no muro norte, só no trecho do pátio
         posteRua: { n: 5.25, e: -1.10, h: 7.00 },              // poste da calçada: ~7,25 m da divisa norte, estimado por foto (falta medir)
     };
@@ -3579,7 +3582,7 @@
             { radius: 4, color: '#0f172a', weight: 1.5, fillColor: '#334155', fillOpacity: 1, interactive: false }));   // poste trifásico
         lys.push(fbox(0.25, 0.70, -0.05, 0, styCaixa));                       // medidores (luz em cima, água embaixo)
         lys.push(fbox(1.05, 1.35, -0.05, 0, styCaixa));                       // portinhola limpa-fossa
-        lys.push(fbox(1.50, 1.82, -0.05, 0, styCaixa));                       // correio + interfone
+        lys.push(fbox(M.caixa.n0, M.caixa.n1, -0.03, M.caixa.e1, styMetal));  // caixa de encomendas e cartas
 
         // ── Muro verde (CENTRO): muro recuado + canteiro na frente, dentro do lote ──
         const V = M.verde;
@@ -6984,7 +6987,17 @@
             g.add(box3d(0.25, -0.05, 0.45, 0.06, G0 + 0.80, G0 + 1.55, matMeter));        // medidor de luz (leitura da rua)
             g.add(box3d(0.25, -0.05, 0.45, 0.06, G0 + 0.12, G0 + 0.50, matMeter));        // relógio de água
             g.add(box3d(1.05, -0.05, 0.30, 0.06, G0 + 0.05, G0 + 0.45, matMeter));        // portinhola limpa-fossa
-            g.add(box3d(1.50, -0.05, 0.32, 0.06, G0 + 1.05, G0 + 1.40, matGate));         // correio + interfone
+            const C = M.caixa, cL = C.n1 - C.n0;                                          // caixa de encomendas e cartas
+            g.add(box3d(C.n0, -0.03, cL, C.e1 + 0.03, G0 + C.z0, G0 + C.z1, matGate));
+            g.add(box3d(C.n0 - 0.02, -0.12, cL + 0.04, 0.12, G0 + C.z1, G0 + C.z1 + 0.03, matGateE));          // aba contra chuva
+            g.add(box3d(C.n0 + 0.25, -0.04, cL - 0.50, 0.02, G0 + C.z1 - 0.13, G0 + C.z1 - 0.09, matGateE));   // fenda de cartas
+            [-0.045, C.e1 - 0.01].forEach((e, i) => {                                     // portas: rua (entrega) e lote (retirada)
+                const zp1 = G0 + C.z1 - (i ? 0.04 : 0.20), zp0 = G0 + C.z0 + 0.04;
+                g.add(box3d(C.n0 + 0.04, e, cL - 0.08, 0.025, zp1 - 0.02, zp1, matGateE));
+                g.add(box3d(C.n0 + 0.04, e, cL - 0.08, 0.025, zp0, zp0 + 0.02, matGateE));
+                [C.n0 + 0.04, C.n1 - 0.06].forEach(n => g.add(box3d(n, e, 0.02, 0.025, zp0 + 0.02, zp1 - 0.02, matGateE)));
+                g.add(box3d(C.n1 - 0.16, e + (i ? 0.02 : -0.02), 0.03, 0.025, G0 + 1.05, G0 + 1.25, matInox));   // puxador
+            });
 
             // ── Muro verde (CENTRO): recuado, com canteiro na frente, dentro do lote ──
             trecho(M.verde.n0, M.verde.n1, M.rec, M.rec + WT);
