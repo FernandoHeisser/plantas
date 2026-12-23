@@ -3088,7 +3088,7 @@
             const COL = 0.20;             // seção das colunas (20 × 20 cm)
 
             // Acesso pavimentado: rua (mE=0) → entrada da garagem (mE=GE0+OE no lote)
-            // Borda norte em DIAGONAL: larga na frente (mN=11,5, poste norte do portão p/ cobrir
+            // Borda norte em DIAGONAL: larga na frente (mN=11,9, junto do canteiro do muro norte, p/ cobrir
             // o vão de entrada do carro) afunilando até o canto NO da garagem (GN1=10,5) — acompanha
             // a garagem em vez de deixar uma faixa reta de 1 m a norte dela.
             driveway2D().forEach(l => lys.push(l));
@@ -3556,7 +3556,7 @@
     function driveway2D() {
         const GN0 = 2.0, GN1 = 10.5, GE0 = 13.5;
         return [ L.polygon(
-            [rot(GN0, 0), rot(11.5, 0), rot(GN1, GE0 + OE), rot(GN0, GE0 + OE)],
+            [rot(GN0, 0), rot(11.9, 0), rot(GN1, GE0 + OE), rot(GN0, GE0 + OE)],
             { color: '#94a3b8', weight: 1, fillColor: '#d1d5db', fillOpacity: 0.90, interactive: false }) ];
     }
 
@@ -6774,7 +6774,7 @@
 
             // Acesso pavimentado: rampa contínua e suave da rua (y=0, mE=0) até o piso da garagem
             // (y=GCPA, mE=GE0). Inclinação uniforme ~3,75% — sem joelho nem degrau.
-            // Borda norte em DIAGONAL (igual ao 2D): mN=11,5 na frente, afunila até GN1=10,5.
+            // Borda norte em DIAGONAL (igual ao 2D): mN=11,9 na frente, afunila até GN1=10,5.
             // BufferGeometry: 8 vértices (scene: X=mE, Y=altura, Z=-mN)
             //   top SW=0, NW=1, NE=2, SE=3 | bot SW=4, NW=5, NE=6, SE=7
             const matDrive = new THREE.MeshStandardMaterial({ color: 0xd0ccc4, roughness: 0.88, metalness: 0, envMapIntensity: 0.2, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });
@@ -6789,11 +6789,11 @@
             const DWO = 0.03, DFL = 0.03;
             const dv = [
                 [DWO,  DFL,     -GN0 ],  // 0 top SW — lábio 3 cm acima da rua/grama
-                [DWO,  DFL,     -11.5],  // 1 top NW
+                [DWO,  DFL,     -11.9],  // 1 top NW
                 [GE0,  GCPA,    -GN1 ],  // 2 top NE — nível do piso da garagem (y=GCPA)
                 [GE0,  GCPA,    -GN0 ],  // 3 top SE
                 [DWO,  drvBase, -GN0 ],  // 4 bot SW — face oeste recuada 3 cm (atrás do muro)
-                [DWO,  drvBase, -11.5],  // 5 bot NW
+                [DWO,  drvBase, -11.9],  // 5 bot NW
                 [GE0,  drvBase, -GN1 ],  // 6 bot NE
                 [GE0,  drvBase, -GN0 ],  // 7 bot SE
             ];
