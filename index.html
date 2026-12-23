@@ -2391,12 +2391,15 @@
         servico: { p: 'LONG', ini: 20.40 - OE,   larg: 0.70, prof: 0.15, dob: 'fim', giro: +1 },
         // V3: lavanderia ↔ despensa, porta de correr de 2 folhas (vão 1,20 m, centrado na parede)
         lavDespensa: { p: 'SERV', ini: 2.80, larg: 1.20, prof: ESP.int },
+        // V3 (projeto real): a lavanderia antiga vira despensa, com porta de correr de 1 folha (0,90) p/ a cozinha;
+        // a folha corre p/ o norte pelo lado da cozinha
+        despCoz: { p: 'SERV', ini: 3.05, larg: 0.90, prof: ESP.int },
     };
     // Janelas: mesma ideia; prof = espessura da parede; opts vai direto p/ win().
     const JANELAS = [
         { id: 'banho', p: 'S', ini: 18.70 - OE, larg: 0.80, opts: { vpanes: true, sill: 1.50, head: 2.10 } }, // banho
         { p: 'S', ini: 20.13 - OE, larg: 0.80, opts: { vpanes: true, sill: 1.50, head: 2.10 } }, // lavanderia
-        { p: 'L', ini: 2.70,       larg: 1.40, opts: { sill: 0.90, head: 2.10 } },               // dormitório, leste
+        { id: 'dormL', p: 'L', ini: 2.70, larg: 1.40, opts: { sill: 0.90, head: 2.10 } },        // dormitório, leste (fechada no V3: fica dentro da lavanderia nova)
         { p: 'S', ini: 22.45 - OE, larg: 1.40, opts: { sill: 0.90, head: 2.10 } },               // dormitório, sul
         { p: 'N', ini: 20.00 - OE, larg: 1.20, opts: { sill: 1.10, head: 2.10 } },               // sala
         { p: 'N', ini: 23.15 - OE, larg: 1.20, opts: { sill: 1.10, head: 1.60 } },               // cozinha
@@ -2408,6 +2411,16 @@
         fundos:  { ini: 4.86, larg: 0.88, n: 5, e: 0.16, p: 0.30 },
     };
     const pisos2D = esc => Array.from({ length: esc.n - 1 });
+    // V3 (projeto real): lavanderia nova colada na parede leste, ao sul da porta dos fundos, + patamar coberto no nível
+    // do piso na saída da cozinha. Quem sai pela porta leste e vira à direita entra na lavanderia (porta na parede norte).
+    // Coordenadas do lote (com OE). Fica fora da fossa, do filtro, do sumidouro e das redes (2,20 m livres até a fossa).
+    const LAVX = {
+        n0: FACE.S, n1: 4.40, e0: FACE.L, e1: 27.90, t: ESP.ext,          // faces externas (oeste = parede leste da casa)
+        porta: { e: 25.20, larg: 0.80 },                                     // parede norte, abre p/ dentro
+        janela: { n: 3.10, larg: 0.90, sill: 1.10, head: 2.10 },            // parede leste, sobre a bancada de dobrar
+        patamar: { n0: 4.40, n1: 5.80, e1: 26.30 },                          // +0,30 (CPA); a escada dos fundos sai daqui p/ o leste
+        cobertura: { n1: 5.95, e1: 26.45 },                                  // laje sobre o patamar (só V3; no V3.1 o gourmet cobre)
+    };
     const PAREDE_E_O = { S: 1, LONG: 1, N: 1 };                      // paredes que correm em mE
     // Retângulo do vão no lote (código): centrado no eixo da parede
     function vaoRet(v, prof) {
@@ -2774,7 +2787,12 @@
 
             // Paredes externas (centradas em mN=1.5/6.5, mE=22/30)
             // Paredes do térreo: tabela PAREDES_TERREO (eixos nomeados)
-            PAREDES_TERREO.forEach(p => lys.push(wall(p.a[0], p.a[1], p.b[0], p.b[1], p.t)));
+            // V3 (projeto real): sai a parede entre a cozinha e o antigo dormitório (a longitudinal para na parede da despensa;
+            // a viga continua aparente)
+            PAREDES_TERREO.forEach(p => {
+                const b = (isV3(v) && p.a[0] === EIXO.LONG && p.b[0] === EIXO.LONG) ? [EIXO.LONG, EIXO.SERV + ESP.int / 2] : p.b;
+                lys.push(wall(p.a[0], p.a[1], b[0], b[1], p.t));
+            });
 
             // Aberturas — cortam as paredes nas posições das portas
             const cut = (n, e, dn, de, type) => {
@@ -2785,6 +2803,8 @@
             const corteVao = v => { const r = vaoRet(v, v.prof); cut(r.n, r.e, r.dn, r.de, v.tipo); };
             const arcoVao = v => doorArc(...vaoArco(v)).forEach(l => lys.push(l));
             corteVao(VAOS.entrada); // // Principal (parede oeste mE=22,5) — alinhada com a escada da garagem
+            // Calçada de proteção (PCI) + patamares no pé das escadas: antes dos degraus, que ficam por cima
+            calcadaTrechos(v).forEach(c => lys.push(rect(c.n, c.e - OE, c.dn, c.de, '#b8b2a7', { color: '#6b7280', weight: 1, fillOpacity: 1, no3d: true })));
             // Degraus externos — só V1 (no V2/V3 a garagem cobre essa área)
             if (bv === 'v1') {
                 pisos2D(ESCADAS.entrada).forEach((_, i, a) => lys.push(rect(ESCADAS.entrada.ini, FACE.O - OE - (a.length - i) * ESCADAS.entrada.p, ESCADAS.entrada.larg, ESCADAS.entrada.p, i % 2 ? '#dedede' : '#c8c8c8', { color: '#6b7280', weight: 1, no3d: true })));
@@ -2792,11 +2812,11 @@
             corteVao(VAOS.banho); // // Banheiro (interna) — parede oeste mE=24,35, acesso pelo hall
             corteVao(VAOS.vidro); // // Porta grande de vidro (lado da sala) — deslocada 0,3m p/ leste p/ equilíbrio
             corteVao(VAOS.fundos); // // Fundos (leste) — parede leste mE=31,5
-            corteVao(VAOS.quarto); // // Quarto (interna) — parede norte mN=4,70, pela cozinha
-            if (!isV3(v)) corteVao(VAOS.servico); else corteVao(VAOS.lavDespensa); // // Á. serviço (interna) — parede norte mN=4,70, pela sala/cozinha
+            if (!isV3(v)) corteVao(VAOS.quarto); // // Quarto (interna) — parede norte mN=4,70, pela cozinha
+            if (!isV3(v)) corteVao(VAOS.servico); else corteVao(VAOS.despCoz); // // Á. serviço (interna) — parede norte mN=4,70, pela sala/cozinha
 
             // Janelas
-            JANELAS.forEach(j => {
+            JANELAS.filter(j => !(isV3(v) && j.id === 'dormL')).forEach(j => {
                 const r = vaoRet(j, ESP.ext);
                 win(r.n, r.e, r.dn, r.de, r.eixo, j.opts).forEach(l => lys.push(l));
             });
@@ -2820,7 +2840,7 @@
             // Degraus externos fundos (leste) — nova parede leste mE=31,5 (face exterior 31,6)
             backStairs2D(v).forEach(l => lys.push(l));
             arcoVao(VAOS.fundos); // Fundos → abre p/ oeste (cozinha), hinge mN=5,60
-            arcoVao(VAOS.quarto); // Quarto → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
+            if (!isV3(v)) arcoVao(VAOS.quarto); // Quarto → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
             if (!isV3(v)) arcoVao(VAOS.servico); // Á. serviço → parede norte mN=4,70, abre p/ sul (dentro), hinge leste
 
             // Móveis e rótulos: coordenadas RELATIVAS ao canto SO (eixos) de cada ambiente.
@@ -2876,63 +2896,40 @@
                 lys.push(SER.rect(0.795, 0.075, 0.54, 0.59, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 }));
                 lys.push(SER.circ(1.065, 0.37, 0.15, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true })); // tampa
             } else {
-                // V3: lavanderia em C (proposta do cliente). Bancada de pedra na parede oeste com cuba no meio e
-                // armários fechados embaixo; nas pontas norte e sul a pedra dobra sobre as máquinas frontais, que ficam
-                // de frente uma para a outra. O corredor entre elas cai na frente da porta de correr da despensa.
-                lys.push(SER.rect(0.125, 0.745, 0.6, 0.6, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 })); // lavadora, parede sul, frente p/ norte
-                lys.push(SER.circ(0.425, 1.045, 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
-                lys.push(SER.rect(1.925, 0.745, 0.6, 0.6, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 })); // secadora, parede norte, frente p/ sul
-                lys.push(SER.circ(2.225, 1.045, 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
-                lys.push(SER.rect(1.075, 0.125, 0.5, 0.55, '#bae6fd', { color: '#0369a1', weight: 0.8, h3d: 0.90, m3d: 'tank' })); // cuba funda na pedra
-                // armários fechados sob a pedra, dos dois lados da cuba (sabão, amaciante, panos; sem prateleira aberta: poeira e fiapo)
-                lys.push(SER.rect(0.125, 0.095, 0.92, 0.58, '#e9e2d4', { color: '#6b7280', weight: 0.7, h3d: 0.84, m3d: 'movel', acab3d: 'L' }));
-                lys.push(SER.rect(1.605, 0.095, 0.92, 0.58, '#e9e2d4', { color: '#6b7280', weight: 0.7, h3d: 0.84, m3d: 'movel', acab3d: 'L' }));
-                lys.push(SER.rect(0.075, 0.075, 1, 0.65, '#d6d0c4', { color: '#78716c', weight: 0.8, dashArray: '4 3', fillOpacity: 0.3, z3d: 0.86, h3d: 0.04 })); // pedra: perna oeste (2 trechos, a cuba fica entre eles)
-                lys.push(SER.rect(1.575, 0.075, 1, 0.65, '#d6d0c4', { color: '#78716c', weight: 0.8, dashArray: '4 3', fillOpacity: 0.3, z3d: 0.86, h3d: 0.04 }));
-                lys.push(SER.rect(0.075, 0.725, 0.67, 0.65, '#d6d0c4', { color: '#78716c', weight: 0.8, dashArray: '4 3', fillOpacity: 0.3, z3d: 0.86, h3d: 0.04 })); // pedra sobre a lavadora (perna sul do C)
-                lys.push(SER.rect(1.905, 0.725, 0.67, 0.65, '#d6d0c4', { color: '#78716c', weight: 0.8, dashArray: '4 3', fillOpacity: 0.3, z3d: 0.86, h3d: 0.04 })); // pedra sobre a secadora (perna norte do C)
-                // aéreo fechado na parede oeste (interna), 1,55 → teto sobre a pedra; começa 0,28 depois da parede sul p/ não tapar a janela
-                lys.push(SER.rect(0.355, 0.075, 2.22, 0.35, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.55, h3d: 1.14, m3d: 'movel', acab3d: 'L' }));
-                // varal de teto suspenso sobre o corredor entre as máquinas, junto da janela (sobe por corda quando não está em uso)
-                lys.push(SER.rect(0.725, 0.80, 1.2, 0.48, '#cbd5e1', { color: '#64748b', weight: 0.6, dashArray: '2 3', fillOpacity: 0.15, z3d: 2.30, h3d: 0.40, m3d: 'varalTeto' }));
-
-                // Tábua de passar rebatível na parede norte da lavanderia, sobre a pedra da secadora (fechada: 0,10 de fundo)
-                lys.push(SER.rect(2.475, 0.80, 0.10, 0.50, '#efe9dd', { color: '#6b7280', weight: 0.6, z3d: 0.95, h3d: 2.25, m3d: 'movel', acab3d: 'S' }));
-
-                // V3: o dormitório vira despensa, por zonas de uso e de clima. Parede NORTE (interna, encosta na cozinha,
-                // seca e morna): só comida (despenseiro). Parede OESTE: livre. Parede SUL (fria e
-                // úmida): só o que aguenta: freezer (rende melhor no frio), bancada com forno elétrico e micro-ondas soltos
-                // na frente da janela (janela fraca, só luz e brisa: decisão do cliente), coluna de limpeza. LESTE: estoque.
-                // Frentes: norte em n 1,975, sul em n 0,675, leste em e 3,125 → corredor de 1,30 m.
-                lys.push(QUA.rect(0.105, 0.085, 0.62, 0.04, '#8a5a33', { color: '#451a03', weight: 0.6, h3d: 2.10 })); // folhas da porta de correr, abertas
-                lys.push(QUA.rect(1.925, 0.085, 0.62, 0.04, '#8a5a33', { color: '#451a03', weight: 0.6, h3d: 2.10 }));
+                // V3 (projeto real): a lavanderia antiga vira DESPENSA (a lavanderia de verdade é a extensão a leste, LAVX).
+                // Porta de correr de 0,90 na parede leste, p/ a cozinha; corredor livre no meio.
+                //   oeste: armário de mantimentos 0,35 até o teto (2,50 m) · norte: freezer vertical (porta p/ o sul) + alto no canto
+                //   sul: bancada baixa sob a janela (eletros guardados) · leste, ao sul da porta: armário raso de 0,30 até o teto
                 const MOV = { color: '#6b7280', weight: 0.7 };
-                lys.push(QUA.rect(1.975, 1.075, 0.6, 2.6, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'movel', acab3d: 'S' }));               // despenseiro de mantimentos 2,6 m (aramados + gavetões), parede seca
-                lys.push(QUA.rect(0.075, 0.135, 0.6, 0.7, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.70, m3d: 'freezer', acab3d: 'N' })); // freezer vertical na parede fria, porta p/ norte
-                lys.push(QUA.rect(0.075, 0.885, 0.6, 2.19, '#e9e2d4', { ...MOV, h3d: 0.90, m3d: 'movel', acab3d: 'N' }));              // bancada sul (topo = peitoril), cestos de roupa suja embaixo
-                lys.push(QUA.rect(0.12, 1.25, 0.45, 0.55, '#3f3f46', { color: '#18181b', weight: 0.7, z3d: 0.90, h3d: 0.36, m3d: 'fornoBancada' })); // forno elétrico de bancada, frente p/ norte
-                lys.push(QUA.rect(0.15, 1.90, 0.40, 0.50, '#e5e7eb', { color: '#475569', weight: 0.7, z3d: 0.90, h3d: 0.30, m3d: 'microondas' }));   // micro-ondas, ao lado
-                lys.push(QUA.rect(0.075, 3.075, 0.6, 0.6, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'colunaLimpeza' }));                    // coluna de limpeza no canto, dividida por uso (ver colunaLimpeza)
-                lys.push(QUA.rect(0.675, 3.125, 1.3, 0.55, '#e9e2d4', { ...MOV, h3d: 0.88, m3d: 'movel', acab3d: 'O' }));              // armário baixo de estoque sob a janela leste (água, bebidas)
-                // Aéreos (0,35): sobre o freezer, sobre a porta da cozinha e de panelas na parede sul (parede oeste livre: decisão do cliente)
                 const AER = { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35 };
-                lys.push(QUA.rect(0.075, 0.135, 0.35, 0.7, '#efece6', { ...AER, z3d: 1.80, h3d: 0.89, m3d: 'movel', acab3d: 'N' }));
-                lys.push(QUA.rect(2.225, 0.075, 0.35, 0.98, '#efece6', { ...AER, z3d: 2.15, h3d: 0.54, m3d: 'movel', acab3d: 'S' }));
-                // Aéreo de panelas e potes na parede sul, sobre a bancada inteira (1,55 → teto, 30 cm acima do forno). Tapa o alto
-                // da janela sul; a faixa de 0,90 a 1,55 continua aberta (decisão do cliente: janela fraca, só luz e brisa)
-                lys.push(QUA.rect(0.075, 0.885, 0.35, 2.19, '#efece6', { ...AER, z3d: 1.55, h3d: 1.14, m3d: 'movel', acab3d: 'N' }));
+                lys.push(SER.rect(0.075, 0.075, 2.50, 0.35, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'movel', acab3d: 'L' }));        // mantimentos, parede oeste
+                lys.push(SER.rect(1.925, 0.425, 0.65, 0.30, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'movel', acab3d: 'S' }));        // alto no canto noroeste
+                lys.push(SER.rect(1.925, 0.725, 0.65, 0.60, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.70, m3d: 'freezer', acab3d: 'S' })); // freezer, porta p/ o sul
+                lys.push(SER.rect(2.225, 0.725, 0.35, 0.60, '#efece6', { ...AER, z3d: 1.80, h3d: 0.89, m3d: 'movel', acab3d: 'S' })); // aéreo sobre o freezer
+                lys.push(SER.rect(0.075, 0.425, 0.45, 0.95, '#e9e2d4', { ...MOV, h3d: 0.90, m3d: 'movel', acab3d: 'N' }));        // bancada baixa sob a janela
+                lys.push(SER.rect(0.525, 1.075, 0.45, 0.30, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'movel', acab3d: 'O' }));        // armário raso, ao sul da porta
+                lys.push(QUA.rect(1.875, 0.08, 0.90, 0.04, '#8a5a33', { color: '#451a03', weight: 0.6, h3d: 2.10 }));             // folha da porta de correr, aberta (lado da cozinha)
             }
 
             // ─── COZINHA: bancada linear na parede norte (fogão e pia sob a janela) + geladeira na parede leste ───
-            lys.push(COZ.rect(1.055, 3.025, 0.7, 0.65, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.60, m3d: 'fridge' })); // geladeira de até 1,60 (o aéreo começa em 1,65), parede leste, porta p/ oeste, junto da porta dos fundos (planejado)
-            lys.push(COZ.rect(1.775, 3.025, 0.5, 0.65, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'coz' })); // balcão entre a geladeira e a bancada, em L com o canto
-            lys.push(COZ.rect(1.775, 3.325, 0.75, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'cozSpot' })); // aéreo leste sobre o balcão até o canto (até o teto) (0,35: não bate a cabeça), com spot embaixo
-            lys.push(L.polyline([COZ.rot(1.125, 3.095), COZ.rot(1.685, 3.095)], { color: '#334155', weight: 0.6, interactive: false }));
+            if (!V3) {
+                lys.push(COZ.rect(1.055, 3.025, 0.7, 0.65, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.60, m3d: 'fridge' })); // geladeira de até 1,60 (o aéreo começa em 1,65), parede leste, porta p/ oeste, junto da porta dos fundos (planejado)
+                lys.push(COZ.rect(1.775, 3.025, 0.5, 0.65, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'coz' })); // balcão entre a geladeira e a bancada, em L com o canto
+                lys.push(COZ.rect(1.775, 3.325, 0.75, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'cozSpot' })); // aéreo leste sobre o balcão até o canto (até o teto) (0,35: não bate a cabeça), com spot embaixo
+                lys.push(L.polyline([COZ.rot(1.125, 3.095), COZ.rot(1.685, 3.095)], { color: '#334155', weight: 0.6, interactive: false }));
+            } else {
+                // V3 (projeto real, opção B): a geladeira sai do leste (vai p/ o canto sudoeste, junto da despensa, onde cabe uma
+                // maior) e o canto leste vira bancada em L de 1,20 + o canto, com aéreo até o teto e spots
+                lys.push(COZ.rect(1.075, 3.025, 1.20, 0.65, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'coz' }));
+                lys.push(COZ.rect(1.075, 3.325, 1.45, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'cozSpot' }));
+            }
             lys.push(COZ.rect(2.275, 0.175, 0.6, 3.5, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'coz' })); // bancada: do pilar oeste até a parede leste
             // Cooktop 0,155 m p/ leste (0,275 m de apoio depois do canto da península, mais o tampo do canto;
             // continua na parede norte, por onde sai o exaustor) e pia 0,15 m p/ leste (ainda sob a janela).
             // Entre os dois sobra 0,69 m: cabe a lava-louças de 60 cm.
-            const CK = 0.155, PI = 0.15;   // V1/V2/V3: mesma cozinha (decisão do cliente)
+            // V3 (projeto real, opção B): sem o café, o cooktop anda p/ oeste (0,55 de apoio do lado da sala), a lava-louças cola
+            // na pia e a pia fica sob a janela: 0,97 de preparo entre o cooktop e a pia e 0,93 de apoio até o canto.
+            const CK = V3 ? -0.275 : 0.155, PI = V3 ? 0 : 0.15;
             lys.push(COZ.rect(2.355, 0.995 + CK, 0.5, 0.51, '#111827', { color: '#0f172a', weight: 0.7, z3d: 0.95, h3d: 0.012 })); // cooktop de indução com coifa embutida (vidro sobre a bancada)
             lys.push(COZ.rect(2.575, 1.035 + CK, 0.05, 0.43, '#4b5563', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.004 })); // grelha da coifa embutida
             lys.push(COZ.circ(2.475, 1.125 + CK, 0.08, '#374151', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.002 }));
@@ -2940,12 +2937,34 @@
             lys.push(COZ.circ(2.645, 1.125 + CK, 0.08, '#374151', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.002 }));
             lys.push(COZ.circ(2.645, 1.375 + CK, 0.08, '#374151', { color: '#0f172a', weight: 0.4, z3d: 0.962, h3d: 0.002 }));
             // Lava-louças de 60 cm, centrada entre o cooktop (termina em 1,505+CK) e a pia (começa em 2,20+PI)
-            const LV_E = (1.505 + CK + 2.2 + PI) / 2 - 0.30;
+            const LV_E = V3 ? 2.2 + PI - 0.60 : (1.505 + CK + 2.2 + PI) / 2 - 0.30;
             lys.push(COZ.rect(2.275, LV_E, 0.6, 0.60, '#cbd5e1', { color: '#475569', weight: 0.7, h3d: 0.95, m3d: 'dishwasher', acab3d: 'coz' })); // lava-louças sob a bancada
             lys.push(L.polyline([COZ.rot(2.315, LV_E + 0.05), COZ.rot(2.315, LV_E + 0.55)], { color: '#475569', weight: 1.2, interactive: false })); // puxador
             // Cantinho do café na ponta leste da bancada (fora da janela): cafeteira e air fryer, de uso diário
-            lys.push(COZ.rect(2.50, 3.10, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.38, m3d: 'cafeteira' }));
-            lys.push(COZ.rect(2.47, 3.36, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.33, m3d: 'airfryer' }));
+            if (!V3) {
+                lys.push(COZ.rect(2.50, 3.10, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.38, m3d: 'cafeteira' }));
+                lys.push(COZ.rect(2.47, 3.36, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.95, h3d: 0.33, m3d: 'airfryer' }));
+            } else {
+                // V3: parede sul (antigo dormitório) = zona de guardar e do café da manhã, ao lado da mesa.
+                // Geladeira grande no canto sudoeste (0,75 × 0,70, até 1,90) com armário em cima, junto da porta da despensa;
+                // bancada de apoio sob a janela (topo 0,90 = peitoril) com cafeteira e air fryer; torre quente (forno + micro)
+                // no canto sudeste. Frentes p/ o norte (rot3d 180 nos builders que nascem virados p/ o sul).
+                const K = noAmbiente(EIXO.S, EIXO.SERV);   // canto SO do antigo dormitório (eixos)
+                lys.push(K.rect(0.075, 0.075, 0.70, 0.75, '#94a3b8', { color: '#334155', weight: 0.9, h3d: 1.90, m3d: 'fridge', rot3d: 180 }));
+                lys.push(L.polyline([K.rot(0.795, 0.145), K.rot(0.795, 0.755)], { color: '#334155', weight: 0.6, interactive: false }));
+                lys.push(K.rect(0.075, 0.075, 0.60, 0.75, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.95, h3d: 0.74, m3d: 'movel', acab3d: 'N' }));
+                lys.push(K.rect(0.075, 0.825, 0.60, 2.25, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.90, m3d: 'counter', acab3d: 'coz', rot3d: 180 }));
+                lys.push(K.rect(0.15, 0.90, 0.30, 0.24, '#1f2937', { color: '#111827', weight: 0.6, z3d: 0.90, h3d: 0.38, m3d: 'cafeteira', rot3d: 180 }));
+                lys.push(K.rect(0.12, 1.22, 0.36, 0.30, '#27272a', { color: '#111827', weight: 0.6, z3d: 0.90, h3d: 0.33, m3d: 'airfryer', rot3d: 180 }));
+                lys.push(K.rect(0.075, 3.075, 0.60, 0.60, '#e8e6e1', { color: '#6b7280', weight: 0.7, h3d: 2.69, m3d: 'torre', acab3d: 'N' }));
+                // Mesa de 6 lugares (1,40 × 0,80) no sentido norte-sul, centrada sob a viga: 2 cadeiras de cada lado e 1 em cada
+                // cabeceira. Passagens com todos sentados: 0,70 a oeste, 0,80 a leste (caminho da porta dos fundos), 0,75 até o
+                // apoio sul e 0,80 até a bancada norte. Pendente no modo foto (DECOR_SALA).
+                const ME = 22.70 - EIXO.SERV - OE, MN = 4.15 - EIXO.S;   // canto SO da mesa, relativo a K
+                lys.push(K.rect(MN, ME, 1.40, 0.80, COR_INT.madeira, { color: '#5a4422', weight: 0.8, m3d: 'table' }));
+                [[0.35, -0.22], [1.05, -0.22], [0.35, 1.02], [1.05, 1.02], [-0.22, 0.40], [1.62, 0.40]].forEach(([n, e]) =>
+                    lys.push(K.circ(MN + n, ME + e, 0.21, '#8a5a33', { color: '#451a03', weight: 0.6, m3d: 'chair' })));
+            }
             lys.push(COZ.rect(2.275, 2.2 + PI, 0.6, 0.55, '#f3f4f6', { color: '#475569', weight: 0.7, h3d: 0.95, m3d: 'sink', acab3d: 'coz' })); // pia, sob a janela; embaixo, a lixeira (2 baldes) com portinhola basculante na porta leste
             lys.push(COZ.rect(2.605, 2.27 + PI, 0.17, 0.2, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
             lys.push(COZ.rect(2.605, 2.52 + PI, 0.17, 0.2, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
@@ -2979,15 +2998,15 @@
             // Armários aéreos: parede norte, contínuos sobre a bancada (base 1,65 m, acima da verga da janela de
             // 1,60 m; a coifa está embutida no cooktop); parede leste sobre a geladeira.
             lys.push(COZ.rect(2.525, 0.175, 0.35, 3.5, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcab', acab3d: 'cozSpot' })); // até o teto (2,69, sob o forro): menos poeira em cima; norte, do pilar até a parede leste (0,35 de profundidade), com spots embaixo
-            lys.push(COZ.rect(1.055, 3.325, 0.7, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'coz' })); // leste, sobre a geladeira: 0,35 de 1,65 até o teto, igual aos demais aéreos
+            if (!V3) lys.push(COZ.rect(1.055, 3.325, 0.7, 0.35, '#e5e7eb', { color: '#6b7280', weight: 0.7, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.65, h3d: 1.04, m3d: 'wallcabW', acab3d: 'coz' })); // leste, sobre a geladeira: 0,35 de 1,65 até o teto, igual aos demais aéreos
             // Luz caseira: plafon de rattan Ø 45 no centro do teto da cozinha (sem fita de LED: o cliente não gosta)
             lys.push(COZ.circ(1.90, 2.05, 0.20, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));   // luz de limpeza fria no teto (regra do cliente)
             // Planejados: canto entre bancada e península com armário de canto (sem armário sobre a porta dos fundos).
-            lys.push(L.polyline([COZ.rot(2.275, 0.175), COZ.rot(2.875, 0.875)], { color: '#6b7280', weight: 0.8, dashArray: '3 2', interactive: false })); // canto bancada × península: armário de canto (giratório)
+            if (!V3) lys.push(L.polyline([COZ.rot(2.275, 0.175), COZ.rot(2.875, 0.875)], { color: '#6b7280', weight: 0.8, dashArray: '3 2', interactive: false })); // canto bancada × península: armário de canto (giratório)
             
             // ─── REFEIÇÕES: península na ponta oeste da bancada, descendo p/ a sala ao lado da viga aparente
             // (desenho do cliente). Substitui a mesa; 3 banquetas no lado da sala (a da ponta saiu: ficava no caminho da despensa).
-            {
+            if (!V3) {   // V3: sem península nem balcão (a mesa de 6 lugares fica na cozinha); o tapete da sala continua
                 // Península de PREPARO (V1/V2/V3; no V3 a despensa guarda o resto) vira bancada de PREPARO, de frente p/ a sala, e serve de
                 // mesa: gabinete de 0,45 + balanço de 0,25 p/ oeste (joelhos). Balanço termina na saliência da bancada norte.
                 lys.push(COZ.rect(1.225, 0.425, 1.05, 0.45, '#e5e7eb', { color: '#6b7280', weight: 0.7, h3d: 0.95, m3d: 'counter', acab3d: 'pen' })); // península: gabinete
@@ -2998,6 +3017,8 @@
                 lys.push(SAL.rect(0.905, 2.935, 1.75, 0.44, '#9a7b46', { color: '#5a4422', weight: 0.8, h3d: 0.95, m3d: 'balcao', fecha3d: 'O' })); // balcão atrás do sofá
                 lys.push(L.polyline([SAL.rot(0.905, 2.95), SAL.rot(2.655, 2.95)], { color: '#5a4422', weight: 2.2, interactive: false })); // painel de fechamento
                 [1.30, 1.78, 2.26].forEach(n => lys.push(SAL.circ(n, 3.155, 0.17, '#8a5a33', { color: '#451a03', weight: 0.5, h3d: 0.65, m3d: 'stool' }))); // banquetas guardadas
+            }
+            {
                 // Tapete 2,0 × 1,4 sob a frente do sofá até perto do rack: delimita a sala no ambiente integrado
                 // Tapete de lã 2,0 × 1,6, trama grossa areia com borda (vai do pé do rack até a frente do sofá)
                 lys.push(SAL.rect(0.775, 0.875, 2.0, 1.6, '#d6c9b0', { color: '#8b7d6b', weight: 0.6, fillOpacity: 0.6, dashArray: '4 2', h3d: 0.02, m3d: 'rug', acab3d: 'la' }));
@@ -3020,15 +3041,15 @@
             // ─── LUZ DE LIMPEZA NO TETO (regra do cliente): forte e fria; banho em neutra (4000 K) ───
             lys.push(SAL.circ(1.45, 1.70, 0.20, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
             lys.push(QUA.circ(1.325, 1.875, 0.18, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
-            lys.push(SER.circ(2.25, 0.90, 0.13, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
+            lys.push(SER.circ(V3 ? 1.325 : 2.25, V3 ? 0.725 : 0.90, 0.13, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
             lys.push(BAN.circ(1.60, 0.70, 0.13, '#fff3d6', { color: '#fcd34d', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto', acab3d: 'neutra' }));
 
             // ─── LABELS DOS CÔMODOS ──────────────────────────────────────────
             lys.push(BAN.rotulo(1.35, 0.85, 'Banho', '1,30 × 2,50 m', '3,25 m²'));
-            lys.push(SER.rotulo(1.35, 0.85, 'Lavanderia', '1,30 × 2,50 m', '3,25 m²'));
-            lys.push(QUA.rotulo(1.35, 1.85, V3 ? 'Despensa' : 'Dormitório', '3,60 × 2,50 m', '9,00 m²'));
+            lys.push(SER.rotulo(1.35, 0.85, V3 ? 'Despensa' : 'Lavanderia', '1,30 × 2,50 m', '3,25 m²'));
+            if (!V3) lys.push(QUA.rotulo(1.35, 1.85, 'Dormitório', '3,60 × 2,50 m', '9,00 m²'));
             lys.push(HAL.rotulo(1, 0.90, 'Hall',      '',         ''));
-            lys.push(SAL.rotulo(0.475, 2.525, 'Cozinha e sala de estar', '', '24,88 m²'));
+            lys.push(SAL.rotulo(0.475, 2.525, 'Cozinha e sala de estar', '', V3 ? '34,42 m²' : '24,88 m²'));   // V3: + antigo dormitório + a parede que saiu
 
             // ─── SANEAMENTO E FAIXA PERMEÁVEL (A01; coordenadas do lote, com OE) ─────
             // Enterrados: só no 2D e na ficha de Medidas.
@@ -3047,6 +3068,7 @@
                 rede([[3.345, 19.40], [1.05, 19.30], [1.05, 30.50], [1.90, 30.50], [3.10, 30.50], [4.30, 30.60]], redeE);   // vaso → fossa → filtro → sumidouro
                 rede([[FACE.S, 19.77], [0.68, 19.77], [0.68, 30.96], [4.30, 30.96], [4.30, 30.60]], redeE);                 // águas de banho e lavanderia → sumidouro
                 rede([[7.30, 23.75], [7.95, 23.75], [7.96, 30.51], [4.30, 30.60]], redeE);                                  // pia → caixa de gordura → sumidouro
+                if (V3) rede([[LAVX.n0 + 0.30, 25.40], [0.68, 25.40]], redeE);                                             // V3: tanque e máquinas da lavanderia nova → rede sul
                 rede([[1.94, 20.07], [0.22, 20.05], [0.22, 17.21], [0.22, 0]], redeP);                                      // descida leste → CI → rede pública
                 rede([[1.94, 17.22], [0.22, 17.21]], redeP);                                                                // descida oeste → CI
                 const ESGOTO = { color: '#7c2d12', weight: 1, fillOpacity: 0.75, no3d: true };
@@ -3224,6 +3246,8 @@
         if (v === 'v11' || v === 'v2' || isV3(v)) {
             frontWallsFences2D().forEach(l => lys.push(l));
         }
+        // ── V3: lavanderia nova a leste + patamar (depois do gourmet do V3.1, que fica por baixo no 2D) ──
+        if (isV3(v)) lavExt2D(v).forEach(l => lys.push(l));
 
         return lys;
     }
@@ -3272,7 +3296,7 @@
         { axis:'EW', pos:7.65,  a0:20.15, a1:GE1J - 0.20, t:0.20 },   // quarto 2 × patamar (alinhada à fachada norte da casa)
         // Casa (eixos do térreo)
         { axis:'NS', pos:EIXO.BANHO, a0:FACE.S, a1:FACE.N, t:ESP.int },          // estar × suíte e banho da suíte
-        { axis:'EW', pos:EIXO.LONG,  a0:EIXO.BANHO, a1:FACE.L - OE, t:ESP.int }, // suíte × banho e closet
+        { axis:'EW', pos:EIXO.LONG,  a0:EIXO.BANHO, a1:FACE.L - OE, t:ESP.int, dw: 1 }, // suíte × banho e closet: drywall (no térreo saiu a parede de baixo)
         { axis:'NS', pos:28.10, a0:FACE.S, a1:EIXO.LONG, t:0.10 },               // banho da suíte × closet
     ];
     // Guarda-corpo do vão da escada (1,10 m): ao longo do corredor e sobre o pé do 1º lance
@@ -3640,6 +3664,45 @@
 
     // V3.1 · área externa no 2D (tabela EXT31, coordenadas do lote → código: e − OE). Pisos, telhado, degraus e a
     // churrasqueira são 3D manual (buildBuilding3D); os móveis vão pelo GEO com a base no piso de cada nível (extZ3d).
+    // V3 (projeto real): lavanderia nova a leste + patamar coberto na saída da cozinha (LAVX). Paredes, vãos e móveis
+    // entram no GEO (o 3D extruda); embasamento, piso, patamar e laje são 3D manual (buildBuilding3D).
+    function lavExt2D(v) {
+        const lys = [], X = e => e - OE, Lx = LAVX, t = Lx.t, P = Lx.patamar;
+        const nI0 = Lx.n0 + t, nI1 = Lx.n1 - t, eI1 = Lx.e1 - t;          // faces internas
+        // patamar (+0,30) e, no V3, a laje que o cobre (tracejada); no V3.1 o telhado do gourmet cobre
+        lys.push(rect(P.n0, X(Lx.e0), P.n1 - P.n0, P.e1 - Lx.e0, '#d6d3d1', { color: '#6b7280', weight: 1, no3d: true }));
+        if (v !== 'v31') lys.push(rect(P.n0, X(Lx.e0), Lx.cobertura.n1 - P.n0, Lx.cobertura.e1 - Lx.e0, '#000', { color: '#64748b', weight: 1, dashArray: '3 3', fillOpacity: 0, no3d: true }));
+        // piso e paredes (oeste = parede leste da casa)
+        lys.push(rect(nI0, X(Lx.e0), nI1 - nI0, eI1 - Lx.e0, '#ffffff', { color: 'transparent', weight: 0, no3d: true }));
+        lys.push(wall(Lx.n0 + t / 2, X(Lx.e0), Lx.n0 + t / 2, X(Lx.e1), t));          // sul
+        lys.push(wall(Lx.n1 - t / 2, X(Lx.e0), Lx.n1 - t / 2, X(Lx.e1), t));          // norte
+        lys.push(wall(nI0, X(Lx.e1 - t / 2), nI1, X(Lx.e1 - t / 2), t));             // leste
+        // porta na parede norte (abre p/ dentro, dobradiça a oeste) e janela na parede leste
+        const pe = Lx.porta.e;
+        if (GEO) GEO.push({ k: 'opening', type: 'door', n: nI1, e: pe, dn: t, de: Lx.porta.larg, sill: 0, head: 2.1 });
+        lys.push(rect(nI1, X(pe), t, Lx.porta.larg, '#ffffff', { color: 'transparent', weight: 0, no3d: true }));
+        doorArc(Lx.n1 - t / 2, X(pe), 0, Lx.porta.larg, -1).forEach(l => lys.push(l));
+        const J = Lx.janela;
+        win(J.n, X(eI1), J.larg, t, 'E', { sill: J.sill, head: J.head }).forEach(l => lys.push(l));
+        // Móveis (lote, com OE): parede sul = tanque, lavadora, secadora e armário (0,65 de fundo) com aéreos em cima;
+        // parede leste = bancada de dobrar sob a janela; varal de teto sobre o corredor
+        const R = (n, e, dn, de, cor, o) => lys.push(rect(n, X(e), dn, de, cor, o));
+        const MOV = { color: '#6b7280', weight: 0.7 };
+        R(nI0, Lx.e0 + 0.02, 0.55, 0.55, '#bae6fd', { color: '#0369a1', weight: 0.8, h3d: 0.90, m3d: 'tank' });             // tanque
+        R(nI0, 25.70, 0.62, 0.60, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 });                                   // lavadora (frente p/ norte)
+        lys.push(circ(nI0 + 0.32, X(26.00), 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
+        R(nI0, 26.30, 0.62, 0.60, '#e5e7eb', { color: '#475569', weight: 0.8, h3d: 0.85 });                                   // secadora (na parede externa: saída do vapor)
+        lys.push(circ(nI0 + 0.32, X(26.60), 0.18, '#cbd5e1', { color: '#475569', weight: 0.5, no3d: true }));
+        R(nI0, 26.95, 0.60, eI1 - 26.95, '#e9e2d4', { ...MOV, h3d: 2.69, m3d: 'colunaLimpeza' });                          // coluna de limpeza até o teto (vassoura, aspirador, balde, produtos)
+        R(nI0, 25.70, 0.35, 26.95 - 25.70, '#efece6', { color: '#6b7280', weight: 0.6, dashArray: '4 3', fillOpacity: 0.35, z3d: 1.55, h3d: CEIL3D - 0.01 - 1.55, m3d: 'movel', acab3d: 'N' });   // aéreos até o teto (produtos de roupa)
+        R(nI1 - 0.10, 26.25, 0.10, 0.50, '#efe9dd', { color: '#6b7280', weight: 0.6, z3d: 0.95, h3d: 1.30, m3d: 'movel', acab3d: 'S' });   // tábua de passar rebatível (fechada), parede norte
+        R(nI0 + 0.65, eI1 - 0.60, nI1 - nI0 - 0.65, 0.60, '#e9e2d4', { ...MOV, h3d: 0.90, m3d: 'movel', acab3d: 'O' });     // bancada de dobrar (armário embaixo)
+        R(2.95, 25.90, 1.20, 0.48, '#cbd5e1', { color: '#64748b', weight: 0.6, dashArray: '2 3', fillOpacity: 0.15, z3d: 2.30, h3d: 0.40, m3d: 'varalTeto' });
+        lys.push(circ(3.35, X(26.40), 0.13, '#e0ecff', { color: '#93c5fd', weight: 0.8, dashArray: '2 3', fillOpacity: 0.35, m3d: 'luzTeto' }));
+        lys.push(roomLabel(3.35, X(26.40), 'Lavanderia', '2,65 × 2,10 m', '5,57 m²'));
+        return lys;
+    }
+
     function ext31Layers() {
         const lys = [], T = EXT31.terraco, G = EXT31.gourmet, C = EXT31.churras, B = EXT31.bancada, EL = EXT31.escadaLeste;
         const X = e => e - OE, VAR = { fase3d: 'gar' };
@@ -3690,8 +3753,9 @@
 
     // Degraus externos da porta dos fundos (leste, mE=31,5 → quintal).
     function backStairs2D(v) {
-        if (v === 'v31') return Array.from({ length: 4 }, (_, i) => rect(ESCADAS.fundos.ini, FACE.L - OE + i * 0.32, ESCADAS.fundos.larg, 0.32, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));   // V3.1: 4 degraus até o gourmet (−0,30)
-        return pisos2D(ESCADAS.fundos).map((_, i) => rect(ESCADAS.fundos.ini, FACE.L - OE + i * ESCADAS.fundos.p, ESCADAS.fundos.larg, ESCADAS.fundos.p, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));
+        const e0 = isV3(v) ? LAVX.patamar.e1 : FACE.L;   // V3: a escada sai do patamar da lavanderia
+        if (v === 'v31') return Array.from({ length: 4 }, (_, i) => rect(ESCADAS.fundos.ini, e0 - OE + i * 0.32, ESCADAS.fundos.larg, 0.32, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));   // V3.1: 4 degraus até o gourmet (−0,30)
+        return pisos2D(ESCADAS.fundos).map((_, i) => rect(ESCADAS.fundos.ini, e0 - OE + i * ESCADAS.fundos.p, ESCADAS.fundos.larg, ESCADAS.fundos.p, i % 2 ? '#c8c8c8' : '#dedede', { color: '#6b7280', weight: 1, no3d: true }));
     }
 
     // Camadas 2D do 2º pavimento (laje + paredes externas + contexto do térreo)
@@ -3852,6 +3916,44 @@
         const [x0, y0] = PERFIL[i - 1], [x1, y1] = PERFIL[i];
         return y0 + (mE - x0) * (y1 - y0) / (x1 - x0);
     };
+    // ── Calçada de proteção (PCI da Caixa: 0,50 m de concreto em todo o perímetro da casa) ──
+    // Fonte única 2D + 3D. Retângulos em metros renderizados (com OE). `plano` = patamar no pé de
+    // escada, nivelado na chegada da escada (topo em `z`); os outros seguem o declive (grade + CALCADA.sobe).
+    // V1/V1.1: volta inteira + patamares das escadas de entrada (oeste) e da porta de vidro (norte).
+    // V2/V3: a garagem encosta no oeste e a plataforma de 3 × 3 cobre o norte → só sul, leste e o norte
+    // depois da escada leste da plataforma. V3.1: terraço e gourmet cobrem o norte e parte do leste.
+    const CALCADA = { larg: 0.50, esp: 0.08, sobe: 0.02, patamar: 0.90 };
+    function calcadaTrechos(v) {
+        const L = CALCADA.larg, bv = v === 'v11' ? 'v1' : v, t = [];
+        const add = (n, e, dn, de, o) => t.push(Object.assign({ n, e, dn, de }, o || {}));
+        if (bv === 'v1') {
+            add(FACE.S - L, FACE.O - L, L, FACE.L - FACE.O + 2 * L);           // sul
+            add(FACE.N, FACE.O - L, L, FACE.L - FACE.O + 2 * L);               // norte
+            add(FACE.S, FACE.O - L, FACE.N - FACE.S, L);                        // oeste
+            add(FACE.S, FACE.L, FACE.N - FACE.S, L);                            // leste
+            const en = ESCADAS.entrada, vi = ESCADAS.vidro;
+            const runE = (en.n - 1) * en.p, runV = (vi.n - 1) * vi.p;
+            add(en.ini, FACE.O - runE - CALCADA.patamar, en.larg, runE + CALCADA.patamar - L, { plano: true, z: CPA - en.n * en.e });
+            add(FACE.N + L, vi.ini + OE, runV + CALCADA.patamar - L, vi.larg, { plano: true, z: CPA - vi.n * vi.e });
+            return t;
+        }
+        if (v === 'v3' || v === 'v31') {   // V3: contorna a lavanderia nova e o patamar (LAVX)
+            const X = LAVX;
+            add(FACE.S - L, FACE.O, L, X.e1 - FACE.O + L);                      // sul, até depois da lavanderia
+            add(X.n0, X.e1, X.n1 - X.n0, L);                                     // leste da lavanderia
+            if (v === 'v31') return t;                                           // ao norte dela fica o gourmet
+            add(X.n1, X.patamar.e1, ESCADAS.fundos.ini - X.n1, X.e1 + L - X.patamar.e1);   // norte da lavanderia, até a escada
+            add(X.patamar.n1, FACE.L, FACE.N - X.patamar.n1, L);                 // leste da casa, depois do patamar
+        } else {
+            add(FACE.S - L, FACE.O, L, FACE.L - FACE.O + L);                    // sul (oeste = junta da garagem)
+            add(FACE.S, FACE.L, FACE.N - FACE.S, L);                            // leste
+        }
+        // norte: depois da escada leste da plataforma (mesma conta do extStairs)
+        const pE1 = FACE.O + 3.0, rise = CPA - (grade(pE1) - 0.02), NS = Math.max(2, Math.ceil(rise / 0.19));
+        const p = Math.min(0.32, Math.max(0.26, 0.64 - 2 * rise / NS)), e0 = pE1 + NS * p;
+        add(FACE.N, e0, L, FACE.L + L - e0);
+        return t;
+    }
     const scenes3d = {};
 
     // Coleta o modelo geométrico rodando o MESMO buildLayers do 2D
@@ -5779,6 +5881,29 @@
         };
         // Porta principal (oeste) — só V1 (no V2/V3 a garagem ocupa a frente; acesso pela garagem)
         if (bv === 'v1') extStairs(ESCADAS.entrada.ini, FACE.O, ESCADAS.entrada.larg, 'W', undefined, ESCADAS.entrada);
+        // Calçada de proteção (PCI): concreto de 0,50 em volta da casa, CALCADA.sobe acima do solo, seguindo o
+        // declive (quebra nos pontos do PERFIL); patamares das escadas nivelados na chegada. Fonte: calcadaTrechos.
+        {
+            const _phAnt = _ph; _ph = PH.acab;
+            const matCalc = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x9c978d).convertSRGBToLinear(), roughness: 0.95 });
+            const ESPS = CALCADA.esp;
+            calcadaTrechos(rv).forEach(c => {
+                if (c.plano) {   // nivelado na chegada da escada, mas nunca abaixo da grama
+                    const z = Math.max(c.z, grade(c.e) + CALCADA.sobe);
+                    g.add(box3d(c.n, c.e, c.dn, c.de, Math.min(z, grade(c.e + c.de)) - ESPS, z, matCalc)); return;
+                }
+                const e1 = c.e + c.de, cortes = [c.e, ...PERFIL.map(q => q[0]).filter(x => x > c.e && x < e1), e1];
+                for (let k = 0; k < cortes.length - 1; k++) {
+                    const a = cortes[k], b = cortes[k + 1], ya = grade(a) + CALCADA.sobe, yb = grade(b) + CALCADA.sobe;
+                    const m = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(b - a, yb - ya), ESPS, c.dn), matCalc);
+                    m.position.set((a + b) / 2, (ya + yb) / 2 - ESPS / 2, -(c.n + c.dn / 2));
+                    m.rotation.z = Math.atan2(yb - ya, b - a);
+                    m.castShadow = m.receiveShadow = true;
+                    g.add(m);
+                }
+            });
+            _ph = _phAnt;
+        }
         // Porta de vidro (norte, lado da sala)
         if (bv === 'v1') {
             extStairs(FACE.N, ESCADAS.vidro.ini + OE, ESCADAS.vidro.larg, 'N', undefined, ESCADAS.vidro); // V1: escada desce p/ o jardim
@@ -5875,8 +6000,29 @@
 
         // Porta dos fundos (leste) — 6 degraus descendo p/ o quintal (mE cresce, terreno desce 2,5%)
         _ph = PH.found; // escada dos fundos = fundação
-        if (rv === 'v31') extStairs(ESCADAS.fundos.ini, FACE.L, ESCADAS.fundos.larg, 'E', EXT31.gourmet.z);   // V3.1: 4 degraus até o gourmet
-        else extStairs(ESCADAS.fundos.ini, FACE.L, ESCADAS.fundos.larg, 'E', undefined, ESCADAS.fundos); // nova parede leste mE=31,5 (face exterior 31,6)
+        // V3: a escada sai do patamar da lavanderia nova (LAVX), não da parede da casa
+        const fundosE = isV3(rv) ? LAVX.patamar.e1 : FACE.L;
+        if (rv === 'v31') extStairs(ESCADAS.fundos.ini, fundosE, ESCADAS.fundos.larg, 'E', EXT31.gourmet.z);   // V3.1: 4 degraus até o gourmet
+        else extStairs(ESCADAS.fundos.ini, fundosE, ESCADAS.fundos.larg, 'E', undefined, ESCADAS.fundos); // nova parede leste mE=31,5 (face exterior 31,6)
+        // ── V3: lavanderia nova a leste + patamar coberto (LAVX). Paredes, vãos e móveis vêm do GEO (lavExt2D). ──
+        if (isV3(rv)) {
+            const Lx = LAVX, t = Lx.t, P = Lx.patamar, C = Lx.cobertura, topo = CEIL3D + CPA;
+            _ph = PH.found;   // baldrame em volta, contrapiso e patamar
+            [[Lx.n0 - EM_P, Lx.e0, t + EM_P, Lx.e1 - Lx.e0 + EM_P], [Lx.n1 - t, Lx.e0, t + EM_P, Lx.e1 - Lx.e0 + EM_P],
+             [Lx.n0 + t, Lx.e1 - t, Lx.n1 - Lx.n0 - 2 * t, t + EM_P]].forEach(([n, e, dn, de]) => {
+                g.add(box3d(n, e, dn, de, baseBot(e, de), CPA, matEmbase));
+                const m = box3d(n - 0.005, e - 0.005, dn + 0.01, de + 0.01, CPA - WP_H, CPA + 0.004, matWP); m.castShadow = false; g.add(m);
+            });
+            g.add(box3d(Lx.n0 + t + 0.01, Lx.e0 + 0.01, Lx.n1 - Lx.n0 - 2 * t - 0.02, Lx.e1 - Lx.e0 - t - 0.02, CPA - 0.025, CPA, matFloor));
+            g.add(box3d(P.n0, Lx.e0, P.n1 - P.n0, P.e1 - Lx.e0, baseBot(Lx.e0, P.e1 - Lx.e0), CPA, matEmbase));   // patamar no nível do piso
+            _ph = PH.laje1;   // laje da lavanderia (e, no V3, a que cobre o patamar, com um pilarete de aço na ponta)
+            g.add(box3d(Lx.n0, Lx.e0, Lx.n1 - Lx.n0, Lx.e1 - Lx.e0, topo, topo + 0.12, matWall));
+            if (rv !== 'v31') {
+                g.add(box3d(Lx.n1, Lx.e0, C.n1 - Lx.n1, C.e1 - Lx.e0, topo, topo + 0.12, matWall));
+                g.add(box3d(C.n1 - 0.10, C.e1 - 0.10, 0.08, 0.08, baseBot(C.e1 - 0.10, 0.08), topo, matRail));
+            }
+            _ph = PH.found;
+        }
         _ph = 0; // contorno do lote = entorno (sempre visível)
 
         // Contorno do lote (âmbar) acompanhando o declive — frente em y≈0,02,
@@ -6052,9 +6198,14 @@
             const eB = EIXO.HALL - ESP.int / 2 + OE;   // face oeste do banho = ponta oeste da longitudinal
             // sala + cozinha
             reveste(matTinta, true,  nN,  -1, eO, eL, 0, H);              // norte
-            reveste(matTinta, true,  nL2, +1, eB, eL, 0, H);              // longitudinal (lado da sala)
+            const V3 = isV3(rv), eS = EIXO.SERV + ESP.int / 2 + OE;      // V3: face leste da despensa = fim da longitudinal
+            reveste(matTinta, true,  nL2, +1, eB, V3 ? eS : eL, 0, H);    // longitudinal (lado da sala)
             reveste(matTinta, false, eO,  +1, nL2, nN, 0, H);             // oeste (TV)
-            reveste(matTinta, false, eL,  -1, nL2, nN, 0, H);             // leste (porta dos fundos)
+            reveste(matTinta, false, eL,  -1, V3 ? nS : nL2, nN, 0, H);   // leste (porta dos fundos)
+            if (V3) {   // antigo dormitório, agora cozinha
+                reveste(matTinta, true,  nS, +1, eS, eL, 0, H);           // sul
+                reveste(matTinta, false, eS, +1, nS, nL2, 0, H);          // parede da despensa
+            }
             // hall (aberto para a sala)
             reveste(matTinta, true,  nS,  +1, eO, eB, 0, H);              // sul
             reveste(matTinta, false, eO,  +1, nS, nL2, 0, H);             // oeste (porta de entrada)
@@ -6062,7 +6213,8 @@
             // Azulejo Gouache Mer: faixa entre a bancada (0,95) e os aéreos (1,65), sobre a tinta
             const eCoz = EIXO.SERV + OE;                                   // eixo de referência da cozinha (COZ)
             reveste(matGouache, true,  nN, -1, eCoz + 0.175, eL, 0.95, 1.65, 0.40, T);   // parede norte, do pilar à leste
-            reveste(matGouache, false, eL, -1, EIXO.LONG + 1.775, nN, 0.95, 1.65, 0.40, T); // parede leste, sobre o balcão em L
+            reveste(matGouache, false, eL, -1, EIXO.LONG + (V3 ? 1.075 : 1.775), nN, 0.95, 1.65, 0.40, T); // parede leste, sobre o balcão em L
+            if (V3) reveste(matGouache, true, nS, +1, eCoz + 0.825, eL - 0.60, 0.90, 1.65, 0.40, T);         // V3: parede sul, sobre o apoio
         }
 
         // ── Esquadrias: batentes, montantes, peitoris e folhas de porta ──────
@@ -6653,7 +6805,7 @@
             };
             _ph = PH.alvenS;   // divisórias internas do 2º pav (garagem + casa), com os vãos das portas
             F2_PAREDES.forEach(p => {
-                _ph = p.t < 0.15 ? PH.drywall : PH.alvenS;   // 0,10 = drywall (etapa V2.3); 0,15/0,20 = alvenaria
+                _ph = (p.dw || p.t < 0.15) ? PH.drywall : PH.alvenS;   // 0,10 ou dw = drywall (etapa V2.3); 0,15/0,20 = alvenaria
                 intWall(p.axis, p.pos, p.a0, p.a1,
                     F2_DOORS.filter(d => d.axis === p.axis && d.pos === p.pos).map(d => [d.a0, d.a1]), p.t);
             });
@@ -7122,13 +7274,18 @@
             const R = (e0, e1, n0, n1) => [e0, e1, n0, n1];
             const terreo = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
             if (comGar) terreo.push(R(VEST.e + OE - 0.10, FACE.O, 2.0, VEST.nN + 0.10));
+            if (isV3(rv)) terreo.push(R(LAVX.e0, LAVX.e1, LAVX.n0, LAVX.n1));   // lavanderia nova a leste
             const alto = [R(FACE.O, FACE.L, FACE.S, FACE.N)];
             if (isV3(rv)) alto.push(R(13.5 + OE, FACE.O, 2.0, 10.5));
             const fora = (e, n, sup) => !(sup ? alto : terreo).some(([e0, e1, n0, n1]) => e > e0 && e < e1 && n > n0 && n < n1);
             // Cor interna por cômodo (COR_COMODO): zonas em coordenadas de código (sem OE); a 1ª que contém o ponto vence.
             // k = null → fica branco (banheiros, depósito).
-            const Zt = [['banho', EIXO.HALL, EIXO.BANHO, EIXO.S, EIXO.LONG], ['lav', EIXO.BANHO, EIXO.SERV, EIXO.S, EIXO.LONG],
-                [isV3(rv) ? 'desp' : 'dorm', EIXO.SERV, EIXO.L, EIXO.S, EIXO.LONG], ['sala', EIXO.O, EIXO.L, EIXO.S, EIXO.N]];
+            // V3 (projeto real): a lavanderia antiga é despensa, o antigo dormitório é cozinha e a lavanderia fica na extensão leste
+            const Zt = isV3(rv)
+                ? [['banho', EIXO.HALL, EIXO.BANHO, EIXO.S, EIXO.LONG], ['desp', EIXO.BANHO, EIXO.SERV, EIXO.S, EIXO.LONG],
+                   ['lav', LAVX.e0 - OE, LAVX.e1 - OE, LAVX.n0, LAVX.n1], ['sala', EIXO.O, EIXO.L, EIXO.S, EIXO.N]]
+                : [['banho', EIXO.HALL, EIXO.BANHO, EIXO.S, EIXO.LONG], ['lav', EIXO.BANHO, EIXO.SERV, EIXO.S, EIXO.LONG],
+                   ['dorm', EIXO.SERV, EIXO.L, EIXO.S, EIXO.LONG], ['sala', EIXO.O, EIXO.L, EIXO.S, EIXO.N]];
             if (comGar) Zt.push(['dep', VEST.e, ESC.eM0 + 0.05, ESC.n0, VEST.nN], ['dep', VEST.e, GE1J, ESC.nPat, VEST.nN],
                 ['vest', VEST.e, GE1J, 2.0, VEST.nN]);
             const Zs = [['banho', 16.60, 19.25, 2.0, 5.15], ['escr', 13.5, 16.60, 2.0, 6.85], ['corr', 16.60, 20.35, 5.15, 6.85],
@@ -7758,6 +7915,15 @@
         { proc: 'quadroBloco', n: 4.80, e: 19.30, base: 1.74, parede: 'sul' },
         { proc: 'quadroLinha', n: 4.80, e: 19.86, base: 1.74, parede: 'sul' },
     ];
+    // V3 (projeto real): sem balcão nem península; um pendente no centro da mesa de 6 lugares (logo ao norte da viga)
+    // e o vaso vai para a mesa
+    function decorSala(v) {
+        if (!isV3(v)) return DECOR_SALA;
+        return DECOR_SALA.filter(d => d.proc !== 'pendente' && d.id !== 'ceramic_vase_02').concat([
+            { proc: 'pendente', n: 4.85, e: 23.10, topo: CEIL3D },
+            { id: 'ceramic_vase_02', n: 5.20, e: 23.10, base: 0.76 },
+        ]);
+    }
     // Peças feitas aqui: criadas uma vez e clonadas como os modelos (geometria e material compartilhados)
     function _artTex(desenho) {
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320;
@@ -7821,7 +7987,7 @@
         if (!on || !THREE.GLTFLoader) { S._dirty = true; return; }
         const grupo = new THREE.Group(); grupo.name = 'decorFoto';
         const alvo = S.group;
-        await Promise.all(DECOR_SALA.map(async d => {
+        await Promise.all(decorSala(v).map(async d => {
             let modelo;
             try { modelo = await loadDecor(d.proc ? 'proc:' + d.proc : d.id); } catch (e) { console.warn('Modelo indisponível:', e.message); return; }
             const o = modelo.clone(true);
@@ -8158,8 +8324,8 @@
             { nome: 'Entrada', n: 3.42, e: FACE.O - 1.5, yaw: 0 },
             { nome: 'Estar', n: 6.30, e: FACE.O + 0.9, yaw: -10 },
             { nome: 'Cozinha', n: 5.40, e: 22.40, yaw: 55 },
-            { nome: isV3(v) ? 'Despensa' : 'Dormitório', n: 3.30, e: 23.70, yaw: 165 },
-            { nome: 'Lavanderia', n: 4.10, e: 20.55, yaw: -90 },
+            { nome: isV3(v) ? 'Mesa da cozinha' : 'Dormitório', n: 3.30, e: 23.70, yaw: 165 },
+            { nome: isV3(v) ? 'Despensa' : 'Lavanderia', n: 4.10, e: 20.55, yaw: -90 },
             { nome: 'Banho', n: 4.10, e: 19.10, yaw: -90 },
             { nome: 'Quintal', n: 4.80, e: 30.0, yaw: 180 },
         ];
@@ -8168,6 +8334,7 @@
             P.push({ nome: 'Pé da escada', n: 2.80, e: 21.80 + OE, yaw: 90 });   // no vestíbulo, olhando o 1º lance (norte)
         }
         if (isV3(v)) {
+            P.push({ nome: 'Lavanderia', n: 3.40, e: 25.60, yaw: 0 });   // extensão leste (LAVX)
             P.push(
                 { nome: '2º · Estar', n: 3.40, e: 20.20 + OE, yaw: 0, nivel: 1 },
                 { nome: '2º · Cinema', n: 6.40, e: 24.80 + OE, yaw: 180, nivel: 1 },

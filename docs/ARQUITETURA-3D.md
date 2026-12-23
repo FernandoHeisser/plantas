@@ -94,7 +94,7 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
 | `chair` | Cadeira: assento cilíndrico + pernas + encosto voltado para fora da mesa |
 | `stool` | Banqueta alta de balcão: assento de madeira estofado + 4 pés metálicos abertos + apoio de pés. Usar com `circ` (`r` = raio do assento, `h3d` = altura do assento, padrão 0,70). |
 | `balcao` | Balcão **vazado**: tampo (cor `s.color`) + laterais finas nas pontas N e S; embaixo fica livre (joelhos, banquetas guardadas). Usa `h3d` como altura do tampo. `fecha3d: 'O'` fecha a face oeste até o piso. Balcão de refeições atrás do sofá e balanço da península (V1/V2/V3). |
-| `torre` | Torre quente de embutir (forno + micro-ondas), frente p/ **sul** (`acab3d: 'N'` = p/ norte). Hoje sem uso (a despensa usa forno e micro-ondas soltos). |
+| `torre` | Torre quente de embutir (forno + micro-ondas), frente p/ **sul** (`acab3d: 'N'` = p/ norte). Usada no canto sudeste da cozinha do V3. |
 | `tank` | Tanque: pé + cuba |
 | `shelf` | Estante vazada divisória: montantes + 5 prateleiras + livros coloridos + folhagens |
 | `benchcorner` | Canto alemão: banco em **L** (assento 0→0,45 + encosto 0,45→0,85). Driver = **bbox do L** (rect transparente no 2D); encostos na face **N + L** (mN/mE altos). Bancos visíveis no 2D são `rect{no3d:true}` separados. |
@@ -144,6 +144,12 @@ O 3D **não é modelado à mão** — é extrudado automaticamente do mesmo `bui
   sem degrau entre garagem e casa no V2/V3.
 - **Escadas externas** (tabela `ESCADAS`): entrada (oeste, 4 espelhos de 0,15), porta de vidro
   (norte, 4 espelhos) e fundos (leste, 5 espelhos de 0,16); piso 0,30.
+- **Calçada de proteção** (PCI: concreto de 0,50 em todo o perímetro): fonte única `calcadaTrechos(v)` (2D + 3D), medidas
+  em `CALCADA` (largura 0,50, espessura 0,08, 2 cm acima do solo, seguindo o declive com quebra nos pontos do `PERFIL`).
+  V1/V1.1: volta inteira + **patamar de 0,90** no pé das escadas de entrada e da porta de vidro (nivelado na chegada, nunca
+  abaixo da grama). V2: só sul, leste e o norte depois da escada leste da plataforma (a garagem encosta no oeste).
+  V3: igual, mas contornando a lavanderia nova e o patamar (`LAVX`). V3.1: o norte e o leste a partir do gourmet ficam sob o
+  terraço e o gourmet. A escada dos fundos desce direto na grama.
 - Embasamento e baldrame descem da `CPA` até `baseBot(e,de) = grade(e+de)` (nunca flutuam).
 - **Aterro do canto sul removido** na migração (o projeto oficial não o mostra).
 - As cotas de afastamento (`_dimLine3D`, Y=0,12) são planas de propósito (leitura tipo CAD).
@@ -169,8 +175,8 @@ topo da casa/laje e a fascia é o **acabamento inferior (pingadeira)** que prote
 chuva.
 
 **Telhado embutido + caixa d'água (só na laje plana, V1/V2 — bloco `else` do `if (SOLAR)`):**
-- **Telhado embutido, caimento p/ o sul:** **telha metálica trapezoidal** (`rslab`, `name:'telha'`,
-  material `matTelha` com `map = texTelha()` — nervuras terracota que correm no sentido do caimento,
+- **Telhado embutido, caimento p/ o sul:** **telha de fibrocimento ondulada** (PCI/Memorial; `rslab`, `name:'telha'`,
+  material `matTelha` com `map = texTelha()` — ondas cinza que correm no sentido do caimento,
   `repeat.set(10,3)`) ACIMA da laje de forro (topo `slabTop = CEIL3D+CPA+0,16 ≈ 3,16`), **encaixada
   dentro do anel da platibanda**. Cotas: sul `RH_S = slabTop+0,06 ≈ 3,22` (baixa, acima da laje) →
   norte `RH_N = pbTop−0,10 ≈ 3,48` (alta, sob o topo da mureta `pbTop≈3,58`) → queda ~4%
@@ -186,8 +192,8 @@ chuva.
   laje (`CX_N=4,75`, `CX_E=27+OE`), base `CX_S=1,4` m, de `CEIL3D+CPA+0,16` (topo da laje) até
   `CX_TOP=4,4` (~1 m acima da platibanda). Abriga internamente o reservatório (~1000 L) elevado p/
   dar pressão. Ambos são filhos de `roof` (fase `PH.laje2`) → aparecem/somem com o botão "Laje".
-- **`texTelha()`** (singleton `TEX3D.telha`, no keep-set do `disposeObject3D`): telha metálica
-  trapezoidal procedural (base terracota `#a8552f` + gradientes de vale/crista + emenda transversal).
+- **`texTelha()`** (singleton `TEX3D.telha`, no keep-set do `disposeObject3D`): telha de
+  fibrocimento ondulada procedural (base cinza `#a9aca8`, sem pintura).
 - **Aba da prumada (canto SUDOESTE):** o **aba** (ressalto vertical de reboco `matWall` no canto SW
   da **fachada SUL**) é infra de concreto CONSTRUÍDA → renderizado no **bloco compartilhado
   V1/V2/V3** (mesmo `if (bv==='v1'||bv==='v2'||rv==='v3')` da caixa/aterro): persiste no V3 (não se

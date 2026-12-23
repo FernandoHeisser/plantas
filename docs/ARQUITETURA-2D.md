@@ -76,6 +76,7 @@ mexer nelas; não reintroduzir número solto em `buildLayers`/`buildBuilding3D`.
 | `PERFIL` | Pontos do terreno; `grade(mE)` interpola entre eles. Grama, saias e contorno seguem os trechos |
 | `VIGA`, `VIGAS_EO`, `VIGAS_NS` | Seção e trechos das vigas |
 | `COB`, `CAIXA_DAGUA`, `TOPO_LAJE` | Laje, platibanda, beirais, junta e volume da caixa d'água |
+| `LAVX` | V3: lavanderia nova a leste, porta, janela, patamar e laje que o cobre (lote, com `OE`) |
 
 - **Móveis e rótulos** usam coordenadas relativas ao canto SO (eixos) do ambiente: `HAL`, `BAN`, `SER`,
   `QUA`, `SAL`, `COZ` (`.rect`, `.circ`, `.rot`, `.rotulo`). Móvel encostado na parede leste do ambiente

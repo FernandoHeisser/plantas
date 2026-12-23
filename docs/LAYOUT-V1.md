@@ -20,14 +20,15 @@ Planta da arquiteta (prancha A01), migrada em camadas — estado e itens provis�
 | Hall | sul, mE 17,15→18,30 | 1,15 × 2,50 | — |
 | Banho | sul, mE 18,45→19,75 | 1,30 × 2,50 | 3,25 m² |
 | Lavanderia | sul, mE 19,90→21,20 | 1,30 × 2,50 | 3,25 m² |
-| Dormitório (**despensa no V3**) | sul, mE 21,35→24,95 | 3,60 × 2,50 | 9,00 m² (Caixa ✓) |
+| Dormitório (**cozinha no V3**) | sul, mE 21,35→24,95 | 3,60 × 2,50 | 9,00 m² (Caixa ✓) |
 | Cozinha e sala de estar | norte, mN 4,80→7,60 | integradas | 24,88 m² |
 
 ### Portas (`VAOS`) e janelas (`JANELAS`)
 - Entrada (oeste, 0,90) · banho (parede do hall, 0,60) · porta de vidro de correr (norte, 1,60,
   2 folhas) · fundos (leste, 0,80) · dormitório e lavanderia (parede longitudinal, 0,80 / 0,70).
-- **V3:** lavanderia ↔ despensa por porta de correr de 2 folhas, vão 1,20 (`VAOS.lavDespensa`);
-  a porta da lavanderia para o hall sai.
+- **V3:** saem a porta do dormitório (a parede some) e a da lavanderia para o hall; a despensa (antiga lavanderia) abre para a
+  cozinha por porta de correr de 1 folha, 0,90, na parede leste (`VAOS.despCoz`). `VAOS.lavDespensa` ficou sem uso.
+  A janela leste do dormitório (`id: 'dormL'`) fecha: fica dentro da lavanderia nova.
 - Janelas: banho e lavanderia (sul, 0,80, peitoril 1,50) · dormitório (leste 1,40 e sul 1,40,
   peitoril 0,90) · sala (norte 1,20, peitoril 1,10) · cozinha (norte 1,20, peitoril 1,10, verga 1,60).
 
@@ -190,9 +191,37 @@ renderizadas, com `OE`; `z` = piso acabado em relação à calçada). 2D em `ext
 - **Quintal:** varal giratório no gramado (`EXT31.varal`) e pisantes do degrau do gourmet até ele. Faixa permeável e sumidouro
   ficam sem construção.
 
+### V3 — cozinha grande, despensa e lavanderia nova (projeto real, decisão do cliente em 2026-12-17)
+O que está abaixo em "Lavanderia e despensa" sobre a lavanderia em C e a despensa no dormitório é o V3 **antigo** (substituído).
+- **Parede cozinha × dormitório sai** (V3 e V3.1): a longitudinal para na face da despensa (`EIXO.SERV + ESP.int/2`); a viga
+  continua aparente. No 2º piso a parede suíte × banho/closet sobre ela vira drywall (`dw: 1` em `F2_PAREDES`, etapa V2.3).
+- **Cozinha, opção B** (cozinha e sala = 34,42 m²; esboços com as opções A/B/C comparadas):
+  - **Mesa de 6 lugares** 1,40 × 0,80 no sentido norte-sul, centrada sob a viga (mE 22,70→23,50 × mN 4,15→5,55), 2 cadeiras de
+    cada lado e 1 em cada cabeceira; pendente no centro (modo foto, `decorSala(v)`). Passagens com todos sentados: 0,70 a oeste,
+    0,80 a leste, 0,75 até o apoio sul, 0,80 até a bancada norte.
+  - **Parede norte:** cooktop (0,55 de apoio a oeste), lava-louças colada na pia, pia sob a janela: 0,97 de preparo entre o
+    cooktop e a pia e 0,93 até o canto (`CK`/`PI`/`LV_E` com ramo V3).
+  - **Canto leste:** bancada em L de 1,20 + o canto (mN 5,80→7,00), aéreo até o teto com spots. Sem geladeira ali.
+  - **Parede sul (antigo dormitório):** geladeira grande 0,75 × 0,70 até 1,90 no canto sudoeste, junto da despensa (o cliente
+    quer poder pôr uma maior), com armário em cima; bancada de apoio sob a janela (topo 0,90 = peitoril) com cafeteira e air
+    fryer, azulejo Gouache em cima; **torre quente** (forno + micro, `torre` `'N'`) no canto sudeste. Frentes p/ o norte via `rot3d: 180`.
+  - Sem península nem balcão atrás do sofá; o tapete da sala continua.
+- **Despensa** (antiga lavanderia, 1,30 × 2,50): armário de mantimentos 0,35 até o teto na parede oeste; freezer vertical
+  (porta p/ o sul) + alto no canto ao norte, com aéreo; bancada baixa sob a janela sul; armário raso de 0,30 ao sul da porta.
+- **Lavanderia nova** (tabela `LAVX`, 2,80 × 2,40 por fora, 2,65 × 2,10 = 5,57 m² por dentro; `lavExt2D` + 3D manual):
+  - colada na parede leste, ao sul da porta dos fundos (mN 2,00→4,40 × mE 25,10→27,90); 2,20 m livres até a fossa, redes fora;
+  - parede sul: tanque, lavadora, secadora (na parede externa: vapor) e **coluna de limpeza**, aéreos até o teto;
+    parede leste: bancada de dobrar com a janela em cima (peitoril 1,10); parede norte: **tábua de passar rebatível**; varal de teto;
+  - **porta na parede norte**: quem sai da cozinha pela porta leste e vira à direita entra;
+  - **patamar** no nível do piso (mN 4,40→5,80 × mE 25,10→26,30); a escada dos fundos sai dele (`LAVX.patamar.e1`).
+    No V3 uma laje o cobre (com pilarete de aço); no V3.1 o telhado do gourmet cobre e a escada desce 4 degraus até ele;
+  - laje de 0,12 no nível da laje da casa; calçada contorna a extensão (`calcadaTrechos`); pintura menta por dentro (zona `lav`),
+    areia por fora (volume do térreo em `pintaFachada`); esgoto do tanque e das máquinas desce até a rede sul (2D, hidráulica).
+- As etapas V2.1–V2.3 (base v3) já mostram a cozinha nova e a lavanderia (carimbos de fase da casa).
+
 ### Lavanderia e despensa
 - **V1/V2:** lavanderia com tanque e máquina; dormitório mobiliado (cama, guarda-roupa).
-- **V3, lavanderia em C:** lavadora (sul) e secadora (norte) frente a frente, cuba no meio (oeste),
+- **V3 antigo (substituído), lavanderia em C:** lavadora (sul) e secadora (norte) frente a frente, cuba no meio (oeste),
   tampo de pedra 0,90. Mesmo critério da despensa (uso, clima, poeira):
   - **armários fechados** sob a pedra, dos dois lados da cuba (sabão, amaciante, panos; sem prateleira aberta);
   - **aéreo fechado** na parede oeste (interna), de 1,55 até o teto, começando 0,28 depois da parede sul para não tapar a janela;
@@ -200,7 +229,7 @@ renderizadas, com `OE`; `z` = piso acabado em relação à calçada). 2D em `ext
     junto da janela, recolhido a 2,30. Saíram o varal de parede (pingava na pedra) e a prateleira alta aberta;
   - a parede sul fica sem armário: a janela pequena é a única ventilação da lavanderia. **Tábua de passar rebatível** na parede norte, sobre a pedra
   da secadora (fechada: 0,50 × 0,10, de 0,95 a 2,25), pedido do cliente.
-- **V3, despensa — por zonas de uso e de clima** (decisão do cliente: o sul é frio e úmido, ruim p/ comida):
+- **V3 antigo (substituído), despensa — por zonas de uso e de clima** (decisão do cliente: o sul é frio e úmido, ruim p/ comida):
   - **Norte** (parede interna, encosta na cozinha, seca e morna): só comida, **despenseiro de mantimentos de 2,6 m**
     (0,60 de fundo, até o teto).
   - **Sul** (fria e úmida, só o que aguenta): **freezer vertical** 0,70 × 0,60 × 1,70 no canto sudoeste, porta p/ norte

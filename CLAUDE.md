@@ -42,11 +42,17 @@ Esta é a forma de trabalho que produziu resultados aprovados pelo cliente. Repl
 - Estratégias: ventilação cruzada + admitir sol de inverno + sombrear no verão.
 
 ### 5. Conformidade Caixa (FGTS/SFH) — checar a CADA mudança de cômodo
-- Casa ≥ **36 m²** (serviço externa) / 39 m² (interna). Hoje **46,57 m² construída / 40,38 m² útil** (projeto oficial) ✓.
+- Casa ≥ 36 m² (serviço externa) / **39 m² (interna)**. A PCI declara a área de serviço **interna** → vale o mínimo de **39 m²**.
+  Hoje **46,57 m² construída / 40,38 m² útil** (projeto oficial) ✓, folga de só **1,38 m²**: nada no V1 pode reduzir a área útil.
+- **PCI assinada (2026-12-11)**: construção 46,57 m², permeável 453,43 m², laje + telha de fibrocimento com platibanda,
+  esquadrias externas de alumínio, internas de madeira, 1 vaga descoberta, fossa/filtro/sumidouro, **calçada de proteção de 0,50 m
+  em todo o perímetro**. Compromisso de executar o V1 conforme o projeto aprovado, sem alteração.
 - Dormitório: **menor dimensão ≥ 2,40 m**; casal ~8 m². Janela de quarto **≥ 1,50 m²** de abertura.
 - Área de serviço coberta com tanque (atendido). Exige PCI assinada por eng./arq.
-- **O quarto vira despensa/depósito só no V3**; em V1/V2 é 100% dormitório (entra na planta
-  aprovada como quarto). Por isso ele fica colado na cozinha e a porta dá pro lado dela — proposital.
+- **O V1 existe para a Caixa; o projeto real é o V3** (decisão do cliente, 2026-12-17). Em V1/V2 o quarto é 100% dormitório
+  (entra na planta aprovada como quarto). No V3 sai a parede entre ele e a cozinha (a cozinha cresce, com a mesa de 6 lugares
+  sob a viga), a lavanderia antiga vira despensa e a lavanderia de verdade é uma extensão colada na parede leste
+  (ver "V3 — cozinha grande, despensa e lavanderia nova"). Por isso o quarto fica colado na cozinha — proposital.
 
 ### 6. Regras de código (detalhes no índice de docs abaixo)
 - **Fonte única 2D→3D:** mexeu no `buildLayers` (2D) → o 3D acompanha ao reabrir. **Base comum
