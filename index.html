@@ -1243,22 +1243,22 @@
         <div class="med-section-title">Fechamento do lote (V1.1)</div>
         <div class="med-rooms-grid">
           <div class="med-room-card col-amber">
-            <div class="med-room-name">Módulo 1 · Portão veicular</div>
-            <div class="med-room-dims">~5,5 m</div>
-            <div class="med-room-area">basculante</div>
-            <div class="med-room-meta">Frente norte (mN 7,0→12,5)<br>Portão de subir, ripado de madeira<br>Acesso de veículo (junto à garagem)</div>
+            <div class="med-room-name">Portão de correr</div>
+            <div class="med-room-dims">vão 5,00 m</div>
+            <div class="med-room-area">eletrônico · altura livre</div>
+            <div class="med-room-meta">Frente norte (mN 7,2→12,2)<br>Folha única 5,15 × 2,10 m, corre para o sul atrás do muro<br>Alumínio grafite ripado, sem frestas · sem viga em cima<br>Porta de pedestre embutida 0,80 × 1,90 m</div>
           </div>
-          <div class="med-room-card col-slate">
-            <div class="med-room-name">Módulo 2 · Pórtico social</div>
-            <div class="med-room-dims">2,00 m</div>
-            <div class="med-room-area">acesso pedestre</div>
-            <div class="med-room-meta">Frente centro (mN 5,0→7,0)<br>Pórtico recuado + porta pedestre<br>Correios + caixa antifurto + smart lock</div>
+          <div class="med-room-card col-green">
+            <div class="med-room-name">Muro verde</div>
+            <div class="med-room-dims">5,20 × 2,10 m</div>
+            <div class="med-room-area">trepadeira + canteiro</div>
+            <div class="med-room-meta">Frente centro (mN 2,0→7,2), recuado 0,35 m<br>Canteiro na frente, dentro do lote<br>Guarda a folha aberta do portão: nada encostado por dentro</div>
           </div>
           <div class="med-room-card col-teal">
-            <div class="med-room-name">Módulo 3 · Muro misto</div>
-            <div class="med-room-dims">5,00 m</div>
-            <div class="med-room-area">pedra + madeira</div>
-            <div class="med-room-meta">Frente sul (mN 0→5,0)<br>Base de pedra + jardineira + ripado<br>Ponto técnico: poste, medidores, limpa-fossa</div>
+            <div class="med-room-name">Canto técnico</div>
+            <div class="med-room-dims">2,00 m</div>
+            <div class="med-room-area">muro liso areia</div>
+            <div class="med-room-meta">Frente sul (mN 0→2,0)<br>Poste, medidor de luz, relógio de água, correio e interfone<br>Portinhola do limpa-fossa</div>
           </div>
           <div class="med-room-card col-slate">
             <div class="med-room-name">Muros divisa N + S</div>
@@ -2357,6 +2357,19 @@
         // Quintal: varal giratório no gramado e pisantes do degrau do gourmet até ele
         varal: { n: 7.40, e: 32.50, r: 0.95, h: 1.75 },
         pisantes: [[9.10, 30.85], [8.75, 31.45], [8.35, 32.00]],
+    };
+    // Muro frontal (V1.1+), decisão do cliente (2026-12-23): portão eletrônico de CORRER para um lado só, com a porta de
+    // pedestre embutida na folha, sem viga em cima (altura livre); muro verde fechado, sem frestas nem furos.
+    // Coordenadas do lote (sem OE). O muro recua `rec` p/ o canteiro caber dentro do lote; o canto técnico fica na testada.
+    const MURO_F = {
+        h: 2.10, esp: 0.15, rec: 0.35,
+        vao: { n0: 7.20, n1: 12.20 },                          // vão livre de 5,00 m
+        folha: { n0: 7.10, n1: 12.25, e: 0.55, esp: 0.06 },    // fechada; aberta corre `curso` p/ o sul, atrás do muro
+        curso: 5.10,
+        porta: { n0: 7.70, n1: 8.50, z0: 0.14, z1: 2.04 },     // embutida: 0,80 × 1,90, degrau de ~0,10
+        verde: { n0: 2.00, n1: 7.20 },                         // trecho com canteiro e trepadeira (guarda a folha aberta)
+        tecnico: { n0: 0, n1: 2.00 },                          // poste, medidores, água, limpa-fossa, correio/interfone
+        posteRua: { n: 6.25, e: -0.60, h: 7.00 },              // poste da calçada, no centro do lote (posição estimada)
     };
     const VEST = { e: 20.25, nN: 7.65, p0: 2.55, p1: 3.35, dep: { n0: 4.35, n1: 5.05, h: 2.00 } };
     const CAIXA_DAGUA = { n: 3.40, e: 19.10 - OE, dn: 2.80, de: 1.60, topo: 5.50 };
@@ -3546,51 +3559,51 @@
             { color: '#94a3b8', weight: 1, fillColor: '#d1d5db', fillOpacity: 0.90, interactive: false }) ];
     }
 
-    // Muro frontal (mE=0) em 3 módulos (esboço Rev. B) + muros laterais + cercas (V1.1+).
-    // Vista da rua = norte à esquerda: Módulo 1 (portão veicular) ao NORTE,
-    // Módulo 2 (pórtico social c/ porta) ao CENTRO, Módulo 3 (muro misto + ponto
-    // técnico) ao canto SUL. Total 12,5 m: 5,5 + 2,0 + 5,0.
+    // Muro frontal (tabela MURO_F) + muros laterais + cercas (V1.1+). Vista da rua = norte à esquerda:
+    // portão de correr ao NORTE, muro verde no meio (guarda a folha aberta), canto técnico ao SUL.
     function frontWallsFences2D() {
-        const lys = [];
-        const WT = 0.15;                                  // espessura do muro frontal
+        const lys = [], M = MURO_F, WT = M.esp;
         const fbox = (n0, n1, e0, e1, sty) =>
             L.polygon([rot(n0, e0), rot(n1, e0), rot(n1, e1), rot(n0, e1)], sty);
-        const styPort  = { color: '#334155', weight: 1, fillColor: '#94a3b8', fillOpacity: 1, interactive: false };
-        const styStone = { color: '#0f172a', weight: 1, fillColor: '#8c8478', fillOpacity: 1, interactive: false };
-        const styWood  = { color: '#5c3a1e', weight: 1, fillColor: '#a86a34', fillOpacity: 1, interactive: false };
+        const styMuro  = { color: '#7c6f5a', weight: 1, fillColor: COR_EXT.fachada, fillOpacity: 1, interactive: false };
+        const styMetal = { color: '#1f2326', weight: 1, fillColor: '#3b4045', fillOpacity: 1, interactive: false };
         const styGard  = { color: '#3f6212', weight: 0.8, fillColor: '#4d7c0f', fillOpacity: 0.9, interactive: false };
+        const styCaixa = { color: '#334155', weight: 1, fillColor: '#cbd5e1', fillOpacity: 1, interactive: false };
 
-        // ── Módulo 3 (SUL, mN 0→5,0): muro misto (base pedra) + jardineira + ponto técnico ──
-        // Detalhes da fachada na face OESTE = rua (mE<0); poste fica no interior do lote.
-        lys.push(fbox(0, 5.0, 0, WT, styStone));
-        lys.push(fbox(0.15, 5.0, -0.45, 0, styGard));                         // jardineira (face rua)
-        for (const pn of [0.7, 1.6, 2.6, 3.6, 4.5])                           // touceiras (capim-dos-texas / agaves)
-            lys.push(L.circleMarker(rot(pn, -0.25),
-                { radius: 3.5, color: '#365314', weight: 1, fillColor: '#65a30d', fillOpacity: 1, interactive: false }));
-        // Ponto técnico no canto sul: poste trifásico (dentro do lote) + medidores + limpa-fossa (rua)
+        // ── Canto técnico (SUL): muro liso na testada + retorno até o muro recuado ──
+        const T = M.tecnico;
+        lys.push(fbox(T.n0, T.n1, 0, WT, styMuro));
+        lys.push(fbox(T.n1 - WT, T.n1, WT, M.rec + WT, styMuro));
         lys.push(L.circleMarker(rot(0.35, 0.55),
             { radius: 4, color: '#0f172a', weight: 1.5, fillColor: '#334155', fillOpacity: 1, interactive: false }));   // poste trifásico
-        lys.push(fbox(0.25, 0.70, -0.16, 0,
-            { color: '#334155', weight: 1, fillColor: '#cbd5e1', fillOpacity: 1, interactive: false }));                // quadro/medidores
-        lys.push(L.circleMarker(rot(1.15, -0.18),
-            { radius: 3, color: '#334155', weight: 1, fillColor: '#cbd5e1', fillOpacity: 1, interactive: false }));     // portinhola limpa-fossa
+        lys.push(fbox(0.25, 0.70, -0.05, 0, styCaixa));                       // medidores (luz em cima, água embaixo)
+        lys.push(fbox(1.05, 1.35, -0.05, 0, styCaixa));                       // portinhola limpa-fossa
+        lys.push(fbox(1.50, 1.82, -0.05, 0, styCaixa));                       // correio + interfone
 
-        // ── Módulo 2 (CENTRO, mN 5,0→7,0): pórtico social recuado + porta pedestre ──
-        const RC = 0.55;                                  // profundidade do recuo do pórtico
-        lys.push(fbox(5.0, 5.15, 0, RC + WT, styPort));                       // jamba sul
-        lys.push(fbox(6.85, 7.0, 0, RC + WT, styPort));                       // jamba norte
-        lys.push(fbox(5.15, 5.85, RC, RC + WT, styPort));                     // fundo do recuo (sul)
-        lys.push(fbox(6.55, 6.85, RC, RC + WT, styPort));                     // fundo do recuo (norte)
-        lys.push(fbox(5.85, 6.55, RC, RC + 0.05, styWood));                   // folha da porta pedestre (0,70 m)
-        lys.push(fbox(5.15, 5.70, -0.10, 0,
-            { color: '#334155', weight: 1, fillColor: '#e2e8f0', fillOpacity: 1, interactive: false }));                // correios + smart lock (face rua)
+        // ── Muro verde (CENTRO): muro recuado + canteiro na frente, dentro do lote ──
+        const V = M.verde;
+        lys.push(fbox(V.n0, V.n1, M.rec, M.rec + WT, styMuro));
+        lys.push(fbox(V.n0, V.n1, 0.02, M.rec, styGard));
+        for (let n = V.n0 + 0.30; n < V.n1; n += 0.46)
+            lys.push(L.circleMarker(rot(n, M.rec / 2),
+                { radius: 3, color: '#365314', weight: 1, fillColor: '#65a30d', fillOpacity: 1, interactive: false }));
 
-        // ── Módulo 1 (NORTE, mN 7,0→12,5): portão veicular basculante ("de subir") ──
-        lys.push(fbox(7.0, 7.2, 0, WT, styPort));                             // pilar sul do portão
-        lys.push(fbox(12.2, 12.5, 0, WT, styPort));                          // pilar norte (encosta na divisa)
-        lys.push(L.polyline([rot(7.2, WT / 2), rot(12.2, WT / 2)],            // vão (tracejado)
-            { color: '#94a3b8', weight: 1, dashArray: '6 4', interactive: false }));
-        lys.push(fbox(7.2, 12.2, 0.03, 0.03 + 0.05, styWood));               // folha (fechada, ripado horizontal)
+        // ── Portão de correr (NORTE): folha fechada; tracejado = folha aberta, atrás do muro ──
+        const F = M.folha, P = M.porta;
+        lys.push(fbox(M.vao.n1, 12.35, M.rec, M.rec + WT, styMuro));          // pilar norte
+        lys.push(fbox(F.n0 - M.curso, F.n1 - M.curso, F.e, F.e + F.esp,
+            { color: '#b45309', weight: 1.2, dashArray: '5 4', fill: false, interactive: false }));
+        lys.push(fbox(F.n0, F.n1, F.e, F.e + F.esp, styMetal));
+        const arco = [];                                                      // porta embutida: abre p/ dentro
+        for (let a = 0; a <= 90; a += 10) {
+            const t = a * Math.PI / 180, R = P.n1 - P.n0;
+            arco.push(rot(P.n1 - R * Math.cos(t), F.e + F.esp + R * Math.sin(t)));
+        }
+        lys.push(L.polyline([...arco, rot(P.n1, F.e + F.esp)], { color: '#475569', weight: 1, smoothFactor: 0, interactive: false }));
+
+        // Poste da calçada (referência p/ a manobra)
+        lys.push(L.circleMarker(rot(M.posteRua.n, M.posteRua.e),
+            { radius: 4, color: '#1f2937', weight: 1.5, fillColor: '#9ca3af', fillOpacity: 1, interactive: false }));
         // Muro norte (divisa): mN 12,35→12,5, mE 0→40
         lys.push(L.polygon([rot(12.35, 0), rot(12.5, 0), rot(12.5, 40), rot(12.35, 40)],
             { color: '#0f172a', weight: 1, fillColor: '#475569', fillOpacity: 1, interactive: false }));
@@ -5502,6 +5515,53 @@
         });
     }
 
+    // Vegetação dos muros verdes: trepadeira (unha-de-gato) sobre a face do muro + folhagem baixa no pé.
+    // pos(t, fundo) → [mN, mE] ao longo do trecho (fundo = painel atrás das folhas); tipo 'frente' = face p/ a rua (oeste), 'parede' = face p/ sul/norte.
+    // Tufos fundidos por tipo e cor; no modo foto viram cartões de folha (applyFotoPlantas).
+    const corLin = c => col3d(c).convertSRGBToLinear();   // cor sRGB → linear (como a pintura da fachada)
+    function verdeMuro3D(g) {
+        const cores = ['#4f7a33', '#64903f', '#3d6529', '#7ba04d'].map(c => fmat(corLin(c), { roughness: 0.95 }));
+        const lotes = {}; let sd = 11; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+        const tufo = ([n, e], z, r, tipo, ach) => {
+            const i = Math.floor(rnd() * cores.length), Lt = lotes[tipo + i] || (lotes[tipo + i] = { tipo, i, geos: [], centros: [] });
+            const geo = new THREE.IcosahedronGeometry(r, 0);   // facetado: lê como folha
+            geo.rotateX(rnd() * 6.28); geo.rotateY(rnd() * 6.28);
+            if (tipo === 'frente') geo.scale(0.5, ach, 1); else if (tipo === 'parede') geo.scale(1, ach, 0.5); else geo.scale(0.9, ach, 0.9);
+            geo.translate(e, z, -n); Lt.geos.push(geo); Lt.centros.push([e, z, -n, r]);
+        };
+        return {
+            trepadeira(t0, t1, z0, z1, pos, tipo) {
+                // Fundo verde-escuro (sombra entre as folhas) + folhas miúdas em posições irregulares
+                const fundo = fmat(corLin('#2c4a20'), { roughness: 1 }), K = Math.round((t1 - t0) / 0.5), dt = (t1 - t0) / K;
+                for (let k = 0; k < K; k++) {
+                    const t = t0 + (k + 0.5) * dt, [n, e] = pos(t, true), a = z0(t), b = z1(t) - 0.04;
+                    const m = tipo === 'frente' ? box3d(n - dt / 2, e, dt, 0.03, a, b, fundo) : box3d(n, e - dt / 2, 0.03, dt, a, b, fundo);
+                    m.userData.noWalk = true; m.castShadow = false; g.add(m);
+                }
+                for (let t = t0; t <= t1; t += 0.09) for (let z = z0(t) + 0.04; z <= z1(t); z += 0.10) {
+                    const tt = Math.min(t1, Math.max(t0, t + (rnd() - 0.5) * 0.12));
+                    tufo(pos(tt), z + (rnd() - 0.5) * 0.10, 0.055 + rnd() * 0.055, tipo, 1);
+                }
+            },
+            pe(t0, t1, z0, pos) {
+                for (let t = t0; t <= t1; t += 0.07) {
+                    const [n, e] = pos(t);
+                    tufo([n + (rnd() - 0.5) * 0.12, e + (rnd() - 0.5) * 0.12], z0(t) + 0.04 + rnd() * 0.12, 0.05 + rnd() * 0.05, 'sebe', 1.6);
+                }
+            },
+            fim() {
+                Object.values(lotes).forEach(Lt => {
+                    const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(Lt.geos), cores[Lt.i]);
+                    Lt.geos.forEach(x => x.dispose());
+                    m.castShadow = true; m.receiveShadow = true;
+                    m.userData.fotoPlanta = Lt.tipo; m.userData.centros = Lt.centros; m.userData.noWalk = true;
+                    m.userData.corFoto = m.material.color.clone().multiplyScalar(2.2);   // a textura de folha escurece
+                    g.add(m);
+                });
+            },
+        };
+    }
+
     function buildBuilding3D(v) {
         _fmatCache = new Map();   // dedup de materiais de móveis dentro deste build (ver fmat)
         const bv = v === 'v11' ? 'v1' : v; // v11 herda comportamento de v1
@@ -6894,53 +6954,64 @@
         // Muro frontal + portão + cercas = V1.1 → só aparecem DEPOIS do V1 pronto.
         _ph = PH.muro;
         if (rv === 'v11' || rv === 'v2' || isV3(rv)) {
-            // ═══ Muro frontal em 3 módulos (esboço Rev. B) — norte à esquerda ═══
-            // Detalhes da fachada (jardineira, medidores, correios, frisos) ficam na
-            // face OESTE = rua (mE<0). O poste trifásico fica no interior do lote (esboço).
-            const matConc  = fmat(0x94a3b8, { roughness: 0.9,  metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
-            const matStone = fmat(0x8c8478, { roughness: 0.95, metalness: 0.02 });
-            const matWoodM = fmat(0xa86a34, { roughness: 0.8,  metalness: 0.04 });
-            const matGate  = fmat(0x9c6631, { roughness: 0.7,  metalness: 0.15 });
+            // ═══ Muro frontal (tabela MURO_F): portão de correr ao norte, muro verde, canto técnico ao sul ═══
+            const M = MURO_F, WT = M.esp, G0 = grade(0), zT = G0 + M.h;
+            const matMuroF = fmat(corLin(COR_EXT.fachada), { roughness: 0.9,  metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
+            const matCapa  = fmat(corLin(0xc4b292), { roughness: 0.85, metalness: 0.02 });    // pingadeira e borda do canteiro
+            const matTerra = fmat(corLin(0x4a3526), { roughness: 1,    metalness: 0 });
+            const matGate  = fmat(corLin(0x666d73), { roughness: 0.55, metalness: 0.35 });    // alumínio, pintura eletrostática grafite
+            const matGateE = fmat(corLin(0x3a4045), { roughness: 0.6,  metalness: 0.35 });    // contorno da porta embutida
+            const matInox  = fmat(0xd1d5db, { roughness: 0.3,  metalness: 0.8 });
             const matTech  = fmat(0x334155, { roughness: 0.6,  metalness: 0.25 });
             const matMeter = fmat(0xcbd5e1, { roughness: 0.7,  metalness: 0.10 });
-            const matPlant = fmat(0x4d7c0f, { roughness: 1,    metalness: 0    });
-            const G0 = grade(0), WT = 0.15, WH = 2.0;   // datum, espessura, altura do muro
-            // Frisos horizontais (ripado) na face OESTE de um trecho — mesmo estilo em
-            // portão, porta pedestre e muro misto. faceE = mE da face voltada p/ a rua.
-            const addFrisos = (n0, len, zBot, zTop, faceE, mat) => {
-                for (let z = zBot + 0.12; z < zTop - 0.04; z += 0.20)
-                    g.add(box3d(n0, faceE - 0.03, len, 0.04, z, z + 0.09, mat));
+            // Trecho de muro com pingadeira no topo (evita a mancha de chuva escorrida)
+            const trecho = (n0, n1, e0, e1) => {
+                g.add(box3d(n0, e0, n1 - n0, e1 - e0, G0 - 0.10, zT, matMuroF));
+                g.add(box3d(n0 - 0.02, e0 - 0.03, n1 - n0 + 0.04, e1 - e0 + 0.06, zT, zT + 0.04, matCapa));
             };
 
-            // ── Módulo 3 (SUL, mN 0→5,0): muro misto = base de pedra + ripado de madeira ──
-            g.add(box3d(0, 0, 5.0, WT, G0 - 0.02, G0 + 0.90, matStone));            // base de pedra (0,90 m)
-            g.add(box3d(0, 0, 5.0, WT, G0 + 0.90, G0 + WH,  matWoodM));             // ripado de madeira (0,90→2,0)
-            addFrisos(0, 5.0, G0 + 0.90, G0 + WH, 0, matWoodM);                     // frisos do ripado (face rua)
-            g.add(box3d(0, -0.45, 5.0, 0.42, G0 - 0.02, G0 + 0.45, matStone));      // jardineira (face rua)
-            for (const cn of [0.7, 1.6, 2.6, 3.6, 4.5])                             // touceiras (capim-dos-texas / agaves)
-                g.add(box3d(cn - 0.06, -0.30, 0.12, 0.12, G0 + 0.40, G0 + 0.95, matPlant));
-            // Ponto técnico no canto sul: poste (interior do lote) + medidores/limpa-fossa (face rua)
-            g.add(box3d(0.20, 0.45, 0.18, 0.18, G0 - 0.05, G0 + 4.60, matTech));    // poste trifásico
-            g.add(box3d(0.25, -0.10, 0.45, 0.10, G0 + 0.80, G0 + 1.55, matMeter));  // quadro/medidores (leitura da rua)
-            g.add(box3d(1.05, -0.08, 0.30, 0.08, G0 + 0.05, G0 + 0.45, matMeter));  // portinhola limpa-fossa
+            // ── Canto técnico (SUL), na testada ──
+            trecho(M.tecnico.n0, M.tecnico.n1, 0, WT);
+            g.add(box3d(M.tecnico.n1 - WT, WT, WT, M.rec, G0 - 0.10, zT, matMuroF));      // retorno até o muro recuado
+            g.add(box3d(0.20, 0.45, 0.18, 0.18, G0 - 0.05, G0 + 4.60, matTech));          // poste trifásico (dentro do lote)
+            g.add(box3d(0.25, -0.05, 0.45, 0.06, G0 + 0.80, G0 + 1.55, matMeter));        // medidor de luz (leitura da rua)
+            g.add(box3d(0.25, -0.05, 0.45, 0.06, G0 + 0.12, G0 + 0.50, matMeter));        // relógio de água
+            g.add(box3d(1.05, -0.05, 0.30, 0.06, G0 + 0.05, G0 + 0.45, matMeter));        // portinhola limpa-fossa
+            g.add(box3d(1.50, -0.05, 0.32, 0.06, G0 + 1.05, G0 + 1.40, matGate));         // correio + interfone
 
-            // ── Módulo 2 (CENTRO, mN 5,0→7,0): pórtico social recuado + porta pedestre ──
-            const RC = 0.55;                                  // profundidade do recuo (porta afastada da rua)
-            g.add(box3d(5.0,  0,  0.15, RC + WT, G0 - 0.02, G0 + 2.30, matConc));    // jamba sul (pórtico mais alto)
-            g.add(box3d(6.85, 0,  0.15, RC + WT, G0 - 0.02, G0 + 2.30, matConc));    // jamba norte
-            g.add(box3d(5.0,  0,  2.0,  RC + WT, G0 + 2.30, G0 + 2.55, matConc));    // verga/travessa do pórtico
-            g.add(box3d(5.15, RC, 0.70, WT, G0 - 0.02, G0 + 2.10, matConc));         // fundo do recuo (sul)
-            g.add(box3d(6.55, RC, 0.30, WT, G0 - 0.02, G0 + 2.10, matConc));         // fundo do recuo (norte)
-            g.add(box3d(5.85, RC, 0.70, 0.05, G0 + 0.02, G0 + 2.10, matWoodM));      // folha da porta pedestre (0,70 m)
-            addFrisos(5.85, 0.70, G0 + 0.02, G0 + 2.10, RC, matWoodM);              // frisos da porta (voltados p/ a rua)
-            g.add(box3d(5.15, -0.10, 0.55, 0.10, G0 + 0.90, G0 + 1.60, matMeter));   // correios + smart lock (face rua)
+            // ── Muro verde (CENTRO): recuado, com canteiro na frente, dentro do lote ──
+            trecho(M.verde.n0, M.verde.n1, M.rec, M.rec + WT);
+            const verde = verdeMuro3D(g);
+            g.add(box3d(M.verde.n0, 0.02, M.verde.n1 - M.verde.n0, 0.06, G0 - 0.10, G0 + 0.20, matCapa));
+            g.add(box3d(M.verde.n1 - 0.06, 0.08, 0.06, M.rec - 0.08, G0 - 0.10, G0 + 0.20, matCapa));   // topo do canteiro, junto do vão
+            g.add(box3d(M.verde.n0, 0.08, M.verde.n1 - M.verde.n0 - 0.06, M.rec - 0.08, G0 - 0.10, G0 + 0.16, matTerra));
+            verde.trepadeira(M.verde.n0 + 0.10, M.verde.n1 - 0.12, () => G0 + 0.20, () => zT - 0.10, n => [n, M.rec - 0.04], 'frente');
+            verde.pe(M.verde.n0 + 0.12, M.verde.n1 - 0.14, () => G0 + 0.18, n => [n, 0.19]);
 
-            // ── Módulo 1 (NORTE, mN 7,0→12,5): portão veicular basculante ("de subir") ──
-            g.add(box3d(7.0,  0, 0.20, WT, G0 - 0.02, G0 + 2.15, matConc));          // pilar sul
-            g.add(box3d(12.3, 0, 0.20, WT, G0 - 0.02, G0 + 2.15, matConc));          // pilar norte (encosta na divisa)
-            g.add(box3d(7.0,  0, 5.5,  WT, G0 + WH, G0 + WH + 0.15, matConc));       // verga superior do vão
-            g.add(box3d(7.2,  0, 5.0,  WT, G0 + 0.05, G0 + WH, matGate));            // folha do portão (fechada)
-            addFrisos(7.2, 5.0, G0 + 0.05, G0 + WH, 0, matGate);                     // frisos do ripado (face rua)
+            // ── Portão de correr (NORTE): folha única fechada, ripada em relevo, sem frestas e sem viga em cima ──
+            trecho(M.vao.n1, 12.35, M.rec, M.rec + WT);                                   // pilar norte
+            const F = M.folha, P = M.porta, zF0 = G0 + 0.07, zF1 = G0 + M.h - 0.02;
+            g.add(box3d(F.n0, F.e, F.n1 - F.n0, F.esp, zF0, zF1, matGate));
+            const ripas = [];
+            for (let n = F.n0 + 0.02; n + 0.10 <= F.n1; n += 0.14) {
+                const b = new THREE.BoxGeometry(0.02, zF1 - zF0 - 0.08, 0.10);
+                b.translate(F.e - 0.01, (zF0 + zF1) / 2, -(n + 0.05)); ripas.push(b);
+            }
+            const mRipas = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(ripas), matGate);
+            ripas.forEach(b => b.dispose()); mRipas.castShadow = mRipas.receiveShadow = true; g.add(mRipas);
+            [F.e - 0.03, F.e + F.esp - 0.005].forEach(e => {                              // porta embutida: contorno dos 2 lados
+                g.add(box3d(P.n0, e, 0.03, 0.035, G0 + P.z0, G0 + P.z1, matGateE));
+                g.add(box3d(P.n1 - 0.03, e, 0.03, 0.035, G0 + P.z0, G0 + P.z1, matGateE));
+                g.add(box3d(P.n0 + 0.03, e, P.n1 - P.n0 - 0.06, 0.035, G0 + P.z1 - 0.03, G0 + P.z1, matGateE));
+                g.add(box3d(P.n0 + 0.03, e, P.n1 - P.n0 - 0.06, 0.035, G0 + P.z0, G0 + P.z0 + 0.03, matGateE));
+            });
+            g.add(box3d(P.n0 + 0.08, F.e - 0.06, 0.03, 0.04, G0 + 0.95, G0 + 1.25, matInox));          // puxador, lado da rua
+            g.add(box3d(P.n0 + 0.08, F.e + F.esp + 0.02, 0.03, 0.04, G0 + 0.95, G0 + 1.25, matInox));  // puxador, lado do pátio
+            // Trilho no piso: da divisa norte até o fim do curso da folha
+            g.add(box3d(F.n0 - M.curso, F.e + 0.015, F.n1 - F.n0 + M.curso, 0.03, G0 - 0.05, G0 + 0.065, matTech));
+            // Poste da calçada (referência p/ a manobra; posição estimada)
+            fcyl(g, M.posteRua.n, M.posteRua.e, 0.13, G0 - 0.30, G0 + M.posteRua.h, fmat(0x9ba0a2, { roughness: 0.95 }));
+            verde.fim();
             // Muro norte: mN 12,35→12,5, mE 0→40, segmentado p/ seguir o declive
             const matNMuro  = fmat(0x64748b, { roughness: 0.85, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
             const matPilar  = fmat(0x8c8478, { roughness: 0.88, metalness: 0.02 });
@@ -7780,14 +7851,15 @@
         let sd = 17; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
         const geos = [];
         centros.forEach(([x, y, z, r]) => {
-            const cfg = { teto: [2, 2.2], parede: [7, 2.5], sebe: [8, 1.7] }[plano];        // cartões por tufo, tamanho / raio
+            const cfg = { teto: [2, 2.2], parede: [7, 2.5], frente: [7, 2.5], sebe: [8, 1.7] }[plano];        // cartões por tufo, tamanho / raio
             for (let k = 0; k < cfg[0]; k++) {
                 const s = r * cfg[1] * (0.8 + rnd() * 0.4), p = new THREE.PlaneGeometry(s, s);
                 if (plano === 'teto') { p.rotateX(-Math.PI / 2 + (rnd() - 0.5) * 0.8); p.rotateY(rnd() * 6.28); }
                 else if (plano === 'parede') { p.rotateZ(rnd() * 6.28); p.rotateX((rnd() - 0.5) * 0.9); p.rotateY((rnd() - 0.5) * 0.9); }
+                else if (plano === 'frente') { p.rotateZ(rnd() * 6.28); p.rotateX((rnd() - 0.5) * 0.9); p.rotateY(Math.PI / 2 + (rnd() - 0.5) * 0.9); }   // face oeste
                 else { p.rotateZ(rnd() * 6.28); p.rotateX(rnd() * 6.28); p.rotateY(rnd() * 6.28); }   // sebe: folhas em todas as direções
                 const dz = plano === 'teto' ? 1 : plano === 'parede' ? 0.4 : 0.6;
-                p.translate(x + (rnd() - 0.5) * r * 1.3, y + (rnd() - 0.5) * r * (plano === 'teto' ? 0.5 : 1.2), z + (rnd() - 0.5) * r * dz);
+                p.translate(x + (rnd() - 0.5) * r * (plano === 'frente' ? 0.4 : 1.3), y + (rnd() - 0.5) * r * (plano === 'teto' ? 0.5 : 1.2), z + (rnd() - 0.5) * r * (plano === 'frente' ? 1.3 : dz));
                 geos.push(p);
             }
         });
@@ -7806,7 +7878,7 @@
                 const tex = texFolha(t === 'teto' ? 'uva' : t === 'sebe' ? 'sebe' : 'miuda');
                 m.userData.geoOrig = m.geometry; m.userData.matOrig = m.material;
                 m.geometry = cartoesFolha(m.userData.centros, t);
-                m.material = new THREE.MeshStandardMaterial({ map: tex, color: m.material.color.clone(), alphaTest: 0.5,
+                m.material = new THREE.MeshStandardMaterial({ map: tex, color: (m.userData.corFoto || m.material.color).clone(), alphaTest: 0.5,
                                                               side: THREE.DoubleSide, roughness: 0.65, metalness: 0, envMapIntensity: 0.3 });
                 m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
             } else if (!on && m.userData.geoOrig) {
@@ -8359,7 +8431,7 @@
             `Fotografia realista de arquitetura de interiores de uma casa contemporânea no sul do Brasil (Charqueadas, RS). Ambiente: ${amb}${nivel ? ' (2º pavimento)' : ''}.`,
             'Mantenha EXATAMENTE a geometria da imagem de referência: posição e tamanho das paredes, portas, janelas, vigas, pilares e móveis. Não acrescente, não remova e não mova móveis nem aberturas.',
             `Iluminação: ${luz}. Sombras suaves e coerentes com a direção da luz.`,
-            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca linho (off-white quente); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), paredes internas claras por ambiente (linho na sala e cozinha, rosa-argila na suíte, greige no estar do 2º piso, sálvia no escritório, menta na lavanderia, rosa-chá e palha nos quartos) e teto branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
+            'Materiais: piso de porcelanato claro acetinado; paredes internas da sala e cozinha em pintura fosca linho (off-white quente); cozinha com armários inferiores em MDF verde-menta acinzentado (Duratex Mint), aéreos em off-white, faixa de azulejo artesanal verde-sálvia brilhante (Portobello Gouache Mer) entre bancada e aéreos, bancada em quartzo creme, península e balcão de refeições em madeira mel, torneira gourmet e puxadores redondos em latão escovado, cafeteira e air fryer pretas na ponta da bancada, luz de embutir no teto e spots redondos de luz neutra sob os aéreos; sofá em tecido caramelo/conhaque com almofadas verde-oliva e manta waffle areia; tapete de lã de trama grossa areia; pendentes de vidro lapidado com latão; cortinas de linho cru do teto ao piso; esquadrias de alumínio branco com vidro incolor; fachada externa em reboco liso pintado de areia quente (bege terroso claro), muro da frente coberto de trepadeira verde com canteiro ao pé e portão de correr em alumínio grafite ripado sem frestas, paredes internas claras por ambiente (linho na sala e cozinha, rosa-argila na suíte, greige no estar do 2º piso, sálvia no escritório, menta na lavanderia, rosa-chá e palha nos quartos) e teto branco. Paleta quente e terrosa: areia, sálvia, madeira mel, oliva, mostarda e caramelo.',
             `Câmera ${olho}, lente equivalente a ${lente} mm, linhas verticais retas, alta resolução, sem pessoas, sem texto.`,
         ].join('\n\n');
     }
